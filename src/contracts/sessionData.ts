@@ -22,4 +22,6 @@ export interface RecordedTelemetry {
 export interface JournalFilesPort {
   preview(id: string, kind: "record" | "route" | "sensors"): Promise<string>;
   share(id: string, kind: "record" | "route" | "sensors"): Promise<void>;
+  /** Saved Bluetooth packets of a recorded session; [] when none were recorded. */
+  sensorPackets?(id: string): Promise<readonly SensorPacket[]>;
 }

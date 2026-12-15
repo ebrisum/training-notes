@@ -276,6 +276,7 @@ async function createRuntime() {
           ids,
           new ExpoRecordingLocations(),
           (snapshot) => recordingSink.save(snapshot),
+          (entryId, reopenedId) => recordingSink.discard(entryId, reopenedId),
         );
     return {
       journal: selectJournalPort(

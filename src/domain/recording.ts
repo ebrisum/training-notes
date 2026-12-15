@@ -365,3 +365,13 @@ export function recordingDistanceMeters(state: RecordingState): number | null {
   }
   return pairs ? total : null;
 }
+
+/** Undo after Finish: the frozen recording becomes paused again under a fresh id, ending with a pause event. */
+export function reopenFinishedRecording(state: RecordingState, id: string): RecordingState {
+  if (state.status !== "finishing" || state.cutoff === null) throw new Error("Only a finished recording can be reopened");
+  const { offDay: _offDay, ...rest } = state;
+  void _offDay;
+  const paused: RecordingState = { ...rest, id, status: "paused", activeSince: null, cutoff: null };
+  const last = paused.events?.at(-1);
+  return parseRecordingState(last?.kind === "pause" ? paused : withRecordingEvent(paused, "pause", state.cutoff));
+}

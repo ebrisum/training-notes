@@ -89,6 +89,23 @@ export class SQLiteSensorTrace {
     return summary;
   }
 
+  /** Puts a saved trace back under a reopened recording (Undo after Finish). */
+  async restore(file: string, recordingId: string): Promise<void> {
+    await this.pending;
+    const saved: unknown = JSON.parse(await this.files.read(file));
+    const packets = typeof saved === "object" && saved !== null && Array.isArray((saved as { packets?: unknown }).packets)
+      ? (saved as { packets: unknown[] }).packets : [];
+    const database = await this.database();
+    await database.transaction(async (tx) => {
+      await tx.execute("DELETE FROM recording_sensor_packets WHERE recording_id = ?", [recordingId]);
+      let ordinal = 0;
+      for (const packet of packets.slice(0, sensorPacketLimit)) {
+        validateSensorPacket(packet);
+        await tx.execute("INSERT INTO recording_sensor_packets (recording_id, ordinal, payload) VALUES (?, ?, ?)", [recordingId, ++ordinal, JSON.stringify(packet)]);
+      }
+    });
+  }
+
   async release(recordingId: string): Promise<void> {
     await this.pending;
     await (await this.database()).execute("DELETE FROM recording_sensor_packets WHERE recording_id = ?", [recordingId]);

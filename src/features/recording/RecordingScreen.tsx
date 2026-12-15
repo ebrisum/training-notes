@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { Bluetooth, Footprints, HeartPulse, Pause, Play, Satellite, Zap } from "lucide-react-native";
@@ -33,7 +33,7 @@ export function RecordingScreen() {
     </Screen>;
   return <RecorderView service={state.runtime.recording} sensors={state.runtime.sensors} studio={state.runtime.sessionStudio} profiles={state.runtime.activityProfiles}
     {...(typeof plan === "string" ? { initialPlanId: plan } : {})}
-    onSaved={async (id) => { await refresh(); router.replace({ pathname: "/entry/[id]", params: { id } }); }} />;
+    onSaved={async (id) => { await refresh(); router.replace({ pathname: "/entry/[id]", params: { id, saved: "1" } }); }} />;
 }
 
 export function RecorderView({ service, sensors, studio, profiles, initialPlanId, onSaved }: {
@@ -99,7 +99,6 @@ function LiveView({ state, now, snapshot, error, busy, sensors, profiles, onLap,
   const setupRoute = state.setup?.route;
   const plannedRoute = useMemo(() => (setupRoute ? sessionRouteToMap(setupRoute) : undefined), [setupRoute]);
   const actualRoute = projection.read(state);
-  const finishPrompt = useRef(false);
   const lastAutoMark = useRef<number | null>(null);
   const activity = state.setup?.activity ?? (state.setup?.sport === "run" ? "run" : "ride");
 
@@ -156,15 +155,10 @@ function LiveView({ state, now, snapshot, error, busy, sensors, profiles, onLap,
   const icons = profile ? expectedSensors(profile, known) : [];
   const title = profile ? profileName(profile) : state.mode === "indoor" ? "Indoor session" : "Outdoor session";
 
+  /** Finish saves straight away; the summary then offers Saved · Undo (SPEC §6). Off-day is a tag there. */
   function confirmFinish() {
-    if (busy || finishPrompt.current) return;
-    if (finishing) { onFinish(); return; }
-    finishPrompt.current = true;
-    Alert.alert("Finish this session?", "Save it to your Journal. Off-day keeps progression suggestions out of it.", [
-      { text: "Keep recording", style: "cancel", onPress: () => { finishPrompt.current = false; } },
-      { text: "Finish off-day", onPress: () => { finishPrompt.current = false; onFinish(true); } },
-      { text: "Finish", onPress: () => { finishPrompt.current = false; onFinish(); } },
-    ], { cancelable: true, onDismiss: () => { finishPrompt.current = false; } });
+    if (busy) return;
+    onFinish();
   }
 
   const pill = <View style={[styles.pill, { backgroundColor: theme.surface }]} accessibilityLiveRegion="polite">

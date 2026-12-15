@@ -48,6 +48,8 @@ export interface RecordingPort {
   resume(): Promise<void>;
   lap(): Promise<void>;
   finish(options?: RecordingFinishOptions): Promise<string>;
+  /** Right after Finish only: removes the saved session and returns to the paused recording. */
+  undoFinish?(entryId: string): Promise<void>;
 }
 
 /** Serializes native sample callbacks and application commands in one transaction. */

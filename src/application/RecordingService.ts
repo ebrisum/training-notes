@@ -18,6 +18,7 @@ import {
   pauseRecordingAt,
   withRecordingEvent,
   recordingActiveMs,
+  reopenFinishedRecording,
   RECORDING_LIMITS,
 } from "../domain/recording";
 
@@ -25,12 +26,14 @@ import {
 export class RecordingService implements RecordingPort {
   private queue: Promise<unknown> = Promise.resolve();
   private completedId: string | undefined;
+  private lastFinished: { readonly entryId: string; readonly state: RecordingState } | undefined;
   constructor(
     private readonly store: RecordingStore,
     private readonly clock: RecordingClock,
     private readonly ids: IdGenerator,
     private readonly location: RecordingLocationPort,
     private readonly sink: RecordingSink,
+    private readonly discard?: (entryId: string, reopenedRecordingId: string) => Promise<void>,
   ) {}
 
   private serialize<T>(work: () => Promise<T>): Promise<T> {
@@ -191,7 +194,30 @@ export class RecordingService implements RecordingPort {
         return null;
       });
       this.completedId = id;
+      this.lastFinished = { entryId: id, state };
       return id;
+    });
+  }
+
+  undoFinish(entryId: string): Promise<void> {
+    return this.serialize(async () => {
+      const finished = this.lastFinished;
+      if (!this.discard || !finished || finished.entryId !== entryId)
+        throw new Error("This session can no longer be undone. Remove it from the Journal instead.");
+      if (await this.store.read()) throw new Error("Another recording is already open.");
+      const reopened = reopenFinishedRecording(finished.state, this.ids.next());
+      await this.store.update((current) => {
+        if (current) throw new Error("Another recording is already open.");
+        return reopened;
+      });
+      try {
+        await this.discard(entryId, reopened.id);
+      } catch (error) {
+        await this.store.update((current) => current?.id === reopened.id ? null : current);
+        throw error;
+      }
+      this.lastFinished = undefined;
+      this.completedId = undefined;
     });
   }
 

@@ -54,3 +54,20 @@ Choices made while implementing SPEC.md where the spec left room. Each picks the
 - **Auto-lap** (distance or time) is done by the live screen while it is open.
 - **Not done:** auto-pause and out-of-zone alerts are stored in the profile but not acted on yet. Auto-pause needs GPS while paused to resume, and the recorder stops GPS on pause. Zone alerts need personal HR/power zones, which the app doesn't store yet.
 - Finish still asks for confirmation (Finish / Finish off-day) until step 5 replaces it with Saved · Undo.
+
+## Step 5 — Session summary
+
+- **One entry screen.** `/entry/[id]` opens the session summary for every session (recorded, imported, manual). Notes keep a simple reading view. The old entry screen's actions moved to the "more" menu: rename, edit title/notes/tags (and measurements/sport for manual sessions), check adjustment rules, remove.
+- **Saved · Undo.** Finish now saves right away without a confirm dialog and opens the summary with "Saved to your Journal · file on this phone". Undo works while the summary from that Finish is open: the saved record is *removed* (archived, so it can still be restored under Removed entries; the journal store is append-only and has no hard delete). Its sensor packets go back to the recorder, and the recording reopens paused under a new recording id with the same points, laps and events. After an app restart Undo is gone, and Remove is the way back.
+- **Off-day** was a choice in the old Finish dialog. It is now an ordinary tag ("+ tag" → `off_day`).
+- **Timeline saved.** Recorded sessions now keep `timeline` (lap boundaries and pause/resume events). Older records have none, so they show no Laps table.
+- **Per-second streams** are built when the summary opens: the last value in each second, null when a second had none, nothing during pauses. Speed comes from a speed sensor, otherwise from GPS. Altitude is not recorded (the GPX has no elevation), so elevation gain shows "—".
+- **Summary grid** follows the activity profile's summary metrics and order. If no profile matches, it shows duration, distance, avg power and avg HR. Dashboard modules (`module:…`) picked in settings don't appear in the grid yet. Missing values show "—", never 0.
+- **Time in zones** shows a note instead of a bar: the app stores no HR/power zones yet (same reason as the step 4 zone alerts).
+- **Chart:** channel chips with up to two at once (a third replaces the oldest), each on its own scale, downsampled to 180 points with gaps kept. Tap and hold (250 ms) shows a crosshair and values. Shaded areas are the moments' ranges.
+- **Moments** come from fixed rules only: a hard start (first 6 min > 15 % above the average), a fade in the last quarter (> 10 % down), HR drift (decoupling > 5 % over ≥ 10 min of paired data), best 5 minutes of power, and a heart-rate dropout ≥ 10 s. At most five, in time order. There is no wind or headwind detection (no weather data).
+- **Decoupling** compares output/HR (power, else speed) in the first and second halves of the paired seconds.
+- **RPE** is stored as a tag `rpe-N` (1–10) and shown as "RPE N", so it travels with the existing tags and exports.
+- **Compare to plan** lists planned vs actual duration, distance, power, HR and pace where the followed plan had a value.
+- **Everything recorded** rows open the existing session files screen until step 6 replaces it with All recorded data.
+- **Not done:** Merge (more menu) isn't built. Change sport is only possible for manual sessions, because a recorded session's sport is tied to its saved set-up.

@@ -37,6 +37,7 @@ export class RecordingJournalSink {
     private readonly sensors?: {
       finalize(recordingId: string, entryId: string, startedAt: number, cutoff: number): Promise<RecordedTelemetry | undefined>;
       release(recordingId: string): Promise<void>;
+      restore?(file: string, recordingId: string): Promise<void>;
     },
   ) {}
 
@@ -95,6 +96,7 @@ export class RecordingJournalSink {
       averagePowerWatts: validMean(telemetry?.means.powerWatts),
       averageHeartRateBpm: validMean(telemetry?.means.heartRateBpm),
       ...(telemetry ? { telemetry } : {}),
+      timeline: { laps: [...state.laps], events: (state.events ?? []).map((event) => ({ ...event })) },
       source: {
         adapterVersion: "gps-route-1",
         mode: state.mode,
@@ -105,6 +107,18 @@ export class RecordingJournalSink {
     };
     await this.journal.save(entry, 0);
     return this.finishCommitted(state.id, entry);
+  }
+
+  /**
+   * Undo right after Finish: the saved record leaves the Journal (restorable under Removed entries,
+   * nothing is deleted) and its sensor packets go back to the reopened recording.
+   */
+  async discard(entryId: string, reopenedRecordingId: string): Promise<void> {
+    const entry = await this.journal.getById(entryId);
+    if (!entry || entry.schemaVersion !== 3 || !this.journal.setArchived)
+      throw new Error("This session can no longer be undone. Remove it from the Journal instead.");
+    if (entry.telemetry && this.sensors?.restore) await this.sensors.restore(entry.telemetry.file, reopenedRecordingId);
+    await this.journal.setArchived(entry.id, entry.revision, true);
   }
 
   private async finishCommitted(recordingId: string, entry: RecordedTrainingSession): Promise<string> {
