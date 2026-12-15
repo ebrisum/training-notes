@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Session: all recorded data</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D5A47}a:hover{color:#2A4033}
+button{font-family:inherit}
+.h{font-size:17px;font-weight:600;margin:26px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.h span,.h a{font-size:12.5px;font-weight:400;color:#686D66}
+.ch{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border-top:1px solid #E4DFD4;font-size:13.5px}
+.cb{width:18px;height:18px;border-radius:5px;flex:none;display:flex;align-items:center;justify-content:center}
+.cn{flex:1}
+.cm{font-size:11.5px;color:#686D66;text-align:right;font-variant-numeric:tabular-nums}
+.raw{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;border:1px solid #DDD8CC;border-radius:10px;background:#FAF8F3}
+.raw th,.raw td{padding:7px 8px;border-bottom:1px solid #E4DFD4;text-align:right}
+.raw thead th{font-family:Inter,sans-serif;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:#686D66;font-weight:500;background:#F0EDE5}
+.raw tbody tr:last-child td{border-bottom:0}
+.fi{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 12px;border-top:1px solid #E4DFD4}
+.fi span.k{flex:1;display:flex;flex-direction:column;gap:2px;font-size:13px;font-family:'JetBrains Mono',ui-monospace,monospace;word-break:break-all}
+.fi span.k span{font-family:Inter,sans-serif;font-size:11.5px;color:#686D66}
+</style>
+</helmet>
+<div style="width: 390px; height: 1580px; box-sizing: border-box; background: #F4F1EA; font-family: Inter, system-ui, sans-serif; color: #1E221F; padding: 18px 16px 32px">
+  <div style="display: flex; align-items: center; height: 44px">
+    <a href="Session.dc.html" style="display: flex; align-items: center; gap: 6px; font-size: 15px; text-decoration: none; color: #1E221F"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Long ride on the dike</a>
+  </div>
+  <h1 style="margin: 6px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 400; font-size: 31px">Recorded data</h1>
+  <p style="margin: 4px 0 0; font-size: 13px; color: #686D66">Every second, as the sensors sent it. Gaps stay gaps.</p>
+
+  <div class="h">Channels <span>tick to show below</span></div>
+  <div style="background: #FAF8F3; border: 1px solid #DDD8CC; border-radius: 12px; overflow: hidden">
+    <div class="ch" style="border-top: 0"><span class="cb" style="background: #3D5A47"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="m2 6 3 3 5-6"/></svg></span><span class="cn">Power</span><span class="cm">1 Hz · 7,202 · Assioma</span></div>
+    <div class="ch"><span class="cb" style="background: #8FA594"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#1E221F" stroke-width="2" aria-hidden="true"><path d="m2 6 3 3 5-6"/></svg></span><span class="cn">Heart rate</span><span class="cm">1 Hz · 7,200 · H10</span></div>
+    <div class="ch"><span class="cb" style="border: 1.5px solid #CFCABE; box-sizing: border-box"></span><span class="cn">RR intervals</span><span class="cm">8,912 beats · H10</span></div>
+    <div class="ch"><span class="cb" style="background: #A9822F"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="m2 6 3 3 5-6"/></svg></span><span class="cn">Cadence</span><span class="cm">1 Hz · 7,202 · Assioma</span></div>
+    <div class="ch"><span class="cb" style="border: 1.5px solid #CFCABE; box-sizing: border-box"></span><span class="cn">L / R balance</span><span class="cm">1 Hz · 7,202 · Assioma</span></div>
+    <div class="ch"><span class="cb" style="border: 1.5px solid #CFCABE; box-sizing: border-box"></span><span class="cn">Speed &amp; distance</span><span class="cm">1 Hz · 7,204 · GPS</span></div>
+    <div class="ch"><span class="cb" style="border: 1.5px solid #CFCABE; box-sizing: border-box"></span><span class="cn">Position &amp; altitude</span><span class="cm">1 Hz · 7,204 · GPS</span></div>
+    <div class="ch"><span class="cb" style="border: 1.5px solid #CFCABE; box-sizing: border-box"></span><span class="cn">Laps &amp; events</span><span class="cm">2 laps · 1 pause</span></div>
+  </div>
+
+  <div class="h">Selection <span>drag on the chart</span></div>
+  <svg viewBox="0 0 358 196" style="width: 100%; height: 196px" role="img" aria-label="Power, heart rate and cadence stacked on one time axis with 1:20 to 1:30 selected">
+    <rect x="232" y="0" width="30" height="180" fill="#3D5A47" opacity=".1"/><line x1="232" y1="0" x2="232" y2="180" stroke="#3D5A47"/><line x1="262" y1="0" x2="262" y2="180" stroke="#3D5A47"/>
+    <polyline points="0,40 18,22 36,30 54,18 72,26 90,20 108,28 126,16 144,24 162,22 180,30 198,20 216,26 234,14 252,24 270,30 288,26 306,34 324,30 342,36 358,40" fill="none" stroke="#3D5A47" stroke-width="1.5"/>
+    <line x1="0" y1="56" x2="358" y2="56" stroke="#E4DFD4"/>
+    <polyline points="0,110 18,92 36,90 54,88 72,87 90,86 108,85 126,84 144,83 162,82 180,81 198,80 216,78 234,76 252,74 270,72 288,70 306,69 324,68 342,67 358,66" fill="none" stroke="#8FA594" stroke-width="1.5"/>
+    <line x1="0" y1="120" x2="358" y2="120" stroke="#E4DFD4"/>
+    <polyline points="0,160 18,148 36,150 54,146 72,152 90,148 108,150 126,144 144,150 162,148 180,152 198,146 216,150 234,144 252,149 270,152 288,150 306,156 324,152 342,154 358,158" fill="none" stroke="#A9822F" stroke-width="1.5"/>
+    <g font-size="10" fill="#686D66"><text x="0" y="194">0:00</text><text x="166" y="194">1:00</text><text x="330" y="194">2:00</text></g>
+  </svg>
+  <div style="margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: #FAF8F3; border: 1px solid #DDD8CC">
+    <div style="font-size: 13.5px; font-weight: 600">1:20:00–1:30:00 · 10 min</div>
+    <div style="font-size: 13px; color: #3B403A; margin-top: 3px">148 W · 156 bpm · 88 rpm · 31.2 km/h</div>
+    <div style="display: flex; gap: 14px; margin-top: 8px; font-size: 13px"><a href="#">Save as moment</a><a href="#">Compare with 0:20–0:30</a></div>
+  </div>
+
+  <div class="h">Second by second <span>1:20:00 onward</span></div>
+  <table class="raw">
+    <thead><tr><th scope="col" style="width: 22%; text-align: left">Time</th><th scope="col" style="width: 18%">W</th><th scope="col" style="width: 18%">bpm</th><th scope="col" style="width: 18%">rpm</th><th scope="col" style="width: 24%">km/h</th></tr></thead>
+    <tbody>
+      <tr><td style="text-align: left">1:20:00</td><td>151</td><td>155</td><td>89</td><td>31.4</td></tr>
+      <tr><td style="text-align: left">1:20:01</td><td>149</td><td>155</td><td>89</td><td>31.4</td></tr>
+      <tr><td style="text-align: left">1:20:02</td><td>146</td><td>156</td><td>88</td><td>31.3</td></tr>
+      <tr><td style="text-align: left">1:20:03</td><td>—</td><td>156</td><td>—</td><td>31.1</td></tr>
+      <tr><td style="text-align: left">1:20:04</td><td>—</td><td>156</td><td>—</td><td>31.0</td></tr>
+      <tr><td style="text-align: left">1:20:05</td><td>152</td><td>156</td><td>90</td><td>31.1</td></tr>
+    </tbody>
+  </table>
+  <p style="margin: 6px 0 0; font-size: 11.5px; color: #6B4E12">— = no sample received (power dropout, 2 s). Not filled in.</p>
+
+  <div class="h">Files <span>on this phone</span></div>
+  <div style="background: #FAF8F3; border: 1px solid #DDD8CC; border-radius: 12px; overflow: hidden">
+    <div class="fi" style="border-top: 0"><span class="k">2026-12-14_ride_original.fit<span>Recorded file · 412 KB · never changed</span></span></div>
+    <div class="fi"><span class="k">streams.csv<span>All channels, 1 row per second · 388 KB</span></span></div>
+    <div class="fi"><span class="k">route.gpx<span>Track only · 96 KB</span></span></div>
+    <div class="fi"><span class="k">notes.md<span>Notes, tags, RPE · 1 KB</span></span></div>
+  </div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px">
+    <button type="button" style="height: 46px; border: 1px solid #CFCABE; border-radius: 10px; background: #FAF8F3; font-size: 13.5px; color: #1E221F">Open in Files</button>
+    <button type="button" style="height: 46px; border: 1px solid #CFCABE; border-radius: 10px; background: #FAF8F3; font-size: 13.5px; color: #1E221F">Export…</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1580}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

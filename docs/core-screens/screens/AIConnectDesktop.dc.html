@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connect Training Notes to your AI</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D5A47}a:hover{color:#2A4033}
+button{font-family:inherit}
+.n{width:28px;height:28px;border-radius:50%;background:#3D5A47;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+.sh{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:600}
+.tab{height:40px;padding:0 16px;border-radius:9px;border:1px solid #CFCABE;background:#FAF8F3;font-size:14px;color:#1E221F}
+.code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;line-height:1.6;white-space:pre;background:#1E221F;color:#E9E5DC;border-radius:10px;padding:16px 18px;margin:0;overflow-x:auto}
+.pp{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;background:#FAF8F3;border:1px solid #DDD8CC;font-size:14px;line-height:1.45}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:9px 0;border-top:1px solid #E4DFD4;font-size:13px}
+.tl span:first-child{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#2A4033}
+</style>
+</helmet>
+<div style="box-sizing: border-box; background: #F4F1EA; font-family: Inter, system-ui, sans-serif; color: #1E221F; min-height: 1040px; padding: 48px 24px 64px">
+  <div style="max-width: 1120px; margin: 0 auto">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px">
+      <span style="font-family: 'Source Serif 4', Georgia, serif; font-size: 20px">Training Notes</span>
+      <span style="font-size: 13px; color: #686D66">trainingnotes.app/connect</span>
+    </div>
+    <h1 style="margin: 40px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 400; font-size: 48px; line-height: 1.1">Connect your training data to your AI</h1>
+    <p style="margin: 12px 0 0; font-size: 17px; line-height: 1.5; color: #3B403A; max-width: 720px">Three steps, about two minutes. Your data stays on your phone; the AI sees what exists and sends drafts back for you to approve.</p>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 48px; margin-top: 44px; align-items: flex-start">
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 36px">
+        <section>
+          <div class="sh"><span class="n">1</span>Pick your app</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px">
+            <button type="button" class="tab" style="background: #3D5A47; border-color: #3D5A47; color: #fff">Claude Desktop</button>
+            <button type="button" class="tab">Claude Code</button>
+            <button type="button" class="tab">Cursor</button>
+            <button type="button" class="tab">VS Code</button>
+            <button type="button" class="tab">ChatGPT</button>
+            <button type="button" class="tab">Other</button>
+          </div>
+          <div style="margin-top: 16px; padding: 20px; border-radius: 12px; background: #FAF8F3; border: 1px solid #DDD8CC; display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+            <div style="flex: 1 1 300px">
+              <div style="font-size: 16px; font-weight: 600">Install the Training Notes extension</div>
+              <div style="font-size: 14px; color: #4A4F49; margin-top: 4px; line-height: 1.5">Opens Claude Desktop and adds the server. No terminal, no Node install.</div>
+            </div>
+            <a href="#" style="height: 48px; padding: 0 22px; border-radius: 10px; background: #3D5A47; color: #fff; font-size: 15px; font-weight: 500; display: flex; align-items: center; text-decoration: none">Add to Claude Desktop</a>
+          </div>
+          <details style="margin-top: 12px">
+            <summary style="font-size: 14px; color: #3D5A47; cursor: pointer; min-height: 32px">Add it by hand instead</summary>
+<pre class="code" style="margin-top: 8px">{
+  "mcpServers": {
+    "training-notes": {
+      "command": "npx",
+      "args": ["-y", "@training-notes/mcp"]
+    }
+  }
+}</pre>
+          </details>
+          <div style="margin-top: 12px; font-size: 13px; color: #686D66">Claude Code: <span style="font-family: 'JetBrains Mono', monospace; color: #1E221F">claude mcp add training-notes -- npx -y @training-notes/mcp</span></div>
+        </section>
+
+        <section>
+          <div class="sh"><span class="n">2</span>Pair with your phone</div>
+          <p style="margin: 8px 0 0; font-size: 14px; color: #4A4F49; line-height: 1.5">In the app: Settings › AI connection shows a 6-character code.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #686D66">Pairing code
+              <input type="text" value="4F7 K2Q" style="height: 48px; width: 180px; box-sizing: border-box; border: 1px solid #CFCABE; border-radius: 10px; background: #FAF8F3; padding: 0 14px; font-family: 'JetBrains Mono', monospace; font-size: 20px; letter-spacing: 2px; color: #1E221F">
+            </label>
+            <span style="display: flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 14px; color: #2A4033"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#2A4033" stroke-width="2" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg>Paired with Galaxy S24</span>
+          </div>
+        </section>
+
+        <section>
+          <div class="sh"><span class="n">3</span>Try it</div>
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 14px">
+            <div class="pp"><span>“Make me a dashboard module that shows if my power goes up at the same heart rate.”</span><button type="button" class="tab" style="height: 34px; font-size: 13px; flex: none">Copy</button></div>
+            <div class="pp"><span>“What can you see of my training data, and what can’t you?”</span><button type="button" class="tab" style="height: 34px; font-size: 13px; flex: none">Copy</button></div>
+            <div class="pp"><span>“I bought a new sensor that sends core_temp. Map it so I can chart it.”</span><button type="button" class="tab" style="height: 34px; font-size: 13px; flex: none">Copy</button></div>
+          </div>
+        </section>
+      </div>
+
+      <aside style="flex: 1 1 300px; min-width: 0; padding: 22px; border-radius: 14px; background: #FAF8F3; border: 1px solid #DDD8CC">
+        <div style="font-size: 16px; font-weight: 600">What this connection can do</div>
+        <div style="margin-top: 10px">
+          <div class="tl"><span>get_capabilities</span><span>Which metrics, units and visuals exist</span></div>
+          <div class="tl"><span>list_dashboards</span><span>Your layouts, without numbers</span></div>
+          <div class="tl"><span>propose_module</span><span>Sends a draft to your phone</span></div>
+          <div class="tl"><span>propose_layout</span><span>Suggests a reorder or resize</span></div>
+          <div class="tl"><span>preview_stats</span><span>A few totals, only if you allow it</span></div>
+          <div class="tl"><span>query_sessions</span><span>Session data, only if you allow it</span></div>
+        </div>
+        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid #DDD8CC; font-size: 13.5px; line-height: 1.55; color: #3B403A">It can’t install anything, change how the app looks, or read your notes. You can disconnect any app from your phone.</div>
+      </aside>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

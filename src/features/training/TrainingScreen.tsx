@@ -7,7 +7,7 @@ import type {
   TrainingPort,
   WorkoutRevision,
 } from "../../contracts/training";
-import { isCalendarDate } from "../../domain";
+import { cleanPlanTitle, isCalendarDate } from "../../domain";
 import {
   Button,
   Divider,
@@ -255,7 +255,7 @@ function TrainingWorkspace({
         workouts.map((item) => (
           <View key={item.id} style={sharedStyles.gap}>
             <Divider />
-            <Text>{item.title}</Text>
+            <Text>{cleanPlanTitle(item.title).title}</Text>
             <Text variant="small" muted>
               {item.localDate} ·{" "}
               {item.status === "completed" ? "Completed" : "Scheduled"} ·

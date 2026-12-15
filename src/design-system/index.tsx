@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { useState } from "react";
 import { Plus } from 'lucide-react-native';
 import {
   ActivityIndicator,
@@ -7,30 +7,24 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text as NativeText,
   TextInput,
-  useColorScheme,
   View,
 } from "react-native";
 import type {
-  TextProps,
   TextInputProps,
   StyleProp,
   ViewStyle,
   ScrollViewProps,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors, tokens } from "./tokens";
-import type { Palette } from "./tokens";
+import { tokens } from "./tokens";
+import { Text, useFontsLoaded, useTheme } from "./primitives";
 export { colors, tokens } from "./tokens";
 export { designerTokens, derivedColors, designerFonts, useDesignerTheme } from "./designerTokens";
 export type { DesignerPalette } from "./designerTokens";
-export const useFontsLoaded = () => useContext(FontsContext);
-const FontsContext = createContext(false);
-export const FontProvider = FontsContext.Provider;
-export function useTheme(): Palette {
-  return useColorScheme() === "dark" ? colors.dark : colors.light;
-}
+export * from "./core";
+export { FontProvider, Text, useFontsLoaded, useTheme } from "./primitives";
+export type { Variant as TextVariant } from "./primitives";
 export function RecordButton({ onPress, disabled = false, label = 'Record', variant = 'compact' }: { onPress: () => void; disabled?: boolean; label?: string; variant?: 'compact' | 'raised' }) {
   const theme = useTheme(); const raised = variant === 'raised';
   return <Pressable accessibilityRole="button" accessibilityLabel={label === 'Record' ? 'Record a session' : label} accessibilityHint="Open recording setup or return to your active session." accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [raised ? recordStyles.raised : recordStyles.compact, { backgroundColor: raised ? undefined : theme.forest, opacity: disabled ? tokens.opacity.disabled : pressed ? tokens.opacity.pressed : 1 }]}>
@@ -39,48 +33,6 @@ export function RecordButton({ onPress, disabled = false, label = 'Record', vari
   </Pressable>;
 }
 const recordStyles = StyleSheet.create({ compact: { minHeight: tokens.layout.target, borderRadius: tokens.radius.button, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.space.sm, paddingHorizontal: tokens.space.md, paddingVertical: tokens.space.sm }, raised: { minWidth: tokens.layout.target, minHeight: tokens.layout.recordActionHeight, paddingTop: tokens.space.sm, alignItems: 'center', justifyContent: 'flex-start', gap: tokens.space.xs }, circle: { width: tokens.layout.recordDiameter, height: tokens.layout.recordDiameter, borderRadius: tokens.radius.round, alignItems: 'center', justifyContent: 'center' } });
-type Variant = "body" | "small" | "caption" | "heading" | "title" | "session";
-export function Text({
-  variant = "body",
-  muted = false,
-  accent = false,
-  style,
-  ...props
-}: TextProps & { variant?: Variant; muted?: boolean; accent?: boolean }) {
-  const theme = useTheme();
-  const fonts = useContext(FontsContext);
-  const display = variant === "title" || variant === "session";
-  return (
-    <NativeText
-      {...props}
-      style={[
-        {
-          color: accent
-            ? theme.forest
-            : muted
-              ? theme.secondaryText
-              : theme.ink,
-          fontSize: tokens.size[variant],
-          fontFamily: fonts
-            ? display
-              ? tokens.font.display
-              : variant === "heading" || variant === "caption"
-                ? tokens.font.medium
-                : tokens.font.body
-            : display
-              ? Platform.select({
-                  ios: "Georgia",
-                  android: "serif",
-                  default: "serif",
-                })
-              : undefined,
-          fontVariant: ["tabular-nums"],
-        },
-        style,
-      ]}
-    />
-  );
-}
 export function Screen({
   children,
   scroll = true,
@@ -206,7 +158,7 @@ export function IconButton({
 }
 export function Input(props: TextInputProps) {
   const theme = useTheme();
-  const fonts = useContext(FontsContext);
+  const fonts = useFontsLoaded();
   const [focused, setFocused] = useState(false);
   return (
     <TextInput

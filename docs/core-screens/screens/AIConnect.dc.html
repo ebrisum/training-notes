@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI connection</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D5A47}a:hover{color:#2A4033}
+button{font-family:inherit}
+.lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#686D66;margin:22px 0 8px;display:flex;justify-content:space-between}
+.ap{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 12px;border-top:1px solid #E4DFD4}
+.lg{width:32px;height:32px;border-radius:8px;background:#EDE9E0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#3B403A;flex:none}
+.an{flex:1;display:flex;flex-direction:column;gap:1px;font-size:14px;font-weight:500}
+.an span{font-size:12px;color:#686D66;font-weight:400}
+.ac{height:34px;padding:0 12px;border-radius:8px;border:1px solid #CFCABE;background:#F4F1EA;font-size:12.5px;color:#1E221F;white-space:nowrap}
+.pr{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 12px;border-top:1px solid #E4DFD4;font-size:13.5px}
+.lg2{font-size:12px;color:#4A4F49;padding:7px 0;border-top:1px solid #E4DFD4;display:grid;grid-template-columns:44px 1fr;gap:8px;font-family:'JetBrains Mono',ui-monospace,monospace}
+</style>
+</helmet>
+<div style="width: 390px; height: 1190px; box-sizing: border-box; background: #F4F1EA; font-family: Inter, system-ui, sans-serif; color: #1E221F; padding: 18px 16px 28px">
+  <div style="display: flex; align-items: center; height: 44px">
+    <a href="#" style="display: flex; align-items: center; gap: 6px; font-size: 15px; text-decoration: none; color: #1E221F"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Settings</a>
+  </div>
+  <h1 style="margin: 6px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 400; font-size: 31px">AI connection</h1>
+  <p style="margin: 4px 0 0; font-size: 12.5px; color: #686D66; line-height: 1.45">Use your training data in Claude, ChatGPT or your code editor. Drafts come back here for you to approve.</p>
+
+  <div style="margin-top: 14px; padding: 14px; border-radius: 12px; background: #FAF8F3; border: 1.5px solid #3D5A47">
+    <div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #3D5A47"></span><span style="font-size: 14.5px; font-weight: 600; flex: 1">Connected · Claude Desktop</span><span style="font-size: 12px; color: #686D66">MacBook</span></div>
+    <div style="font-size: 12.5px; color: #4A4F49; margin-top: 4px">Last request 11:32 · 6 today · schema only</div>
+    <div style="display: flex; gap: 8px; margin-top: 12px">
+      <a href="AIDraft.dc.html" style="flex: 1; height: 40px; border-radius: 9px; background: #3D5A47; color: #fff; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none">Drafts waiting <span style="min-width: 20px; height: 20px; border-radius: 10px; background: #FAF8F3; color: #2A4033; font-size: 11.5px; display: flex; align-items: center; justify-content: center">1</span></a>
+      <button type="button" style="height: 40px; padding: 0 14px; border-radius: 9px; border: 1px solid #CFCABE; background: transparent; font-size: 13px; color: #1E221F">Test</button>
+    </div>
+  </div>
+
+  <div class="lab"><span>Add an AI app</span><span style="text-transform: none; letter-spacing: 0">set up on your computer</span></div>
+  <div style="background: #FAF8F3; border: 1px solid #DDD8CC; border-radius: 12px; overflow: hidden">
+    <div class="ap" style="border-top: 0"><span class="lg">C</span><span class="an">Claude Desktop<span>One-click extension</span></span><button type="button" class="ac">Send link</button></div>
+    <div class="ap"><span class="lg">{}</span><span class="an">Claude Code<span>One terminal command</span></span><button type="button" class="ac">Copy</button></div>
+    <div class="ap"><span class="lg">Cu</span><span class="an">Cursor · VS Code<span>“Add to editor” button</span></span><button type="button" class="ac">Send link</button></div>
+    <div class="ap"><span class="lg">G</span><span class="an">ChatGPT<span>Needs the online relay (beta)</span></span><button type="button" class="ac">Set up</button></div>
+    <div class="ap"><span class="lg">…</span><span class="an">Other MCP app<span>Config to paste</span></span><button type="button" class="ac">Copy</button></div>
+  </div>
+  <div style="margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: #EDE9E0; display: flex; align-items: center; gap: 12px">
+    <span style="display: flex; flex-direction: column; flex: 1"><span style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: #686D66">Pairing code</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 22px; letter-spacing: 2px; margin-top: 2px">4F7 K2Q</span></span>
+    <span style="font-size: 12px; color: #4A4F49; max-width: 150px; line-height: 1.4">Enter it on the connect page so drafts reach this phone. Valid 10 min.</span>
+  </div>
+
+  <div class="lab"><span>What an AI may see</span></div>
+  <div style="background: #FAF8F3; border: 1px solid #DDD8CC; border-radius: 12px; overflow: hidden">
+    <div class="pr" style="border-top: 0"><span style="flex: 1">Metrics, units, dashboards</span><span style="font-size: 13px; color: #2A4033">Always</span></div>
+    <div class="pr"><span style="flex: 1">Totals and averages</span><span style="font-size: 13px; color: #686D66">Ask each time</span></div>
+    <div class="pr"><span style="flex: 1">Sessions and streams</span><span style="font-size: 13px; color: #686D66">Ask each time</span></div>
+    <div class="pr"><span style="flex: 1">Notes</span><span style="font-size: 13px; color: #686D66">Never</span></div>
+  </div>
+
+  <div class="lab"><span>Activity today</span><a href="#" style="text-transform: none; letter-spacing: 0">All</a></div>
+  <div>
+    <div class="lg2" style="border-top: 0"><span>11:32</span><span>propose_module · draft saved</span></div>
+    <div class="lg2"><span>11:31</span><span>get_capabilities</span></div>
+    <div class="lg2"><span>11:30</span><span>list_dashboards</span></div>
+  </div>
+  <button type="button" style="margin-top: 14px; height: 44px; width: 100%; border-radius: 10px; border: 1px solid #D9B3AB; background: transparent; font-size: 13.5px; color: #9B3B2E">Disconnect all AI apps</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1190}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

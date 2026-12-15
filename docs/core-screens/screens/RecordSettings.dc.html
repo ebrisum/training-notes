@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings: recording and summary</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D5A47}a:hover{color:#2A4033}
+button{font-family:inherit}
+.lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#686D66;margin:22px 0 8px;display:flex;justify-content:space-between}
+.pg{flex:none;width:96px;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:12px;color:#4A4F49}
+.ph{width:96px;height:176px;box-sizing:border-box;border-radius:14px;border:1px solid #CFCABE;background:#FAF8F3;padding:8px;display:flex;flex-direction:column;gap:5px}
+.sl{border-radius:5px;background:#EDE9E0;font-size:9.5px;color:#3B403A;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px}
+.row{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border-top:1px solid #E4DFD4;font-size:13.5px}
+.tg{width:40px;height:24px;border-radius:12px;background:#3D5A47;position:relative;flex:none}
+.tg::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.tg.off{background:#CFCABE}.tg.off::after{right:auto;left:3px}
+.hd{color:#8F928A;font-size:14px;letter-spacing:1px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1240px; box-sizing: border-box; background: #F4F1EA; font-family: Inter, system-ui, sans-serif; color: #1E221F; padding: 18px 16px 24px">
+  <div style="display: flex; align-items: center; height: 44px">
+    <a href="RecordSetup.dc.html" style="display: flex; align-items: center; gap: 6px; font-size: 15px; text-decoration: none; color: #1E221F"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Settings</a>
+  </div>
+  <h1 style="margin: 6px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 400; font-size: 31px">Recording &amp; summary</h1>
+  <p style="margin: 4px 0 0; font-size: 12.5px; color: #686D66">Set per activity. The summary uses the same metric list as your dashboards.</p>
+
+  <div style="display: flex; gap: 6px; margin-top: 14px; overflow-x: auto">
+    <button type="button" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #CFCABE; background: #FAF8F3; font-size: 13px; color: #1E221F">Outdoor run</button>
+    <button type="button" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #3D5A47; background: #3D5A47; font-size: 13px; color: #fff">Indoor ride</button>
+    <button type="button" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #CFCABE; background: #FAF8F3; font-size: 13px; color: #1E221F">Outdoor ride</button>
+    <button type="button" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #CFCABE; background: #FAF8F3; font-size: 13px; color: #1E221F">Swim</button>
+  </div>
+
+  <div class="lab"><span>While recording · swipe between pages</span><span style="text-transform: none; letter-spacing: 0">tap a field to change</span></div>
+  <div style="display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 0 16px">
+    <div class="pg"><div class="ph"><div class="sl" style="height: 22px">Elapsed</div><div class="sl" style="flex: 1; font-size: 13px; font-weight: 600">Power · 3 s</div><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px"><div class="sl" style="height: 30px">HR</div><div class="sl" style="height: 30px">Cadence</div></div><div class="sl" style="height: 22px">Target · Z2</div></div>Main</div>
+    <div class="pg"><div class="ph"><div class="sl" style="height: 40px">Lap power</div><div class="sl" style="height: 40px">Lap HR</div><div class="sl" style="flex: 1">Power vs target chart</div></div>Lap</div>
+    <div class="pg"><div class="ph"><div class="sl" style="flex: 1">Workout steps</div><div class="sl" style="height: 30px">Next: cool-down</div></div>Workout</div>
+    <div class="pg"><div class="ph" style="border-style: dashed; align-items: center; justify-content: center; font-size: 22px; color: #8F928A">+</div>Add page</div>
+  </div>
+
+  <div class="lab"><span>Behaviour</span></div>
+  <div style="background: #FAF8F3; border: 1px solid #DDD8CC; border-radius: 12px; overflow: hidden">
+    <div class="row" style="border-top: 0"><span style="flex: 1">Auto-pause when stopped</span><span class="tg off" role="switch" aria-checked="false" aria-label="Auto-pause"></span></div>
+    <div class="row"><span style="flex: 1">Auto-lap</span><span style="color: #686D66; font-size: 13px">Off (ERG workout)</span></div>
+    <div class="row"><span style="flex: 1">Keep screen on</span><span class="tg" role="switch" aria-checked="true" aria-label="Keep screen on"></span></div>
+    <div class="row"><span style="flex: 1">Alerts</span><span style="color: #686D66; font-size: 13px">Out of zone · vibrate</span></div>
+  </div>
+
+  <div class="lab"><span>After finishing · summary</span><span style="text-transform: none; letter-spacing: 0">drag to order</span></div>
+  <div style="background: #FAF8F3; border: 1px solid #DDD8CC; border-radius: 12px; overflow: hidden">
+    <div class="row" style="border-top: 0"><span class="hd" aria-hidden="true">⋮⋮</span><span style="flex: 1">Duration</span><span class="tg" role="switch" aria-checked="true" aria-label="Duration"></span></div>
+    <div class="row"><span class="hd" aria-hidden="true">⋮⋮</span><span style="flex: 1">Average power</span><span class="tg" role="switch" aria-checked="true" aria-label="Average power"></span></div>
+    <div class="row"><span class="hd" aria-hidden="true">⋮⋮</span><span style="flex: 1">Average heart rate</span><span class="tg" role="switch" aria-checked="true" aria-label="Average heart rate"></span></div>
+    <div class="row"><span class="hd" aria-hidden="true">⋮⋮</span><span style="flex: 1">Decoupling <span style="color: #686D66">· power vs HR</span></span><span class="tg" role="switch" aria-checked="true" aria-label="Decoupling"></span></div>
+    <div class="row"><span class="hd" aria-hidden="true">⋮⋮</span><span style="flex: 1">Time in zones</span><span class="tg" role="switch" aria-checked="true" aria-label="Time in zones"></span></div>
+    <div class="row"><span class="hd" aria-hidden="true">⋮⋮</span><span style="flex: 1; color: #686D66">Normalised power</span><span class="tg off" role="switch" aria-checked="false" aria-label="Normalised power"></span></div>
+    <a href="AddModule.dc.html" class="row" style="text-decoration: none; color: #3D5A47; font-weight: 600">+ Add a metric or module</a>
+  </div>
+
+  <div class="lab"><span>Summary sections</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px">
+    <span style="font-size: 12.5px; padding: 7px 11px; border-radius: 999px; background: #E3E8E1; color: #2A4033">Map</span>
+    <span style="font-size: 12.5px; padding: 7px 11px; border-radius: 999px; background: #E3E8E1; color: #2A4033">Notes &amp; RPE</span>
+    <span style="font-size: 12.5px; padding: 7px 11px; border-radius: 999px; background: #E3E8E1; color: #2A4033">Chart</span>
+    <span style="font-size: 12.5px; padding: 7px 11px; border-radius: 999px; background: #E3E8E1; color: #2A4033">Moments</span>
+    <span style="font-size: 12.5px; padding: 7px 11px; border-radius: 999px; background: #E3E8E1; color: #2A4033">Laps</span>
+    <span style="font-size: 12.5px; padding: 7px 11px; border-radius: 999px; border: 1px dashed #CFCABE; color: #686D66">Compare to plan · off</span>
+  </div>
+  <p style="margin: 10px 0 0; font-size: 12px; color: #686D66; line-height: 1.45">“Everything recorded” (streams, devices, files) is always at the bottom of a session and can’t be switched off.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

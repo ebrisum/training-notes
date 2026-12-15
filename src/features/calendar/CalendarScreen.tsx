@@ -15,6 +15,7 @@ import {
   useTheme,
 } from "../../design-system";
 import { useApp } from "../../presentation";
+import { cleanPlanTitle } from "../../domain";
 import { EntryRow } from "../journal";
 import type { JournalEntry } from "../../contracts";
 import type { CalendarExchangePort, CalendarItem } from "../../contracts/calendarExchange";
@@ -217,10 +218,10 @@ function ReadyCalendar({
           {dayTitle(selected)}
         </Text>
         {selectedSchedule.map((item) => <View key={item.id} style={styles.plannedRow}>
-          <Text variant="session">{item.title}</Text>
-          <Text variant="small" muted>{formatCalendarTime(item.time)} · {item.source === "import" ? "Imported plan" : item.source === "custom" ? "Custom session" : "Training plan"}</Text>
+          <Text variant="session">{cleanPlanTitle(item.title).title}</Text>
+          <Text variant="small" muted>{[cleanPlanTitle(item.title).slot, cleanPlanTitle(item.title).zone, cleanPlanTitle(item.title).duration].filter(Boolean).map((part) => `${part} · `).join("")}{formatCalendarTime(item.time)} · {item.source === "import" ? "Imported plan" : item.source === "custom" ? "Custom session" : "Training plan"}</Text>
           {item.metadata ? <Text variant="small">{calendarMarkerText(item.metadata)}</Text> : null}
-          {exchange && item.source !== "plan" ? <Button secondary label={`Edit ${item.title}`} onPress={() => router.push({ pathname: "/calendar-exchange", params: { item: item.id } })} /> : null}
+          {exchange && item.source !== "plan" ? <Button secondary label={`Edit ${cleanPlanTitle(item.title).title}`} onPress={() => router.push({ pathname: "/calendar-exchange", params: { item: item.id } })} /> : null}
         </View>)}
         {selectedEntries.length ? (
           selectedEntries.map((entry) => (
