@@ -46,6 +46,8 @@ export interface RecordedTrainingSession extends SessionFields {
   readonly elapsedDurationSeconds: number;
   readonly studio?: SavedSessionSetup;
   readonly telemetry?: RecordedTelemetry;
+  /** Lap boundaries and pause/resume events, kept so the summary can rebuild laps and gaps. Absent in earlier records. */
+  readonly timeline?: RecordedTimeline;
   readonly source: {
     readonly adapterVersion: "gps-route-1";
     readonly mode: "indoor" | "outdoor";
@@ -53,6 +55,11 @@ export interface RecordedTrainingSession extends SessionFields {
     readonly lapCount: number;
     readonly originalGpx: string | null;
   };
+}
+export interface RecordedTimeline {
+  /** Cumulative active milliseconds at each lap boundary. */
+  readonly laps: readonly number[];
+  readonly events: readonly { readonly kind: "pause" | "resume"; readonly at: number; readonly activeMs: number }[];
 }
 export type TrainingSession =
   ManualTrainingSession | ImportedTrainingSession | RecordedTrainingSession;
@@ -93,6 +100,10 @@ export interface JournalEditInput {
   readonly title: string;
   readonly notes: string;
   readonly tags: readonly string[];
+  /** Recorded sessions only: change the recorded activity (walk, swim, ride …); the journal sport follows. */
+  readonly activity?: string;
+  /** Recorded sessions only: forget the plan the recording followed. */
+  readonly unlinkPlan?: boolean;
   readonly manual?: {
     readonly sport: Sport;
     readonly durationSeconds: number;

@@ -1,19 +1,20 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { Grid2X2, Info, Link2, Search, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react-native';
+import { Activity, Grid2X2, Info, Link2, Search, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react-native';
 import { Header, Input, Loading, Screen, Status, Tag, Text, tokens, useTheme } from '../../design-system';
 import { useApp } from '../../presentation';
 import { SettingsRow } from './SettingsRow';
 import { filterSettings } from './settingsModel';
 import type { SettingsItem } from './settingsModel';
-const icons = { privacy: ShieldCheck, connections: Link2, dashboards: Grid2X2, tools: SlidersHorizontal, ai: Sparkles, about: Info };
+const icons = { recording: Activity, privacy: ShieldCheck, connections: Link2, dashboards: Grid2X2, tools: SlidersHorizontal, ai: Sparkles, about: Info };
 export function LibraryScreen() {
   const { state, reload } = useApp(); const [query, setQuery] = useState(''); const theme = useTheme();
   const matches = filterSettings(query);
   function open(item: SettingsItem) {
     if (item.id === 'dashboards') router.push('/dashboards');
-    else if (item.id === 'ai') router.push('/ai-guide');
+    else if (item.id === 'ai') router.push('/designer-ai' as never);
+    else if (item.id === 'recording') router.push('/record-settings');
     else router.push({ pathname: '/settings-detail', params: { section: item.id } });
   }
   return <Screen keyboard><Header title="Settings" />

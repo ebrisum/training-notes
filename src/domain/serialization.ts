@@ -9,6 +9,8 @@ import {
   utf8ByteLength,
 } from "./data";
 
+import { journalSport } from "./activityProfile";
+
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -37,7 +39,7 @@ export function validateEntry(value: unknown): asserts value is JournalEntry {
     "tags",
     "kind",
     ...(value.schemaVersion !== 1 ? ["source", "durationBasis"] : []),
-    ...(value.schemaVersion === 3 ? ["endedAt", "elapsedDurationSeconds", "studio", "telemetry"] : []),
+    ...(value.schemaVersion === 3 ? ["endedAt", "elapsedDurationSeconds", "studio", "telemetry", "timeline"] : []),
     ...(value.kind === "session"
       ? [
           "sport",
@@ -152,10 +154,12 @@ export function validateEntry(value: unknown): asserts value is JournalEntry {
   }
   if (value.schemaVersion === 3) {
     if (Object.hasOwn(value, "telemetry")) validateRecordedTelemetry(value.telemetry, value.id as string);
+    if (Object.hasOwn(value, "timeline")) validateRecordedTimeline(value.timeline);
     if (Object.hasOwn(value, "studio")) {
       const studio = value.studio as SavedSessionSetup;
       validateSavedSessionSetup(studio);
-      if (studio.sport !== value.sport || (studio.route && record(value.source) && value.source.mode === "indoor"))
+      const expectedSport = studio.activity ? journalSport(studio.activity) : studio.sport;
+      if (expectedSport !== value.sport || (studio.route && record(value.source) && value.source.mode === "indoor"))
         throw new Error("Recorded setup does not match the entry");
     }
     const { source, endedAt, elapsedDurationSeconds } = value;
@@ -231,4 +235,20 @@ export function serializeEntry(entry: JournalEntry): string {
 }
 export function serializeMarkdown(entry: JournalEntry): string {
   return `# ${entry.title.replace(/[\r\n]/g, " ")}\n\n${entry.localDate} · ${entry.kind === "session" ? entry.sport : "Note"}\n\n${entry.notes}\n`;
+}
+
+/** Laps ascend; events alternate kinds in time order. Bounded like the recording draft. */
+export function validateRecordedTimeline(value: unknown): void {
+  const fail = () => { throw new Error("Invalid recorded timeline"); };
+  if (!record(value) || Object.keys(value).length !== 2 || !Array.isArray(value.laps) || !Array.isArray(value.events)) return fail();
+  const laps = value.laps as unknown[], events = value.events as unknown[];
+  if (laps.length > 1000 || events.length > 4000) return fail();
+  let prior = -1;
+  for (const lap of laps) { if (!Number.isSafeInteger(lap) || (lap as number) <= prior) return fail(); prior = lap as number; }
+  let at = -Infinity;
+  for (const event of events) {
+    if (!record(event) || Object.keys(event).length !== 3 || (event.kind !== "pause" && event.kind !== "resume") ||
+      !Number.isSafeInteger(event.at) || !Number.isSafeInteger(event.activeMs) || (event.activeMs as number) < 0 || (event.at as number) < at) return fail();
+    at = event.at as number;
+  }
 }

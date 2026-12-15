@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Journal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D5A47}a:hover{color:#2A4033}
+button{font-family:inherit}
+.wk{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 4px;padding-bottom:8px;border-bottom:1px solid #DDD8CC}
+.wkt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#686D66}
+.wks{font-size:12px;color:#4A4F49}
+.e{display:grid;grid-template-columns:38px 1fr 64px;gap:12px;padding:14px 0;border-bottom:1px solid #E4DFD4;text-decoration:none;color:#1E221F;align-items:start}
+.d{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+.dw{font-size:10.5px;letter-spacing:.05em;color:#686D66;text-transform:uppercase}
+.dn{font-size:20px;font-weight:500;margin-top:2px}
+.t{font-size:15px;font-weight:600;display:flex;align-items:center;gap:7px}
+.m{font-size:12.5px;color:#686D66;margin-top:3px}
+.x{font-size:13px;color:#3B403A;margin-top:5px;line-height:1.45}
+.th{width:64px;height:44px;border-radius:8px;background:#EDE9E0;overflow:hidden}
+.nav{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#4A4F49;text-decoration:none;padding-top:10px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1000px; box-sizing: border-box; background: #F4F1EA; font-family: Inter, system-ui, sans-serif; color: #1E221F; position: relative; overflow: hidden">
+  <div style="padding: 18px 16px 120px">
+    <div style="display: flex; justify-content: space-between; align-items: center; height: 52px">
+      <h1 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 400; font-size: 34px">Journal</h1>
+      <div style="display: flex; gap: 8px">
+        <button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #CFCABE; border-radius: 10px; background: transparent; font-size: 13.5px; color: #1E221F">Note</button>
+        <a href="RecordSetup.dc.html" style="height: 40px; padding: 0 14px; border-radius: 10px; background: #3D5A47; color: #fff; font-size: 13.5px; font-weight: 500; display: flex; align-items: center; text-decoration: none">Record</a>
+      </div>
+    </div>
+    <label style="margin-top: 12px; display: flex; align-items: center; gap: 8px; height: 42px; border: 1px solid #DDD8CC; background: #FAF8F3; border-radius: 10px; padding: 0 12px">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#686D66" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+      <input type="text" placeholder="Search notes, tags, devices" style="border: 0; background: transparent; font: inherit; font-size: 14px; flex: 1; outline: none; color: #1E221F">
+    </label>
+    <div style="display: flex; gap: 6px; margin-top: 10px">
+      <button type="button" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 0; background: #1E221F; color: #fff; font-size: 12.5px">All</button>
+      <button type="button" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #CFCABE; background: transparent; font-size: 12.5px; color: #1E221F">Sessions</button>
+      <button type="button" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #CFCABE; background: transparent; font-size: 12.5px; color: #1E221F">Notes</button>
+      <button type="button" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #CFCABE; background: transparent; font-size: 12.5px; color: #1E221F">Cycling</button>
+    </div>
+
+    <div class="wk"><span class="wkt">This week · 14–20 Dec</span><span class="wks">2 sessions · 2 h 42 · 1 note</span></div>
+
+    <a href="Session.dc.html" class="e">
+      <span class="d"><span class="dw">Tue</span><span class="dn">15</span></span>
+      <span><span class="t">Easy run</span><span class="m">Running · 42:18 · 8.1 km · 148 bpm</span><span class="x">Legs heavy for the first 2 km, then fine.</span></span>
+      <span class="th"><svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true"><path d="M8 36 9 24 24 24 24 14 40 16 45 24 56 25" fill="none" stroke="#3D5A47" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
+    </a>
+
+    <div class="e" style="opacity: .75">
+      <span class="d"><span class="dw">Tue</span><span class="dn">15</span></span>
+      <span><span class="t" style="font-weight: 500">Outdoor run</span><span class="m">0 min · no data recorded</span><span style="display: flex; gap: 12px; margin-top: 6px; font-size: 12.5px"><a href="#">Keep</a><a href="#" style="color: #9B3B2E">Discard</a></span></span>
+      <span></span>
+    </div>
+
+    <a href="Session.dc.html" class="e">
+      <span class="d"><span class="dw">Mon</span><span class="dn">14</span></span>
+      <span><span class="t">Long ride on the dike</span><span class="m">Cycling · 2:00 · 62 km · 145 W · 150 bpm</span><span style="display: inline-flex; margin-top: 6px; font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: #E3E8E1; color: #2A4033">Matches plan · Endurance 2 h</span></span>
+      <span class="th"><svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true"><polyline points="2,30 8,26 14,28 20,22 26,24 32,20 38,23 44,18 50,21 56,16 62,19" fill="none" stroke="#3D5A47" stroke-width="1.8"/></svg></span>
+    </a>
+
+    <div class="e">
+      <span class="d"><span class="dw">Mon</span><span class="dn">14</span></span>
+      <span><span class="t">Swim · Endurance 3 × 400</span><span class="m">Planned 2,400 m · recorded as a run, 1 min</span><span style="display: flex; gap: 12px; margin-top: 6px; font-size: 12.5px"><a href="#">Change to swim</a><a href="#">Unlink</a></span></span>
+      <span></span>
+    </div>
+
+    <div class="wk"><span class="wkt">Last week · 7–13 Dec</span><span class="wks">4 sessions · 6 h 05 · 3 notes</span></div>
+
+    <div class="e">
+      <span class="d"><span class="dw">Sun</span><span class="dn">13</span></span>
+      <span><span class="t"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="#686D66" stroke-width="1.6" aria-hidden="true"><path d="M5 3h7l3 3v11H5z"/><path d="M8 9h4M8 12h4"/></svg>Sleep and plan</span><span class="x">Short night. Moved threshold to Thursday, keep Saturday long.</span><span style="display: flex; gap: 5px; margin-top: 6px"><span style="font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: #E3E8E1; color: #2A4033">sleep</span><span style="font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: #E3E8E1; color: #2A4033">plan</span></span></span>
+      <span></span>
+    </div>
+
+    <a href="Session.dc.html" class="e">
+      <span class="d"><span class="dw">Thu</span><span class="dn">10</span></span>
+      <span><span class="t">Sweetspot 3 × 15</span><span class="m">Cycling, indoor · 1:15 · 212 W · 142 bpm</span></span>
+      <span class="th"><svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true"><polyline points="2,32 12,32 12,14 24,14 24,32 28,32 28,14 40,14 40,32 44,32 44,14 56,14 56,32 62,32" fill="none" stroke="#3D5A47" stroke-width="1.8"/></svg></span>
+    </a>
+  </div>
+
+  <nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #F4F1EA; border-top: 1px solid #DDD8CC; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))" aria-label="Main">
+    <a href="Journal.dc.html" class="nav" style="color: #1E221F; font-weight: 600" aria-current="page"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4h5a3 3 0 0 1 3 3v10a2 2 0 0 0-2-2H2zM18 4h-5a3 3 0 0 0-3 3v10a2 2 0 0 1 2-2h6z"/></svg>Journal</a>
+    <a href="Main.dc.html" class="nav"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="6" height="8" rx="1"/><rect x="11.5" y="2.5" width="6" height="5" rx="1"/><rect x="2.5" y="13" width="6" height="4.5" rx="1"/><rect x="11.5" y="10" width="6" height="7.5" rx="1"/></svg>Dashboard</a>
+    <a href="RecordSetup.dc.html" class="nav" aria-label="Record"><span style="width: 52px; height: 52px; border-radius: 50%; background: #3D5A47; display: flex; align-items: center; justify-content: center; margin-top: -4px"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></span></a>
+    <a href="Calendar.dc.html" class="nav"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13.5" rx="2"/><path d="M2.5 8h15M6.5 2v3.5M13.5 2v3.5"/></svg>Calendar</a>
+    <a href="AIConnect.dc.html" class="nav"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><path d="M10 2v2.2M10 15.8V18M2 10h2.2M15.8 10H18M4.3 4.3l1.6 1.6M14.1 14.1l1.6 1.6M4.3 15.7l1.6-1.6M14.1 5.9l1.6-1.6"/></svg>Settings</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

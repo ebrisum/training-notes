@@ -22,3 +22,5 @@ export {
   distanceWithinSegments,
 } from "./data";
 export { decodeUtf8 } from "./utf8";
+export { cleanPlanTitle, stripEmoji } from "./planTitle";
+export type { CleanPlanTitle } from "./planTitle";

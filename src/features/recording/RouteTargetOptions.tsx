@@ -1,44 +1,43 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Linking, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Linking, StyleSheet, View } from 'react-native';
 import type { RecordingMode } from '../../contracts/recording';
-import type { RecordingSetup, RouteEffort, RouteSport, SessionRecommendations, SessionRoute, SessionStudioPort, SessionStudioView } from '../../contracts/sessionStudio';
+import type { RouteEffort, RouteSport, SessionAgendaItem, SessionRecommendations, SessionRoute, SessionStudioPort, SessionStudioView } from '../../contracts/sessionStudio';
 import { sessionRouteToMap } from '../../domain/sessionStudio';
 import { buildSessionMapRoute } from '../../domain/sessionMap';
-import { Button, ChoiceGroup, Field, FormError, Header, Input, Section, Text, tokens, useTheme } from '../../design-system';
+import { Button, ChoiceGroup, Field, FormError, Input, Section, Text, tokens } from '../../design-system';
 import { readableError } from '../../presentation/dateFields';
 import { SessionRoutePanel } from '../session-map';
 import { setupManualRate, setupPaceInput, setupTarget } from './sessionSetupView';
-import { ActivityTiles, SetupCard } from './SetupCard';
+import { SetupCard } from './SetupCard';
 
-export function SessionSetup({ studio, view, studioError, startError, onRetry, onStart, onBack, busy, children }: {
-  studio?: SessionStudioPort; view: SessionStudioView | null; studioError: string | null; onRetry: () => void;
-  startError?: string | null; onStart: (mode: RecordingMode, setup: RecordingSetup) => void; onBack: () => void; busy: boolean; children?: React.ReactNode;
+export type RouteTargetValue = { effort: RouteEffort; targetKind: 'none' | 'distance' | 'time'; targetText: string; route: SessionRoute | null };
+
+export function initialRouteTarget(agenda: SessionAgendaItem | undefined): RouteTargetValue {
+  return {
+    effort: agenda?.effort ?? 'any',
+    targetKind: agenda?.distanceMeters != null ? 'distance' : agenda?.durationSeconds != null ? 'time' : 'none',
+    targetText: agenda?.distanceMeters != null ? String(agenda.distanceMeters / 1000) : agenda?.durationSeconds != null ? String(agenda.durationSeconds / 60) : '',
+    route: null,
+  };
+}
+
+/** Optional effort, target and route for Record set up (moved from the earlier set-up screen). Remount with a new key when the plan changes. */
+export function RouteTargetOptions({ studio, view, sport, mode, agenda, disabled: blocked, onChange }: {
+  studio?: SessionStudioPort; view: SessionStudioView | null; sport: RouteSport; mode: RecordingMode; agenda: SessionAgendaItem | undefined; disabled: boolean; onChange: (value: RouteTargetValue) => void;
 }) {
-  const theme = useTheme();
-  const [flow, setFlow] = useState<'quick' | 'workout' | 'advanced'>('quick');
-  const [moreDetails, setMoreDetails] = useState(false);
-  const [mode, setMode] = useState<RecordingMode>('outdoor');
-  const [sport, setSport] = useState<RouteSport>('run'); const [effort, setEffort] = useState<RouteEffort>('any');
-  const [agendaId, setAgendaId] = useState('none');
-  const [targetKind, setTargetKind] = useState<'none' | 'distance' | 'time'>('none'); const [targetText, setTargetText] = useState(''); const [rateText, setRateText] = useState('');
+  const initial = useMemo(() => initialRouteTarget(agenda), [agenda]);
+  const [effort, setEffort] = useState<RouteEffort>(initial.effort);
+  const [targetKind, setTargetKind] = useState<'none' | 'distance' | 'time'>(initial.targetKind); const [targetText, setTargetText] = useState(initial.targetText);
+  const [rateText, setRateText] = useState(agenda?.sport === 'run' && typeof agenda.targetPaceSecondsPerKm === 'number' ? setupPaceInput(agenda.targetPaceSecondsPerKm) : '');
   const [route, setRoute] = useState<SessionRoute | null>(null); const [recommendations, setRecommendations] = useState<SessionRecommendations | null>(null);
   const previewRoute = useMemo(() => route ? sessionRouteToMap(route) : undefined, [route]);
   const emptyRoute = useMemo(() => buildSessionMapRoute([]), []);
   const [working, setWorking] = useState(false); const [error, setError] = useState<string | null>(null);
   const inFlight = useRef(false); const mounted = useRef(false); const prompting = useRef(false);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
-  const disabled = busy || working;
-  function selectAgenda(id: string) {
-    setAgendaId(id); setRecommendations(null); setRoute(null);
-    const item = view?.agenda.find(entry => entry.id === id);
-    if (item?.sport) setSport(item.sport);
-    setEffort(item?.effort ?? 'any');
-    const plannedPace = item?.targetPaceSecondsPerKm;
-    setRateText(item?.sport === 'run' && typeof plannedPace === 'number' ? setupPaceInput(plannedPace) : '');
-    if (item?.distanceMeters != null) { setTargetKind('distance'); setTargetText(String(item.distanceMeters / 1000)); }
-    else if (item?.durationSeconds != null) { setTargetKind('time'); setTargetText(String(item.durationSeconds / 60)); }
-    else { setTargetKind('none'); setTargetText(''); }
-  }
+  useEffect(() => { onChange({ effort, targetKind, targetText, route: mode === 'outdoor' && route?.sport === sport ? route : null }); }, [effort, targetKind, targetText, route, mode, sport, onChange]);
+  const disabled = blocked || working;
+  const flow = 'advanced' as const;
   async function recommend(online: boolean) {
     if (!studio || inFlight.current || !mounted.current) return;
     inFlight.current = true; setWorking(true); setError(null);
@@ -58,33 +57,8 @@ export function SessionSetup({ studio, view, studioError, startError, onRetry, o
       { text: 'Generate online', onPress: () => { prompting.current = false; void recommend(true); } },
     ], { cancelable: true, onDismiss: () => { prompting.current = false; } });
   }
-  function start() {
-    setError(null);
-    try {
-      const target = setupTarget(targetKind, targetText); const workout = view?.agenda.find(item => item.id === agendaId);
-      onStart(mode, { sport, effort, ...(workout ? { workout } : {}), ...(target ? { target } : {}), ...(mode === 'outdoor' && route ? { route } : {}) });
-    } catch (failure) { setError(readableError(failure)); }
-  }
   const options = recommendations?.routes ?? (view?.routes ?? []).filter(item => item.sport === sport);
-  const agenda = view?.agenda.find(item => item.id === agendaId);
-  return <View style={setupStyles.fill}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={setupStyles.content}>
-    <Header title="Record session" />
-    <ChoiceGroup label="Session setup" value={flow} disabled={disabled} onChange={setFlow} options={[{ value: 'quick', label: 'Quick start' }, { value: 'workout', label: 'Workout' }, { value: 'advanced', label: 'Advanced' }]} />
-    <FormError message={studioError} />{studioError ? <Button label="Reload agenda and routes" secondary disabled={disabled} onPress={onRetry} /> : null}
-    {flow === 'quick' ? <SetupCard title={agenda ? 'Selected workout' : 'Start freely'}><Text>{agenda ? agenda.title : 'Choose your activity and start. A target and route are optional.'}</Text><Button label={agenda ? 'Change selected workout' : 'Choose a workout from today’s agenda'} secondary disabled={disabled} onPress={() => setFlow('workout')} /></SetupCard> : null}
-    {flow !== 'quick' ? <SetupCard title="Today’s agenda"><Section>
-      {view ? <><ChoiceGroup label="Choose a planned session" value={agendaId} disabled={disabled} onChange={selectAgenda} options={[{ value: 'none', label: 'No planned session · record freely' }, ...view.agenda.map(item => ({ value: item.id, label: `${item.title} · ${item.plannedDate}` }))]} />{!view.agenda.length ? <Text variant="small" muted>Nothing is scheduled for today. You can still record your own session.</Text> : null}</> : <Text variant="small" muted>{studioError ? 'Agenda and saved routes could not be loaded. You can still record freely.' : studio ? 'Loading today’s agenda and saved routes…' : 'Record freely. Agenda and route suggestions are unavailable in this build.'}</Text>}
-      {agenda ? <Section><Text variant="small" muted>{agenda.title}{agenda.targetWatts == null ? '' : ` · planned power ${agenda.targetWatts} W`}. Your recording keeps this selection for review.</Text>
-        {agenda.effort && agenda.effort !== 'any' ? <Text variant="small" muted>Planned effort · {agenda.effort === 'z2' ? 'Zone 2' : agenda.effort === 'z3' ? 'Zone 3' : 'Easy'}</Text> : null}
-        {agenda.targetHeartRateBpm != null ? <Text variant="small" muted>Planned heart rate · {agenda.targetHeartRateBpm} bpm</Text> : null}
-        {agenda.targetPaceSecondsPerKm != null ? <Text variant="small" muted>Planned pace · {setupPaceInput(agenda.targetPaceSecondsPerKm)} min/km</Text> : null}
-        {agenda.goal ? <Text variant="small" muted>Goal · {agenda.goal}</Text> : null}
-        <Text variant="small" muted>Planned values are context, not recorded measurements. Your activity and session target remain editable.</Text>
-      </Section> : null}
-    </Section></SetupCard> : null}
-    <SetupCard title="Activity"><ActivityTiles value={sport} disabled={disabled} onChange={value => { setSport(value); setRoute(null); setRecommendations(null); setRateText(''); }} />
-    <ChoiceGroup label="Recording mode" value={mode} disabled={disabled} onChange={value => { setMode(value); if (value === 'indoor') setRoute(null); }} options={[{ value: 'outdoor', label: 'Outdoor · GPS' }, { value: 'indoor', label: 'Indoor · no GPS' }]} />
-    </SetupCard>
+  return <View style={setupStyles.content}>
     {flow === 'advanced' ? <SetupCard title="Effort"><ChoiceGroup label="Intended effort" value={effort} disabled={disabled} onChange={value => { setEffort(value); setRecommendations(null); }} options={[{ value: 'any', label: 'Any effort' }, { value: 'easy', label: 'Easy' }, { value: 'z2', label: 'Zone 2' }, { value: 'z3', label: 'Zone 3' }]} />
     <Text variant="small" muted>Effort is your label for this session, not a measured zone or a training prescription.</Text>
     </SetupCard> : null}
@@ -109,14 +83,8 @@ export function SessionSetup({ studio, view, studioError, startError, onRetry, o
       {route ? <Text>{route.name} · {(route.distanceMeters / 1000).toFixed(1)} km</Text> : null}
       <SessionRoutePanel route={emptyRoute} plannedRoute={previewRoute} showStreetControls showCharts={false} title={route ? 'Selected route preview' : 'Route preview'} />
       {route?.origin === 'online' ? <><Text variant="small" muted>Generated route · {route.provider ?? 'FOSSGIS/OpenStreetMap'}. Check suitability and access before following it.</Text><Text accessibilityRole="link" accent onPress={() => void Linking.openURL('https://routing.openstreetmap.de/about.html')}>Route provider: FOSSGIS / OSRM</Text><Text accessibilityRole="link" accent onPress={() => void Linking.openURL('https://www.openstreetmap.org/copyright')}>© OpenStreetMap contributors</Text><Text accessibilityRole="link" accent onPress={() => void Linking.openURL('https://www.openstreetmap.org/fixthemap')}>Fix the map</Text></> : null}
-    </Section></SetupCard> : mode === 'indoor' ? <Text variant="small" muted>Indoor mode records active time without phone GPS. Your selected target remains available for review.</Text> : route ? <SetupCard title="Selected route"><Text>{route.name} · {(route.distanceMeters / 1000).toFixed(1)} km</Text><Button label="Review or change route" secondary disabled={disabled} onPress={() => setFlow('advanced')} /></SetupCard> : null}
-    {flow !== 'advanced' ? <Button label="Advanced setup · effort and routes" secondary disabled={disabled} onPress={() => setFlow('advanced')} /> : null}
-    {flow !== 'advanced' ? <Button label={moreDetails ? 'Hide sensors and live fields' : 'More details · sensors and live fields'} secondary disabled={disabled} onPress={() => setMoreDetails(value => !value)} /> : null}
-    {moreDetails || flow === 'advanced' ? <SetupCard title="Connected tools">{children}</SetupCard> : null}
-  </ScrollView><View style={[setupStyles.footer, { backgroundColor: theme.paper, borderColor: theme.border }]}>
-    <FormError message={error ?? startError ?? null} />
-    <Button label={busy ? 'Starting…' : 'Start session'} disabled={disabled} onPress={start} />
-    <Button label="Back to Journal" secondary disabled={disabled} onPress={onBack} />
-  </View></View>;
+    </Section></SetupCard> : <Text variant="small" muted>Indoor sessions record active time without phone GPS.</Text>}
+    <FormError message={error} />
+  </View>;
 }
-const setupStyles = StyleSheet.create({ fill: { flex: 1 }, content: { width: '100%', maxWidth: tokens.layout.contentMax, alignSelf: 'center', padding: tokens.space.xl, gap: tokens.space.lg, paddingBottom: tokens.space.xl }, presets: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm }, footer: { width: '100%', maxWidth: tokens.layout.contentMax, alignSelf: 'center', borderTopWidth: tokens.layout.border, paddingHorizontal: tokens.space.xl, paddingVertical: tokens.space.md, gap: tokens.space.sm } });
+const setupStyles = StyleSheet.create({ content: { gap: tokens.space.lg }, presets: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm } });

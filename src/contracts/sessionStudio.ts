@@ -76,7 +76,12 @@ export interface SessionRecommendations {
 }
 
 export interface RecordingSetup {
+  /** Route sport (run/bike); other activities use the closest one for routes. */
   readonly sport: RouteSport;
+  /** Activity tile chosen at set up (run, ride, swim, strength, walk, hike, other). */
+  readonly activity?: string;
+  /** Activity profile whose pages and summary apply to this session. */
+  readonly profileId?: string;
   readonly effort: RouteEffort;
   readonly workout?: SessionAgendaItem;
   readonly target?: SessionTarget;

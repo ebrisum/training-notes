@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Training Notes to your AI</title>
+<style>
+  /* Colours and type from docs/core-screens/tokens.json */
+  :root {
+    --ink: #1E221F; --muted: #686D66; --ground: #F4F1EA; --surface: #FAF8F3; --line: #DDD8CC; --divider: #E4DFD4;
+    --control: #CFCABE; --accent: #3D5A47; --accent-pressed: #2A4033; --accent-soft: #E3E8E1;
+    --draft-border: #A9822F; --draft-bg: #FBF6EA; --draft-text: #6B4E12; --error: #9B3B2E;
+    --display: "Source Serif 4", Georgia, serif; --body: Inter, system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.5 var(--body); }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--divider); }
+  header b { font-weight: 600; } header span { color: var(--muted); font-size: 13px; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  h1 { font: 400 34px/1.15 var(--display); margin: 0 0 8px; }
+  h2 { font-size: 11px; font-weight: 400; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 32px 0 10px; }
+  p.lead { color: var(--muted); margin: 0; max-width: 560px; }
+  .step { display: inline-flex; width: 22px; height: 22px; border-radius: 11px; background: var(--accent); color: var(--surface); font-size: 12px; align-items: center; justify-content: center; margin-right: 8px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tabs button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--control); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-top: 12px; }
+  .card.beta { background: var(--draft-bg); border: 1.5px dashed var(--draft-border); }
+  .card h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; font: 600 14px var(--body); height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--control); background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+  .btn.primary:hover { background: var(--accent-pressed); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  pre, code { font-family: var(--mono); font-size: 13px; }
+  pre { background: var(--ground); border: 1px solid var(--divider); border-radius: 8px; padding: 12px; overflow-x: auto; margin: 10px 0 0; white-space: pre-wrap; word-break: break-all; }
+  .linkish { background: none; border: 0; padding: 0; color: var(--accent); font: 600 13px var(--body); cursor: pointer; }
+  input.code { font: 600 22px var(--mono); letter-spacing: 6px; text-transform: uppercase; width: 200px; height: 52px; text-align: center; border: 1px solid var(--control); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .note { margin-top: 10px; font-size: 13px; }
+  .note.ok { color: var(--accent); } .note.warn { color: var(--draft-text); } .note.err { color: var(--error); }
+  .prompt { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+  .prompt p { margin: 0; font-family: var(--display); font-size: 16px; }
+  aside .card { position: sticky; top: 24px; }
+  aside dl { margin: 0; } aside dt { font: 600 13px var(--mono); margin-top: 12px; } aside dd { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header><b>Training Notes</b><span>trainingnotes.app/connect</span></header>
+<main>
+<section>
+  <h1>Connect your training data to your AI</h1>
+  <p class="lead">Three steps, about two minutes. Your data stays on your phone; the AI sees what exists and sends drafts back for you to approve.</p>
+
+  <h2><span class="step">1</span>Pick your app</h2>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="panels">
+    <div class="card" data-app="claude-desktop">
+      <h3>Install the Training Notes extension</h3>
+      <div class="muted">Opens Claude Desktop and adds the server. No terminal, no Node install.</div>
+      <div class="row"><a class="btn primary" href="training-notes.mcpb" download>Add to Claude Desktop</a><button class="linkish" data-toggle="desktop-json">Add it by hand instead</button></div>
+      <div id="desktop-json" hidden><div class="muted" style="margin-top:10px">Claude Desktop › Settings › Developer › Edit config, then add:</div><pre data-config></pre></div>
+    </div>
+    <div class="card" data-app="claude-code" hidden>
+      <h3>Add with one command</h3>
+      <div class="muted">Run this in a terminal. Needs Node 20 or newer.</div>
+      <pre id="cc-command"></pre>
+      <div class="row"><button class="btn" data-copy="cc-command">Copy command</button></div>
+    </div>
+    <div class="card" data-app="cursor" hidden>
+      <h3>Cursor · VS Code</h3>
+      <div class="muted">One-click install with the same server settings.</div>
+      <div class="row"><a class="btn primary" id="cursor-link">Add to Cursor</a><a class="btn" id="vscode-link">Add to VS Code</a></div>
+    </div>
+    <div class="card beta" data-app="chatgpt" hidden>
+      <h3>ChatGPT · beta</h3>
+      <div class="muted">ChatGPT only talks to online (HTTPS) MCP servers, so it needs the Training Notes relay. The relay isn't available yet.</div>
+    </div>
+    <div class="card" data-app="other" hidden>
+      <h3>Any other MCP app</h3>
+      <div class="muted">Add this server to your app's MCP settings.</div>
+      <pre data-config id="other-config"></pre>
+      <div class="row"><button class="btn" data-copy="other-config">Copy config</button></div>
+    </div>
+  </div>
+
+  <h2><span class="step">2</span>Pair with your phone</h2>
+  <div class="card">
+    <div class="muted">In the app: Settings › AI connection shows a 6-character code.</div>
+    <form class="row" id="pair-form">
+      <input class="code" id="code" maxlength="7" autocomplete="off" spellcheck="false" aria-label="Pairing code" placeholder="ABC DEF">
+      <button class="btn primary" type="submit">Pair</button>
+    </form>
+    <div class="note" id="pair-note" role="status"></div>
+  </div>
+
+  <h2><span class="step">3</span>Try it</h2>
+  <div id="prompts"></div>
+</section>
+
+<aside>
+  <div class="card">
+    <h3>What this connection can do</h3>
+    <dl>
+      <dt>get_module_capabilities</dt><dd>Which metrics, units and modules exist</dd>
+      <dt>validate_recipe</dt><dd>Checks a recipe without saving anything</dd>
+      <dt>create_recipe_draft</dt><dd>Hands you a checked draft to import on your phone</dd>
+    </dl>
+    <p class="muted" style="margin:14px 0 0">It can’t install anything, change how the app looks, or read your notes. You can disconnect any app from your phone.</p>
+  </div>
+</aside>
+</main>
+<script>
+  // Placeholder package name (SPEC §10): replace before shipping.
+  const PACKAGE = "@training-notes/mcp";
+  const SERVER = { command: "npx", args: ["-y", PACKAGE] };
+  const APPS = [["claude-desktop", "Claude Desktop"], ["claude-code", "Claude Code"], ["cursor", "Cursor · VS Code"], ["chatgpt", "ChatGPT"], ["other", "Other"]];
+  const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const PROMPTS = [
+    "Make me a dashboard module that shows if my power goes up at the same heart rate.",
+    "What can you see of my training data, and what can’t you?",
+    "I bought a new sensor that sends core_temp. Map it so I can chart it.",
+  ];
+  const params = new URLSearchParams(location.search);
+
+  const tabs = document.getElementById("tabs");
+  function select(id) {
+    for (const button of tabs.children) button.setAttribute("aria-selected", String(button.dataset.app === id));
+    for (const panel of document.querySelectorAll("#panels [data-app]")) panel.hidden = panel.dataset.app !== id;
+  }
+  for (const [id, label] of APPS) {
+    const button = document.createElement("button");
+    button.type = "button"; button.role = "tab"; button.dataset.app = id; button.textContent = label;
+    button.addEventListener("click", () => select(id));
+    tabs.append(button);
+  }
+  select(APPS.some(([id]) => id === params.get("app")) ? params.get("app") : "claude-desktop");
+
+  const config = JSON.stringify({ mcpServers: { "training-notes": SERVER } }, null, 2);
+  for (const pre of document.querySelectorAll("[data-config]")) pre.textContent = config;
+  document.getElementById("cc-command").textContent = `claude mcp add training-notes -- npx -y ${PACKAGE}`;
+  document.getElementById("cursor-link").href = `cursor://anysphere.cursor-deeplink/mcp/install?name=training-notes&config=${encodeURIComponent(btoa(JSON.stringify(SERVER)))}`;
+  document.getElementById("vscode-link").href = `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: "training-notes", ...SERVER }))}`;
+
+  for (const button of document.querySelectorAll("[data-toggle]")) button.addEventListener("click", () => {
+    const target = document.getElementById(button.dataset.toggle); target.hidden = !target.hidden;
+  });
+  async function copy(text, button) {
+    try { await navigator.clipboard.writeText(text); const old = button.textContent; button.textContent = "Copied"; setTimeout(() => (button.textContent = old), 1500); }
+    catch { /* clipboard blocked: the text stays selectable */ }
+  }
+  for (const button of document.querySelectorAll("[data-copy]")) button.addEventListener("click", () => copy(document.getElementById(button.dataset.copy).textContent, button));
+
+  const prompts = document.getElementById("prompts");
+  for (const text of PROMPTS) {
+    const card = document.createElement("div"); card.className = "card prompt";
+    const p = document.createElement("p"); p.textContent = `“${text}”`;
+    const button = document.createElement("button"); button.className = "btn"; button.textContent = "Copy";
+    button.addEventListener("click", () => copy(text, button));
+    card.append(p, button); prompts.append(card);
+  }
+
+  const input = document.getElementById("code");
+  const note = document.getElementById("pair-note");
+  const normalize = (value) => { const code = value.toUpperCase().replace(/[\s-]/g, ""); return code.length === 6 && [...code].every((ch) => ALPHABET.includes(ch)) ? code : null; };
+  const fromLink = params.get("code") && normalize(params.get("code"));
+  if (fromLink) input.value = `${fromLink.slice(0, 3)} ${fromLink.slice(3)}`;
+  document.getElementById("pair-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const code = normalize(input.value);
+    if (!code) { note.className = "note err"; note.textContent = "That isn't a pairing code. It has 6 letters and digits, like ABC DEF."; return; }
+    // Pairing transport is an open decision (SPEC §10): no phone is reachable from here yet.
+    note.className = "note warn";
+    note.textContent = "Pairing with your phone isn't available yet. Until then your AI hands you drafts as JSON: paste them in Settings › AI connection.";
+  });
+</script>
+</body>
+</html>

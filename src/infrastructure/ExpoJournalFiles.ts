@@ -1,8 +1,9 @@
 import { File, Paths } from "expo-file-system";
 import { isAvailableAsync, shareAsync } from "expo-sharing";
 import type { FileStore, SessionRepository } from "../contracts";
-import type { JournalFilesPort } from "../contracts/sessionData";
+import type { JournalFilesPort , SensorPacket } from "../contracts/sessionData";
 import { serializeEntry } from "../domain";
+import { validateSensorPacket } from "../domain/sessionData";
 
 type Kind = "record" | "route" | "sensors";
 
@@ -21,6 +22,16 @@ export class ExpoJournalFiles implements JournalFilesPort {
     file.create({ overwrite: true });
     await file.write(content);
     await shareAsync(file.uri, { dialogTitle: name, mimeType: kind === "route" ? "application/gpx+xml" : "application/json" });
+  }
+
+  async sensorPackets(id: string): Promise<readonly SensorPacket[]> {
+    const entry = await this.journal.getById(id);
+    if (!entry || entry.schemaVersion !== 3 || !entry.telemetry) return [];
+    const saved: unknown = JSON.parse(await this.sensors.read(entry.telemetry.file));
+    const packets = typeof saved === "object" && saved !== null && Array.isArray((saved as { packets?: unknown }).packets)
+      ? (saved as { packets: unknown[] }).packets : [];
+    for (const packet of packets) validateSensorPacket(packet);
+    return packets as SensorPacket[];
   }
 
   private async load(id: string, kind: Kind) {

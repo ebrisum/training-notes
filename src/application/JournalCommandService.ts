@@ -6,9 +6,11 @@ import type {
   JournalEntry,
   JournalEditInput,
   NewEntryInput,
+  RecordedTrainingSession,
   SessionRepository,
 } from "../contracts";
 import { localDateAt, validateEntry } from "../domain";
+import { ACTIVITY_SPORTS, journalSport, routeSport } from "../domain/activityProfile";
 /** Creates and revises personal entries; persistence owns atomic commit and conflicts. */
 export class JournalCommandService implements JournalCommandPort {
   constructor(
@@ -104,7 +106,18 @@ export class JournalCommandService implements JournalCommandPort {
       sport: manual.sport, durationSeconds: manual.durationSeconds, distanceMeters: manual.distanceMeters,
       averagePowerWatts: manual.averagePowerWatts, averageHeartRateBpm: manual.averageHeartRateBpm,
     } : undefined;
-    const entry = { ...current, ...measurements, title: input.title.trim(), notes: input.notes,
+    if ((input.activity !== undefined || input.unlinkPlan) && current.schemaVersion !== 3)
+      throw new Error("Only recorded sessions can change their activity or plan link.");
+    let recordedChanges: Partial<RecordedTrainingSession> = {};
+    if (current.schemaVersion === 3 && (input.activity !== undefined || input.unlinkPlan)) {
+      if (input.activity !== undefined && !(ACTIVITY_SPORTS as readonly string[]).includes(input.activity)) throw new Error("Choose a known activity.");
+      const base = current.studio ?? { sport: routeSport(input.activity ?? "ride"), effort: "any" as const };
+      const { workout: _workout, ...withoutPlan } = base;
+      void _workout;
+      const studio = { ...(input.unlinkPlan ? withoutPlan : base), ...(input.activity !== undefined ? { activity: input.activity } : {}) };
+      recordedChanges = { studio, ...(input.activity !== undefined ? { sport: journalSport(input.activity) } : {}) };
+    }
+    const entry = { ...current, ...measurements, ...recordedChanges, title: input.title.trim(), notes: input.notes,
       tags: [...input.tags], revision: current.revision + 1 };
     validateEntry(entry);
     return this.persist(entry, expectedRevision);

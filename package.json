@@ -4,7 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
-    "@expo-google-fonts/lora": "^0.4.2",
+    "@expo-google-fonts/jetbrains-mono": "^0.4.1",
     "@expo-google-fonts/source-serif-4": "^0.4.2",
     "@maplibre/maplibre-react-native": "^11.5.2",
     "@react-native-google-signin/google-signin": "^17.0.0",
@@ -15,6 +15,7 @@
     "expo-document-picker": "~58.0.5",
     "expo-file-system": "~58.0.16",
     "expo-font": "~58.0.12",
+    "expo-keep-awake": "~58.0.4",
     "expo-linking": "~58.0.17",
     "expo-location": "~58.0.24",
     "expo-router": "~58.0.34",
@@ -37,6 +38,7 @@
     "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^26.6.11",
     "@types/react": "~19.3.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
     "tsx": "^4.23.15",
@@ -53,7 +55,9 @@
     "lint": "eslint .",
     "check": "npm run typecheck && npm run lint && npm run boundaries && npm test",
     "mcp:designer": "node --import tsx scripts/designer-mcp.mts",
-    "designer:sim": "node --import tsx scripts/designer-phone-sim.mts"
+    "designer:sim": "node --import tsx scripts/designer-phone-sim.mts",
+    "mcp:build": "node --import tsx scripts/build-mcp.mts",
+    "mcp": "node --import tsx scripts/mcp-entry.mts"
   },
   "private": true
 }

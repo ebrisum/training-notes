@@ -1,25 +1,64 @@
+import { designerTokens } from "./designerTokenValues";
+
+const core = designerTokens.color;
+
+/**
+ * App palette. Light values come from docs/core-screens/tokens.json (same file as the dashboard
+ * designer's), so every screen shares one theme. The older key names (paper, forest, …) stay as
+ * aliases of the token names so existing screens follow the tokens without per-file edits.
+ * tokens.json defines light only; the dark values follow the designer's dark palette.
+ */
 export const colors = {
   light: {
-    paper: "#F5F3EC",
-    surface: "#FCFBF7",
-    ink: "#282B27",
-    secondary: "#74766F",
-    secondaryText: "#6B6E66",
-    border: "#DFDDD3",
-    forest: "#405847",
-    accentSurface: "#E8E8DE",
-    onAccent: "#FCFBF7",
+    paper: core.ground,
+    surface: core.surface,
+    ink: core.ink,
+    inkMid: "#4A4F49",
+    secondary: core.muted,
+    secondaryText: core.muted,
+    border: core.line,
+    divider: core.divider,
+    control: core.control,
+    forest: core.accent,
+    forestPressed: core.accentPressed,
+    accentSurface: core.accentSoft,
+    onAccent: "#FFFFFF",
+    reference: core.reference,
+    warning: core.draftBorder,
+    warningSurface: core.draftBg,
+    warningText: core.draftText,
+    error: core.error,
+    disabledSurface: core.disabledBg,
+    disabledText: core.disabledText,
+    quiet: "#EDE9E0",
+    series: core.series,
+    /** Modal backdrop: ink at 35%. */
+    scrim: "rgba(30,34,31,0.35)",
   },
   dark: {
     paper: "#20231F",
     surface: "#292D27",
     ink: "#E8E6DC",
-    secondary: "#999D93",
-    secondaryText: "#999D93",
+    inkMid: "#B8B6AD",
+    secondary: "#A3A69D",
+    secondaryText: "#A3A69D",
     border: "#393E36",
+    divider: "#33372F",
+    control: "#4A5046",
     forest: "#91A68D",
+    forestPressed: "#B4C4B0",
     accentSurface: "#343D32",
     onAccent: "#20231F",
+    reference: "#D2AE5E",
+    warning: "#C9A45A",
+    warningSurface: "#2F2B20",
+    warningText: "#E2C98F",
+    error: "#E08A7C",
+    disabledSurface: "#2C302A",
+    disabledText: "#7D8178",
+    quiet: "#30342E",
+    series: ["#91A68D", "#5F7563"],
+    scrim: "rgba(0,0,0,0.5)",
   },
 } as const;
 export const tokens = {
@@ -39,14 +78,17 @@ export const tokens = {
     body: 15,
     heading: 18,
     session: 26,
-    title: 32,
+    title: 31,
+    label: 10.5,
     liveElapsed: 48,
     livePower: 64,
   },
   font: {
     body: "Inter_400Regular",
     medium: "Inter_500Medium",
-    display: "Lora_400Regular",
+    semibold: "Inter_600SemiBold",
+    display: "SourceSerif4_400Regular",
+    mono: "JetBrainsMono_400Regular",
   },
   radius: { button: 8, panel: 12, tag: 4, round: 999 },
   layout: {
@@ -76,4 +118,4 @@ export const tokens = {
   gesture: { widgetHoldMs: 450, edgeScrollMs: 40 },
   opacity: { pressed: 0.65, disabled: 0.5 },
 } as const;
-export type Palette = typeof colors.light | typeof colors.dark;
+export type Palette = { readonly [K in keyof typeof colors.light]: (typeof colors.light)[K] extends readonly string[] ? readonly string[] : string };

@@ -14,13 +14,18 @@ import { RecipeCollectionService } from "../application/RecipeCollectionService"
 import { RecordingService } from "../application/RecordingService";
 import { RecordingJournalSink } from "../application/RecordingJournalSink";
 import { ExpoSportsSensors } from "../infrastructure/ExpoSportsSensors";
+import { FileSensorRegistry } from "../infrastructure/FileSensorRegistry";
 import { ExpoRecordingLocations, getRecordingDatabase, recordingStore } from "./recordingTask";
 import { SQLiteSensorTrace } from "../infrastructure/SQLiteSensorTrace";
 import { ExpoJournalFiles } from "../infrastructure/ExpoJournalFiles";
+import { ExpoSessionFolders } from "../infrastructure/ExpoSessionFolders";
+import { SessionFolderService } from "../application/SessionFolderService";
 import {
   AutomationService,
   emptyAutomationSnapshot,
 } from "../application/AutomationService";
+import { emptyActivityProfiles, parseActivityProfiles } from "../domain/activityProfile";
+import { ActivityProfileService } from "../application/ActivityProfileService";
 import { parseAutomationSnapshot } from "../domain/automationSnapshot";
 import { ThresholdRuleService } from "../application/ThresholdRuleService";
 import {
@@ -253,10 +258,16 @@ async function createRuntime() {
     );
     const sensorFiles = new ExpoFileStore(`${path}/sensor-recordings`);
     const sensorTrace = storage.synthetic ? undefined : new SQLiteSensorTrace(getRecordingDatabase, sensorFiles, (write) => recordingStore.schedule(write));
-    const recordingSink = new RecordingJournalSink(repository, timeZone, (id, revision) =>
-      automation.queueSessionCompleted(id, revision), sensorTrace,
-    );
     const sessionMapSource = new GpxSourceAdapter(1);
+    const journalFiles = storage.synthetic ? undefined : new ExpoJournalFiles(repository, sensorFiles);
+    const sessionFolders = journalFiles
+      ? new SessionFolderService(repository, (id) => journalFiles.sensorPackets(id), sessionMapSource, new ExpoSessionFolders(), clock)
+      : undefined;
+    const recordingSink = new RecordingJournalSink(repository, timeZone, async (id, revision) => {
+      // The original file is written at Finish; a failure here is retried when the folder is next opened.
+      await sessionFolders?.prepare(id).catch(() => undefined);
+      await automation.queueSessionCompleted(id, revision);
+    }, sensorTrace);
     const sessionStudio = storage.synthetic ? undefined : new SessionStudioService(
       new FileRevisionStore(new ExpoFileStore(`${path}/session-studio`), emptySessionStudio, parseSessionStudio),
       repository, training, calendarExchange, sessionMapSource, new ExpoLoopRouter(), ids, clock, timeZone,
@@ -273,6 +284,10 @@ async function createRuntime() {
           ids,
           new ExpoRecordingLocations(),
           (snapshot) => recordingSink.save(snapshot),
+          async (entryId, reopenedId) => {
+            await recordingSink.discard(entryId, reopenedId);
+            await sessionFolders?.forget(entryId).catch(() => undefined);
+          },
         );
     return {
       journal: selectJournalPort(
@@ -301,8 +316,10 @@ async function createRuntime() {
       calendarExchange,
       sessionMapSource,
       sessionStudio,
-      sensors: storage.synthetic ? undefined : new ExpoSportsSensors((packet) => sensorTrace?.capture(packet)),
-      journalFiles: storage.synthetic ? undefined : new ExpoJournalFiles(repository, sensorFiles),
+      activityProfiles: new ActivityProfileService(storage.synthetic ? memoryProfiles() : new FileRevisionStore(new ExpoFileStore(`${path}/activity-profiles`), emptyActivityProfiles, parseActivityProfiles)),
+      sensors: storage.synthetic ? undefined : new ExpoSportsSensors((packet) => sensorTrace?.capture(packet), new FileSensorRegistry(new ExpoFileStore(`${path}/sensors`))),
+      journalFiles,
+      sessionFolders,
       synthetic: storage.synthetic,
       storageLabel: storage.synthetic
         ? "Read-only development examples"
@@ -316,6 +333,18 @@ async function createRuntime() {
     }
     throw error;
   }
+}
+
+/** Sample-data mode keeps profile edits for the session only. */
+function memoryProfiles() {
+  let current = emptyActivityProfiles();
+  return {
+    load: async () => current,
+    save: async (snapshot: typeof current, expected: number) => {
+      if (current.revision !== expected) throw new Error("Configuration changed. Reload the latest version before saving.");
+      current = snapshot;
+    },
+  };
 }
 
 let initialization: ReturnType<typeof createRuntime> | undefined;

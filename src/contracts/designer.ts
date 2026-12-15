@@ -185,6 +185,13 @@ export interface ActivityEntry {
   readonly detail?: string;
 }
 
+/** What an AI may see (SPEC §9). Metrics, units and dashboards are always visible. */
+export interface AiAccess {
+  readonly totals: "ask" | "always" | "never";
+  readonly sessions: "ask" | "never";
+  readonly notes: "ask" | "never";
+}
+
 export interface AiClientGrant {
   readonly client: string;
   /** Standing permission level ("Always for this AI"). Level 2 is never standing. */
@@ -206,7 +213,7 @@ export interface DesignerSnapshot {
   readonly metricSettings: readonly MetricSetting[];
   readonly grants: readonly AiClientGrant[];
   readonly activity: readonly ActivityEntry[];
-  readonly preferences: { readonly sandboxEnabled: boolean };
+  readonly preferences: { readonly sandboxEnabled: boolean; readonly aiAccess?: AiAccess };
   /** Answers the user allowed (aggregates only), for the desktop MCP companion to pick up. */
   readonly outbox: readonly OutboxEntry[];
 }

@@ -61,7 +61,9 @@ export function validateSessionTarget(target: RecordingSetup["target"]): void {
 }
 
 function validateSetupFields(setup: SavedSessionSetup): void {
-  if (!setup || typeof setup !== "object" || !strictKeys(setup, ["sport", "effort", "workout", "target", "route"]) ||
+  if (!setup || typeof setup !== "object" || !strictKeys(setup, ["sport", "activity", "profileId", "effort", "workout", "target", "route"]) ||
+      (setup.activity !== undefined && !["run", "ride", "swim", "strength", "walk", "hike", "other"].includes(setup.activity)) ||
+      (setup.profileId !== undefined && (typeof setup.profileId !== "string" || !/^[a-z0-9-]{1,40}$/.test(setup.profileId))) ||
       !["run", "bike"].includes(setup.sport) || !["any", "easy", "z2", "z3"].includes(setup.effort)) throw new Error("Invalid session setup");
   if (setup.workout !== undefined) {
     const w = setup.workout;

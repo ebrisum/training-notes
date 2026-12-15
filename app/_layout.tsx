@@ -4,7 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
 import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
-import { Lora_400Regular } from "@expo-google-fonts/lora/400Regular";
+import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono/400Regular";
 import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
 import { SourceSerif4_400Regular } from "@expo-google-fonts/source-serif-4/400Regular";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -15,7 +15,7 @@ export default function RootLayout() {
   const [loaded] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
-    Lora_400Regular,
+    JetBrainsMono_400Regular,
     Inter_600SemiBold,
     SourceSerif4_400Regular,
   });
@@ -40,10 +40,13 @@ export default function RootLayout() {
             <Stack.Screen name="recipes" />
             <Stack.Screen name="ai-guide" />
             <Stack.Screen name="recording" />
+            <Stack.Screen name="sensors" />
+            <Stack.Screen name="record-settings" />
             <Stack.Screen name="calendar-exchange" />
             <Stack.Screen name="settings-detail" />
             <Stack.Screen name="session-map" />
             <Stack.Screen name="journal-files" />
+            <Stack.Screen name="session-data" />
             <Stack.Screen name="designer" />
             <Stack.Screen name="designer-add" />
             <Stack.Screen name="designer-builder" />
