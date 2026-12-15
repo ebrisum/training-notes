@@ -8,6 +8,12 @@ import {
   setSensorAutoConnect, shortUuid, unknownDeviceText, updateSensorBattery,
 } from "../src/domain/sensorCapabilities";
 
+import { ActivityProfileService } from "../src/application/ActivityProfileService";
+import {
+  addPage, alertsLabel, autoLapLabel, defaultProfiles, emptyActivityProfiles, journalSport, matchProfile, moveSummaryMetric,
+  parseActivityProfile, parseActivityProfiles, profileName, removePage, setSlot, toggleSection, toggleSummaryMetric,
+} from "../src/domain/activityProfile";
+import { liveMetricChoices, metricById, metricLabel } from "../src/domain/metricRegistry";
 import { FileSensorRegistry } from "../src/infrastructure/FileSensorRegistry";
 
 test("cleanPlanTitle splits slot, emoji, zone and duration", () => {
@@ -109,4 +115,71 @@ test("FileSensorRegistry persists remembered sensors and survives a damaged file
   assert.equal(sensorStatusText(sensor!, "connected"), "Connected · mains");
   files.set("sensors.json", "{not json");
   assert.deepEqual(await new FileSensorRegistry(store).known(), []);
+});
+
+test("default activity profiles parse and use only registry metrics", () => {
+  const set = emptyActivityProfiles();
+  assert.deepEqual(parseActivityProfiles(JSON.parse(JSON.stringify(set))), set);
+  assert.deepEqual(set.profiles.map(profileName), ["Outdoor run", "Indoor ride", "Outdoor ride", "Swim", "Outdoor walk", "Strength"]);
+  for (const profile of set.profiles) for (const page of profile.pages) for (const slot of page.slots) assert.ok(metricById(slot)?.live, `${slot} is a live metric`);
+  for (const profile of set.profiles) for (const id of profile.summary.metrics) assert.ok(metricById(id)?.summary, `${id} is a summary metric`);
+});
+
+test("profile edits: slots, pages, summary order and sections", () => {
+  let profile = defaultProfiles().find((item) => item.id === "indoor-ride")!;
+  profile = setSlot(profile, 0, 1, "power");
+  assert.equal(profile.pages[0]?.slots[1], "power");
+  profile = setSlot(profile, 0, 5, "clock");
+  assert.equal(profile.pages[0]?.slots.length, 6);
+  assert.throws(() => setSlot(profile, 0, 6, "lap"), /full/);
+  profile = setSlot(profile, 0, 5, null);
+  profile = addPage(profile, "map");
+  assert.deepEqual(profile.pages.at(-1), { type: "map", slots: ["distance"] });
+  profile = removePage(profile, profile.pages.length - 1);
+  profile = moveSummaryMetric(profile, 0, 2);
+  assert.deepEqual(profile.summary.metrics.slice(0, 3), ["avg_power", "avg_heart_rate", "duration"]);
+  profile = toggleSummaryMetric(profile, "normalized_power", false);
+  assert.ok(!profile.summary.metrics.includes("normalized_power"));
+  profile = toggleSummaryMetric(profile, "module:zone_bars", true);
+  assert.equal(profile.summary.metrics.at(-1), "module:zone_bars");
+  profile = toggleSection(profile, "plan", true);
+  profile = toggleSection(profile, "notes", false);
+  assert.deepEqual(profile.summary.sections, ["chart", "moments", "laps", "plan"]);
+  assert.deepEqual(parseActivityProfile(profile), profile);
+});
+
+test("profile validation rejects unknown metrics, empty pages and bad auto-lap", () => {
+  const base = defaultProfiles()[0]!;
+  assert.throws(() => parseActivityProfile({ ...base, pages: [] }));
+  assert.throws(() => parseActivityProfile({ ...base, pages: [{ type: "main", slots: ["made_up"] }] }));
+  assert.throws(() => parseActivityProfile({ ...base, autoLap: { by: "distance" } }));
+  assert.throws(() => parseActivityProfile({ ...base, summary: { metrics: ["duration", "duration"], sections: [] } }));
+  assert.throws(() => removePage({ ...base, pages: [base.pages[0]!] }, 0));
+});
+
+test("labels, sport mapping and metric availability", () => {
+  assert.equal(autoLapLabel({ by: "distance", value: 1000 }), "Every 1 km");
+  assert.equal(autoLapLabel({ by: "time", value: 300 }), "Every 5 min");
+  assert.equal(autoLapLabel({ by: "off" }), "Off");
+  assert.equal(alertsLabel("vibrate"), "Out of zone · vibrate");
+  assert.equal(journalSport("ride"), "bike");
+  assert.equal(journalSport("walk"), "other");
+  const choices = liveMetricChoices({ capabilities: new Set(["heart_rate"]), gps: false });
+  assert.equal(choices.find((item) => item.metric.id === "heart_rate")?.available, true);
+  assert.equal(choices.find((item) => item.metric.id === "power")?.available, false);
+  assert.equal(choices.find((item) => item.metric.id === "distance")?.available, false);
+  assert.equal(metricLabel("module:line", { line: "Line" }), "Line");
+  assert.equal(matchProfile(defaultProfiles(), "ride", "outdoor")?.id, "outdoor-ride");
+});
+
+test("ActivityProfileService saves one profile on the latest revision and resets to defaults", async () => {
+  let current = emptyActivityProfiles();
+  const service = new ActivityProfileService({ load: async () => current, save: async (snapshot, expected) => { if (expected !== current.revision) throw new Error("conflict"); current = snapshot; } });
+  const run = (await service.load()).profiles[0]!;
+  const saved = await service.saveProfile({ ...run, autoPause: false }, 0);
+  assert.equal(saved.revision, 1);
+  assert.equal(saved.profiles[0]?.autoPause, false);
+  await assert.rejects(service.saveProfile(run, 0), /conflict/);
+  const reset = await service.reset(run.id, 1);
+  assert.equal(reset.profiles[0]?.autoPause, true);
 });

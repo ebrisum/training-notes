@@ -41,6 +41,7 @@ export default function RootLayout() {
             <Stack.Screen name="ai-guide" />
             <Stack.Screen name="recording" />
             <Stack.Screen name="sensors" />
+            <Stack.Screen name="record-settings" />
             <Stack.Screen name="calendar-exchange" />
             <Stack.Screen name="settings-detail" />
             <Stack.Screen name="session-map" />

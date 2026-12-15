@@ -22,6 +22,8 @@ import {
   AutomationService,
   emptyAutomationSnapshot,
 } from "../application/AutomationService";
+import { emptyActivityProfiles, parseActivityProfiles } from "../domain/activityProfile";
+import { ActivityProfileService } from "../application/ActivityProfileService";
 import { parseAutomationSnapshot } from "../domain/automationSnapshot";
 import { ThresholdRuleService } from "../application/ThresholdRuleService";
 import {
@@ -302,6 +304,7 @@ async function createRuntime() {
       calendarExchange,
       sessionMapSource,
       sessionStudio,
+      activityProfiles: new ActivityProfileService(storage.synthetic ? memoryProfiles() : new FileRevisionStore(new ExpoFileStore(`${path}/activity-profiles`), emptyActivityProfiles, parseActivityProfiles)),
       sensors: storage.synthetic ? undefined : new ExpoSportsSensors((packet) => sensorTrace?.capture(packet), new FileSensorRegistry(new ExpoFileStore(`${path}/sensors`))),
       journalFiles: storage.synthetic ? undefined : new ExpoJournalFiles(repository, sensorFiles),
       synthetic: storage.synthetic,
@@ -317,6 +320,18 @@ async function createRuntime() {
     }
     throw error;
   }
+}
+
+/** Sample-data mode keeps profile edits for the session only. */
+function memoryProfiles() {
+  let current = emptyActivityProfiles();
+  return {
+    load: async () => current,
+    save: async (snapshot: typeof current, expected: number) => {
+      if (current.revision !== expected) throw new Error("Configuration changed. Reload the latest version before saving.");
+      current = snapshot;
+    },
+  };
 }
 
 let initialization: ReturnType<typeof createRuntime> | undefined;

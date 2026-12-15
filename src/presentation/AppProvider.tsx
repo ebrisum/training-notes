@@ -27,12 +27,14 @@ import type { ThresholdRulePort } from "../contracts/thresholdRule";
 import type { TrainingPort } from "../contracts/training";
 import type { CalendarExchangePort } from "../contracts/calendarExchange";
 import type { SessionStudioPort } from "../contracts/sessionStudio";
+import type { ActivityProfilePort } from "../contracts/activityProfile";
 import type { JournalFilesPort } from "../contracts/sessionData";
 export interface AppRuntime {
   readonly recording?: RecordingPort | undefined;
   readonly sessionMapSource?: SourceAdapter;
   readonly calendarExchange?: CalendarExchangePort | undefined;
   readonly sessionStudio?: SessionStudioPort | undefined;
+  readonly activityProfiles?: ActivityProfilePort | undefined;
   readonly journalFiles?: JournalFilesPort | undefined;
   readonly sensors?: SensorPort | undefined;
   readonly journal: JournalPort;

@@ -24,3 +24,16 @@ Choices made while implementing SPEC.md where the spec left room. Each picks the
 - **Running Speed & Cadence (0x1814)** is now also decoded live (speed and steps per minute).
 - **Also on this phone.** Health Connect / Apple Health has no integration yet; the row says "Not connected in this version". Import a file opens the Journal's existing GPX import; FIT and TCX import are not built.
 - The compact sensor block in recording setup now links to the Sensors screen instead of running its own scan; Settings → Connections → Devices shows the same list.
+
+## Step 3 — Activity profiles and Recording & summary settings
+
+- **Shared metric registry** (`src/domain/metricRegistry.ts`) is one list used by live fields, the summary and the catalogue. Ids reuse the dashboard designer's metric names where they overlap (power, heart_rate, cadence, speed, distance, duration).
+- **Default profiles:** Outdoor run, Indoor ride, Outdoor ride, Swim, Outdoor walk, Strength. Users edit these; adding new profiles is not built (the set can hold up to 24).
+- **Storage:** profiles use the existing revision store (`activity-profiles/config.rN.json`). In sample-data mode edits are kept in memory for the session.
+- **Slots per page:** Main 6, Lap 4, Workout 2, Map 3. The second Main field is drawn large, as in the reference.
+- **Metric picker** lists every live metric. Metrics whose sensor has never been connected say "No sensor yet" instead of being hidden, so a profile can be set up before the sensor arrives.
+- **Summary list:** `summary.metrics` stores only the metrics that are on, in order. Switched-off metrics are shown below with their toggle off (the first three; the rest are in "+ Add a metric or module").
+- **Drag to order** uses the grip handle (one row = 48 px). Screen readers get Move up / Move down actions instead.
+- **Modules in the summary** are stored as `module:<visual id>` from the designer's visual registry. How they draw for one session is decided in step 5.
+- **Auto-lap and Alerts** step through a short list of presets on tap (Off, every 1 km, every 5 km, every 5 min, every 10 min; vibrate, sound, off) rather than opening a separate editor.
+- **Entry point:** Settings → Recording & summary (and from Record set up in step 4).
