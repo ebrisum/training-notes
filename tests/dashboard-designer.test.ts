@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import type { Capability, DesignerMode, DesignerSnapshot, EngineSession, ModuleRef, Recipe, ValidationCode } from "../src/contracts/designer";
+import type { Capability, DesignerDevice, DesignerSnapshot, EngineSession, ModuleRef, Recipe, ValidationCode } from "../src/contracts/designer";
 import type { PersonalDashboardCollection } from "../src/contracts/personalDashboards";
 import {
-  aiContextFile, approveDraft, checkSandboxCode, deriveCapabilities, deriveShape, emptyDesignerSnapshot, grantAlways, importLayout, exportLayout,
+  aiContextFile, approveDraft, emptyDesignerDevice, checkSandboxCode, deriveCapabilities, deriveShape, emptyDesignerSnapshot, grantAlways, importLayout, exportLayout,
   migrateToDesigner, packModules, parseDesignerSnapshot, parseDraftFile, permissionFor, proposeLayout, proposeModule, revokeClient, runModule,
   SANDBOX_CSP, STARTER_TEMPLATES, templateFit, validateRecipe, insertModule, moveTo, resize, snapSize, canAdd, sampleSessions, sampleSnapshot, previewStats,
 } from "../src/domain/designer";
@@ -255,12 +255,12 @@ test("sample journal: deterministic, six months, a real September gap, power and
 test("designer service: sample mode reads and writes only the sample file and journal", async () => {
   const memory = (initial: DesignerSnapshot) => {
     let current = initial;
-    return { load: async () => current, save: async (next: DesignerSnapshot, expected: number) => { assert.equal(current.revision, expected); current = next; }, get: () => current };
+    return { load: async () => current, save: async (next: DesignerSnapshot, expected: number) => { assert.equal(current.revision, expected); current = next; }, get: () => current, revisions: async () => [], loadRevision: async () => current };
   };
   const personal = memory(emptyDesignerSnapshot());
   const sample = memory(sampleSnapshot(NOW));
-  let mode: DesignerMode = "personal";
-  const service = new DesignerService(personal, sample, { load: async () => mode, save: async (next) => { mode = next; } }, { list: async () => [] }, { now: () => NOW } as never, () => TODAY);
+  let device: DesignerDevice = emptyDesignerDevice();
+  const service = new DesignerService(personal, sample, { load: async () => device, save: async (next) => { device = next; } }, { list: async () => [] }, { now: () => NOW } as never, () => TODAY, (n) => new Uint8Array(n), "test");
   assert.equal((await service.sessions()).length, 0);
   await service.setMode("sample");
   assert.ok((await service.sessions()).length > 150);

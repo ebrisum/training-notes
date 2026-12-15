@@ -6,3 +6,5 @@ export { DraftReviewScreen } from "./DraftReviewScreen";
 export { TemplatesScreen } from "./TemplatesScreen";
 export { AiConnectionScreen } from "./AiConnectionScreen";
 export { VisualGalleryScreen } from "./VisualGalleryScreen";
+export { VersionHistoryScreen } from "./VersionHistoryScreen";
+export { DesignerSavesScreen } from "./DesignerSavesScreen";

@@ -193,8 +193,11 @@ export interface AiClientGrant {
 
 /** Everything the designer persists, in one revisioned file. */
 export interface DesignerSnapshot {
-  readonly schemaVersion: 1;
+  readonly schemaVersion: 2;
   readonly revision: number;
+  /** When and by which app version this revision was written (null for files migrated from v1). */
+  readonly savedAt: string | null;
+  readonly appVersion: string | null;
   readonly dashboards: readonly DesignerDashboard[];
   /** Previous versions per dashboard (newest last), used for Undo. */
   readonly history: Readonly<Record<string, readonly DesignerDashboard[]>>;
@@ -259,6 +262,32 @@ export type ModuleState =
 /** "sample": a labelled, generated journal kept in its own files, for trying the designer and the AI connection. */
 export type DesignerMode = "personal" | "sample";
 
+/** Pairing with the desktop MCP companion. The key never leaves the phone except when the user copies it. */
+export interface DesignerPairing {
+  readonly key: string;
+  readonly keyId: string;
+  readonly createdAt: string;
+}
+
+/** Device-level designer settings, shared by personal and sample mode. */
+export interface DesignerDevice {
+  readonly revision: number;
+  readonly mode: DesignerMode;
+  readonly pairing: DesignerPairing | null;
+  /** Ids of draft files already imported (newest last), so a copied file cannot be replayed. */
+  readonly imported: readonly string[];
+}
+
+/** One stored revision of the designer file, for "Restore an earlier save". */
+export interface DesignerSave {
+  readonly revision: number;
+  readonly savedAt: string | null;
+  readonly appVersion: string | null;
+  readonly schemaVersion: number;
+  readonly dashboards: number;
+  readonly modules: number;
+}
+
 export interface DesignerPort {
   mode(): Promise<DesignerMode>;
   setMode(mode: DesignerMode): Promise<void>;
@@ -266,4 +295,15 @@ export interface DesignerPort {
   capabilities(): Promise<readonly Capability[]>;
   sessions(): Promise<readonly EngineSession[]>;
   save(next: DesignerSnapshot): Promise<DesignerSnapshot>;
+  /** The app version written into saves and shared with the companion. */
+  readonly appVersion: string;
+  device(): Promise<DesignerDevice>;
+  pair(): Promise<DesignerPairing>;
+  unpair(): Promise<void>;
+  /** Records an imported draft file id; false when it was imported before. */
+  markImported(id: string): Promise<boolean>;
+  /** Earlier saves of the current file (newest first), each still readable. */
+  saves(): Promise<readonly DesignerSave[]>;
+  /** Writes an earlier save back as the newest revision. The save it replaces stays in the list. */
+  restore(revision: number): Promise<DesignerSnapshot>;
 }

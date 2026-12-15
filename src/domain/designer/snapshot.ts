@@ -1,19 +1,50 @@
 import type { DashboardWidgetSize } from "../../contracts/dashboardLayout";
 import type { PersonalDashboardCollection } from "../../contracts/personalDashboards";
-import type { DesignerDashboard, DesignerSnapshot, ModuleRef, Recipe, SizeKey } from "../../contracts/designer";
+import type { DesignerDashboard, DesignerDevice, DesignerSnapshot, ModuleRef, Recipe, SizeKey } from "../../contracts/designer";
 import { dashboardReadingOrder } from "../dashboardLayout";
 import { DESIGNER_LIMITS, visualDef } from "./registry";
 
+/** Current designer file schema. Older files are upgraded one step at a time (see MIGRATIONS). */
+export const DESIGNER_SCHEMA_VERSION = 2;
+
 export function emptyDesignerSnapshot(): DesignerSnapshot {
-  return { schemaVersion: 1, revision: 0, dashboards: [], history: {}, drafts: [], metricSettings: [], grants: [], activity: [], preferences: { sandboxEnabled: false }, outbox: [] };
+  return { schemaVersion: DESIGNER_SCHEMA_VERSION, revision: 0, savedAt: null, appVersion: null, dashboards: [], history: {}, drafts: [], metricSettings: [], grants: [], activity: [], preferences: { sandboxEnabled: false }, outbox: [] };
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** Fail safely on unsupported schemas; never silently replace the user's file. */
-export function parseDesignerSnapshot(input: unknown): DesignerSnapshot {
+type RawFile = Record<string, unknown>;
+
+/**
+ * One function per schema step: MIGRATIONS[n] turns a version-n file into version n+1. Each step is
+ * tested on its own. A migrated file is only written as a new revision; the original revision file
+ * stays on disk untouched, so "Restore an earlier save" can always go back to it.
+ */
+export const MIGRATIONS: Readonly<Record<number, (raw: RawFile) => RawFile>> = {
+  // v2: every save records when and by which app version it was written.
+  1: (raw) => ({ ...raw, schemaVersion: 2, savedAt: null, appVersion: null }),
+};
+
+/** Upgrades a raw designer file to the current schema. Refuses files from a newer app. */
+export function upgradeDesignerFile(input: unknown): { raw: RawFile; from: number } {
   if (!isObject(input)) throw new Error("Invalid dashboard designer file.");
-  if (input.schemaVersion !== 1) throw new Error(`Unsupported dashboard designer version ${String(input.schemaVersion)}.`);
+  const from = input.schemaVersion;
+  if (typeof from !== "number" || !Number.isSafeInteger(from) || from < 1) throw new Error(`Unsupported dashboard designer version ${String(from)}.`);
+  if (from > DESIGNER_SCHEMA_VERSION)
+    throw new Error(`Your dashboards were saved by a newer version of Training Notes (designer file v${from}, this app reads up to v${DESIGNER_SCHEMA_VERSION}). Update the app; nothing was changed.`);
+  let raw: RawFile = input;
+  for (let version = from; version < DESIGNER_SCHEMA_VERSION; version += 1) {
+    const step = MIGRATIONS[version];
+    if (!step) throw new Error(`No upgrade from designer file v${version}.`);
+    raw = step(raw);
+    if (raw.schemaVersion !== version + 1) throw new Error(`Upgrade from designer file v${version} did not produce v${version + 1}.`);
+  }
+  return { raw, from };
+}
+
+/** Fail safely on unsupported schemas; never silently replace the user's file. */
+export function parseDesignerSnapshot(original: unknown): DesignerSnapshot {
+  const input = upgradeDesignerFile(original).raw;
   const { revision, dashboards, history, drafts, metricSettings, grants, activity, preferences } = input;
   if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 0) throw new Error("Invalid dashboard designer revision.");
   if (!Array.isArray(dashboards) || !Array.isArray(drafts) || !Array.isArray(metricSettings) || !Array.isArray(grants) || !Array.isArray(activity) || !isObject(history) || !isObject(preferences))
@@ -31,7 +62,8 @@ export function parseDesignerSnapshot(input: unknown): DesignerSnapshot {
       if ("x" in module || "y" in module) throw new Error("Designer modules never store coordinates.");
     }
   }
-  return { schemaVersion: 1, revision, dashboards, history, drafts, metricSettings, grants, activity, preferences: { sandboxEnabled: preferences.sandboxEnabled === true }, outbox: Array.isArray(input.outbox) ? input.outbox.slice(-50) : [] } as unknown as DesignerSnapshot;
+  const stamp = (value: unknown) => (typeof value === "string" && value.length <= 40 ? value : null);
+  return { schemaVersion: DESIGNER_SCHEMA_VERSION, revision, savedAt: stamp(input.savedAt), appVersion: stamp(input.appVersion), dashboards, history, drafts, metricSettings, grants, activity, preferences: { sandboxEnabled: preferences.sandboxEnabled === true }, outbox: Array.isArray(input.outbox) ? input.outbox.slice(-50) : [] } as unknown as DesignerSnapshot;
 }
 
 const OLD_SIZE: Readonly<Record<DashboardWidgetSize, SizeKey>> = { small: "S", medium: "T", wide: "W", large: "L", extended: "L" };
@@ -67,4 +99,15 @@ export function migrateToDesigner(old: PersonalDashboardCollection | null, now: 
     return { id: item.id, name: item.title, scope: { range: "P90D" }, modules, pinnedInJournal: item.id === old.activeId, version: 1, updatedAt: now };
   });
   return { ...snapshot, dashboards };
+}
+
+/** Device settings file (mode, pairing, imported draft ids). Old mode-only files read as unpaired. */
+export const emptyDesignerDevice = (): DesignerDevice => ({ revision: 0, mode: "personal", pairing: null, imported: [] });
+
+export function parseDesignerDevice(input: unknown): DesignerDevice {
+  if (!isObject(input) || typeof input.revision !== "number" || !Number.isSafeInteger(input.revision) || input.revision < 0) throw new Error("Unsupported designer device file.");
+  const pairing = isObject(input.pairing) && typeof input.pairing.key === "string" && typeof input.pairing.keyId === "string" && typeof input.pairing.createdAt === "string"
+    ? { key: input.pairing.key, keyId: input.pairing.keyId, createdAt: input.pairing.createdAt } : null;
+  const imported = Array.isArray(input.imported) ? input.imported.filter((id): id is string => typeof id === "string").slice(-500) : [];
+  return { revision: input.revision, mode: input.mode === "sample" ? "sample" : "personal", pairing, imported };
 }

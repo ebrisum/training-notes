@@ -9,3 +9,5 @@ export * from "./drafts";
 export * from "./sandbox";
 export * from "./snapshot";
 export * from "./sample";
+export * from "./exchange";
+export * from "./merge";

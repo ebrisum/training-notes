@@ -6,16 +6,21 @@
  * same validator), lets you approve or discard drafts, answers preview_stats as if the user tapped
  * "Allow once", and prints what each dashboard would show. Everything stays in --folder.
  *
+ * Like the phone, it makes a pairing key on init (kept in <dir>/.phone/, which a real phone keeps
+ * to itself), signs the context file and refuses unsigned or tampered drafts.
+ *
  *   node --import tsx scripts/designer-phone-sim.mts init  --folder <dir>
  *   node --import tsx scripts/designer-phone-sim.mts sync  --folder <dir> [--allow-stats] [--approve <id|all>] [--discard <id>]
  *   node --import tsx scripts/designer-phone-sim.mts show  --folder <dir> [--dashboard <id>]
  */
+import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { argv, stderr, stdout } from "node:process";
 import type { DesignerSnapshot, ModuleRef } from "../src/contracts/designer.ts";
 import { deriveCapabilities } from "../src/domain/designer/capabilities.ts";
-import { aiContextFile, approveDraft, discardDraft, logActivity, parseDraftFile, proposeLayout, proposeModule, waitingDrafts } from "../src/domain/designer/drafts.ts";
+import { formatPairingKey, pairingKeyId, signExchange } from "../src/domain/designer/exchange.ts";
+import { aiContextFile, approveDraft, discardDraft, logActivity, openDraftFile, proposeLayout, proposeModule, waitingDrafts } from "../src/domain/designer/drafts.ts";
 import { previewStats, runModule } from "../src/domain/designer/engine.ts";
 import { sampleSessions, sampleSnapshot } from "../src/domain/designer/sample.ts";
 import { parseDesignerSnapshot } from "../src/domain/designer/snapshot.ts";
@@ -34,6 +39,14 @@ const now = () => new Date().toISOString();
 const statePath = join(folder, ".phone", "state.json");
 const sessions = sampleSessions(today);
 
+const devicePath = join(folder, ".phone", "device.json");
+type Device = { key: string; imported: string[] };
+function loadDevice(): Device {
+  if (!existsSync(devicePath)) throw new Error("No simulated phone yet. Run init first.");
+  return JSON.parse(readFileSync(devicePath, "utf8")) as Device;
+}
+const saveDevice = (device: Device) => writeFileSync(devicePath, JSON.stringify(device, null, 2));
+
 function loadState(): DesignerSnapshot {
   if (!existsSync(statePath)) throw new Error("No simulated phone yet. Run init first.");
   return parseDesignerSnapshot(JSON.parse(readFileSync(statePath, "utf8")));
@@ -43,20 +56,25 @@ function saveState(state: DesignerSnapshot) {
   writeFileSync(statePath, JSON.stringify({ ...state, revision: state.revision + 1 }, null, 2));
   // "Share metric list": the only thing the desktop ever sees.
   const capabilities = deriveCapabilities(sessions, state.metricSettings);
-  writeFileSync(join(folder!, "training-notes-ai-context.json"), JSON.stringify(aiContextFile(state, capabilities, now()), null, 2));
+  writeFileSync(join(folder!, "training-notes-ai-context.json"), JSON.stringify(signExchange(aiContextFile(state, capabilities, now(), "phone-sim"), loadDevice().key), null, 2));
 }
 const capabilitiesOf = (state: DesignerSnapshot) => deriveCapabilities(sessions, state.metricSettings);
 const titleOf = (module?: ModuleRef) => module?.recipe?.title ?? module?.sandbox?.title ?? "Layout change";
 const log: string[] = [];
 
 if (command === "init") {
+  mkdirSync(join(folder, ".phone"), { recursive: true });
+  const key = formatPairingKey(randomBytes(20));
+  saveDevice({ key, imported: [] });
   saveState(sampleSnapshot(now()));
+  log.push(`Pairing key ${key} (fingerprint ${pairingKeyId(key)}). Give it to the companion: npm run mcp:designer -- pair --folder ${folder}  (or TRAININGNOTES_PAIRING_KEY for scripts).`);
   mkdirSync(join(folder, "drafts"), { recursive: true });
   log.push(`Sample phone ready: ${sessions.length} sample sessions up to ${today}. Context written to ${join(folder, "training-notes-ai-context.json")}.`);
 }
 
 if (command === "sync") {
   let state = loadState();
+  const device = loadDevice();
   const capabilities = capabilitiesOf(state);
   const inbox = join(folder, "drafts");
   const done = join(inbox, "imported");
@@ -64,7 +82,10 @@ if (command === "sync") {
   for (const name of existsSync(inbox) ? readdirSync(inbox).filter((file) => file.endsWith(".json")).sort() : []) {
     const at = now();
     try {
-      const file = parseDraftFile(readFileSync(join(inbox, name), "utf8"));
+      const opened = openDraftFile(readFileSync(join(inbox, name), "utf8"), device.key, at);
+      if (device.imported.includes(opened.fileId)) throw new Error("This draft file was imported before.");
+      device.imported = [...device.imported, opened.fileId].slice(-500);
+      const file = opened.file;
       if (file.kind === "request") {
         const draft = state.drafts.find((item) => item.id === file.draftId);
         if (!draft) log.push(`✗ ${name}: preview_stats for a draft that is not waiting (${file.draftId}).`);
@@ -111,6 +132,7 @@ if (command === "sync") {
       log.push(`– Discarded “${titleOf(draft.module)}”.`);
     }
   }
+  saveDevice(device);
   saveState(state);
   const waiting = waitingDrafts(state, now());
   log.push(`${waiting.length} draft(s) waiting${waiting.length ? `: ${waiting.map((d) => `${d.id} “${titleOf(d.module)}”${d.pendingRequest ? " (asks for numbers)" : ""}`).join(", ")}` : ""}. Context re-shared.`);

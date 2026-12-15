@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { DashboardScope, DesignerDashboard, ModuleRef, SizeKey } from "../../contracts/designer";
 import { useDesignerTheme } from "../../design-system";
 import {
-  canAdd, DESIGNER_LIMITS, duplicate, moveBy, moveTo, rangeLabel, recipeRows, removeModule, resize,
+  canAdd, DESIGNER_LIMITS, duplicate, saveDashboardEdit, moveBy, moveTo, rangeLabel, recipeRows, removeModule, resize,
   sizeDims, sportLabel, visualDef, visualKind, waitingDrafts, type FormFactor,
 } from "../../domain/designer";
 import { DashboardGrid } from "./DashboardGrid";
@@ -33,6 +33,7 @@ export function DesignerDashboardScreen() {
   const [scopeOpen, setScopeOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
 
   // Adopt the saved dashboard as the working copy whenever a new version loads outside edit mode (derived state, no effect).
   const [syncedFrom, setSyncedFrom] = useState<typeof dashboard>(null);
@@ -49,26 +50,33 @@ export function DesignerDashboardScreen() {
   const selected = modules.find((m) => m.id === selectedId) ?? null;
   const changed = JSON.stringify(modules) !== JSON.stringify(dashboard.modules) || JSON.stringify(scope) !== JSON.stringify(dashboard.scope);
 
-  const change = (next: readonly ModuleRef[], nextScope: DashboardScope = scope) => { setStack((s) => [...s, { modules, scope }].slice(-50)); setWorking(next); setScope(nextScope); setNotice(null); };
+  const change = (next: readonly ModuleRef[], nextScope: DashboardScope = scope) => { setStack((s) => [...s, { modules, scope }].slice(-50)); setWorking(next); setScope(nextScope); setNotice(null); setInfo(null); };
   const undo = () => {
     const last = stack.at(-1);
     if (last) { setWorking(last.modules); setScope(last.scope); setStack((s) => s.slice(0, -1)); return; }
     const previous = designer.data!.snapshot.history[dashboard.id]?.at(-1);
     if (!previous) { setNotice("Nothing to undo."); return; }
-    void designer.mutate((snapshot, now) => ({
-      ...snapshot,
-      dashboards: snapshot.dashboards.map((item) => item.id === dashboard.id ? { ...previous, version: item.version + 1, updatedAt: now } : item),
-      history: { ...snapshot.history, [dashboard.id]: (snapshot.history[dashboard.id] ?? []).slice(0, -1) },
-    })).then(() => { setWorking(null); setNotice(`Restored version ${previous.version}.`); });
+    void designer.mutate((snapshot, now) => {
+      const last = snapshot.history[dashboard.id]?.at(-1);
+      if (!last) return snapshot;
+      return {
+        ...snapshot,
+        dashboards: snapshot.dashboards.map((item) => item.id === dashboard.id ? { ...last, version: item.version + 1, updatedAt: now } : item),
+        history: { ...snapshot.history, [dashboard.id]: (snapshot.history[dashboard.id] ?? []).slice(0, -1) },
+      };
+    }).then(() => { setWorking(null); setInfo(`Restored version ${previous.version}.`); });
   };
   const persist = async (): Promise<boolean> => {
     if (!changed) return true;
-    const saved = await designer.mutate((snapshot, now) => ({
-      ...snapshot,
-      dashboards: snapshot.dashboards.map((item) => item.id === dashboard.id ? { ...item, modules, scope, version: item.version + 1, updatedAt: now } : item),
-      history: { ...snapshot.history, [dashboard.id]: [...(snapshot.history[dashboard.id] ?? []), dashboard].slice(-20) },
-    }));
-    if (saved) { setStack([]); setWorking(null); }
+    // Save against the version editing started from; anything saved meanwhile is merged in, not lost.
+    const base = syncedFrom ?? dashboard;
+    let notes: readonly string[] = [];
+    const saved = await designer.mutate((snapshot, now) => {
+      const result = saveDashboardEdit(snapshot, base, { modules, scope }, now);
+      notes = result.notes;
+      return result.snapshot;
+    });
+    if (saved) { setStack([]); setWorking(null); setInfo(notes.length ? `Saved and merged: ${notes.join(" ")}` : null); }
     return !!saved;
   };
   const done = async () => { if (await persist()) { setEditing(false); setSelectedId(null); } };
@@ -146,6 +154,7 @@ export function DesignerDashboardScreen() {
             <T size={11.5} color={theme.muted}>{gridForm === "tablet" ? "The phone shows the same order in 2 columns" : "Same order as the tablet"}</T>
           </View> : null}
           {notice ? <T size={12.5} color={theme.error} style={{ marginBottom: 8 }}>{notice}</T> : null}
+          {info ? <T size={12.5} color={theme.accent} style={{ marginBottom: 8 }}>{info}</T> : null}
           {grid(gridForm === "tablet" ? (editing ? gridWidth : width - 48) : phoneWidth)}
         </ScrollView>
         {editing ? <ScrollView style={[styles.inspector, { borderColor: theme.line, backgroundColor: theme.surface }]} contentContainerStyle={{ padding: 16 }}>
@@ -192,6 +201,7 @@ export function DesignerDashboardScreen() {
     </View> : null}
     {editing && scopeOpen ? <ScopeEditor scope={scope} onChange={(next) => change(modules, next)} /> : null}
     {notice ? <T size={12.5} color={theme.error} style={{ marginTop: 10 }}>{notice}</T> : null}
+    {info ? <T size={12.5} color={theme.accent} style={{ marginTop: 10 }} accessibilityLiveRegion="polite">{info}</T> : null}
     {designer.error ? <T size={12.5} color={theme.error} style={{ marginTop: 10 }}>{designer.error}</T> : null}
     <View style={{ marginTop: 14 }}>{grid(contentWidth)}</View>
     {editing && selected ? <View style={[styles.panel, { backgroundColor: theme.surface, borderColor: theme.line }]}>
@@ -213,6 +223,9 @@ export function DesignerDashboardScreen() {
         <Sparkle color={theme.draftIcon} /><T size={13} style={{ flex: 1 }}>{drafts.length} draft{drafts.length > 1 ? "s" : ""} waiting for review</T><T size={13} weight={600} color={theme.accent}>Review</T>
       </Pressable> : null}
       <PinToggle dashboard={dashboard} disabled={designer.readOnly || designer.busy} onToggle={(pinned) => void designer.mutate((snapshot) => ({ ...snapshot, dashboards: snapshot.dashboards.map((item) => item.id === dashboard.id ? { ...item, pinnedInJournal: pinned } : item) }))} />
+      <Pressable accessibilityRole="button" onPress={() => router.push(`/designer-history?id=${dashboard.id}` as never)} style={[styles.draftRow, { borderColor: theme.line, backgroundColor: theme.surface, borderStyle: "solid" }]}>
+        <T size={13} style={{ flex: 1 }}>Version history</T><T size={13} color={theme.muted}>v{dashboard.version} · {(designer.data?.snapshot.history[dashboard.id] ?? []).length} earlier</T>
+      </Pressable>
     </View> : null}
   </DesignerScreen>;
 }

@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from "react";
-import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
+import { Alert, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import type { Capability, EmptyBehaviour, GroupBy, MeasureFn, ModuleRef, Recipe, SizeKey, VisualId } from "../../contracts/designer";
 import { useDesignerTheme } from "../../design-system";
 import {
-  autoSubtitle, DESIGNER_LIMITS, deriveShape, durationLabel, insertModule, MEASURE_LABELS, metricLabel, moduleId,
+  autoSubtitle, DESIGNER_LIMITS, deriveShape, durationLabel, insertModule, pushVersion, MEASURE_LABELS, metricLabel, moduleId,
   rangeLabel, sessionsLabel, sizeDims, sportLabel, validateRecipe, visualBlocker, visualDef, VISUALS, whereLabel,
 } from "../../domain/designer";
 import { ModuleCard } from "./ModuleCard";
@@ -81,16 +81,19 @@ export function BuilderScreen() {
   const save = async () => {
     if (!validation.ok || !dashboard) return;
     if (unknownUnit && (unitDraft.label || unitDraft.unit) || unitDraft.zones) await saveMetricSetting();
-    const saved = await designer.mutate((snapshot, now) => ({
-      ...snapshot,
-      dashboards: snapshot.dashboards.map((item) => {
-        if (item.id !== dashboard.id) return item;
-        const module: ModuleRef = editing ? { ...editing, size: recipe.visual.size, recipe } : { id: moduleId(recipe.title, item.modules.map((m) => m.id)), size: recipe.visual.size, tier: "recipe", recipe, origin: "user" };
-        return { ...item, modules: editing ? item.modules.map((m) => m.id === editing.id ? module : m) : insertModule(item.modules, module, recipe.placement), version: item.version + 1, updatedAt: now };
-      }),
-      history: { ...snapshot.history, [dashboard.id]: [...(snapshot.history[dashboard.id] ?? []), dashboard].slice(-20) },
-      drafts: params.draft ? snapshot.drafts.filter((d) => d.id !== params.draft) : snapshot.drafts,
-    }));
+    let note: string | null = null;
+    const saved = await designer.mutate((snapshot, now) => {
+      // Always build on the latest saved dashboard, so drafts approved meanwhile stay.
+      const latest = snapshot.dashboards.find((item) => item.id === dashboard.id);
+      if (!latest) throw new Error("This dashboard was removed while you were editing.");
+      const stillThere = editing ? latest.modules.find((m) => m.id === editing.id) : undefined;
+      if (editing && !stillThere) note = "The module you edited was removed meanwhile, so it was added again.";
+      const module: ModuleRef = stillThere ? { ...stillThere, size: recipe.visual.size, recipe } : { id: moduleId(recipe.title, latest.modules.map((m) => m.id)), size: recipe.visual.size, tier: "recipe", recipe, origin: "user" };
+      const modules = stillThere ? latest.modules.map((m) => m.id === stillThere.id ? module : m) : insertModule(latest.modules, module, recipe.placement);
+      const next = pushVersion(snapshot, latest, { ...latest, modules, version: latest.version + 1, updatedAt: now });
+      return { ...next, drafts: params.draft ? next.drafts.filter((d) => d.id !== params.draft) : next.drafts };
+    });
+    if (saved && note) Alert.alert("Saved", note);
     if (saved) router.dismissTo(`/designer?id=${dashboard.id}&edit=1` as never);
   };
   const saveMetricSetting = () => designer.mutate((snapshot) => {

@@ -44,7 +44,8 @@ export function DesignerHomeScreen() {
       <Btn kind="primary" label="New dashboard" height={50} size={15} disabled={designer.readOnly} style={{ marginTop: 16 }} onPress={() => router.push("/designer-templates")} />
       <Label style={{ marginTop: 22, marginBottom: 4 }}>More</Label>
       {[
-        { label: "AI connection", detail: `${snapshot.grants.length} standing permissions · activity log`, path: "/designer-ai" },
+        { label: "AI connection", detail: `${designer.data?.device.pairing ? `Paired · ${designer.data.device.pairing.keyId}` : "Not paired"} · ${snapshot.grants.length} standing permissions`, path: "/designer-ai" },
+        { label: "Saves and recovery", detail: "Bring back an earlier save of all dashboards", path: "/designer-saves" },
         { label: "Installed recipe dashboards", detail: "Recipes from Settings → Recipes", path: "/dashboards-classic" },
         ...(__DEV__ ? [{ label: "Visual gallery (dev)", detail: "Every visual, size and state", path: "/designer-gallery" }] : []),
       ].map((row) => <Pressable key={row.path} accessibilityRole="button" onPress={() => router.push(row.path as never)} style={[styles.row, { borderColor: theme.divider }]}>

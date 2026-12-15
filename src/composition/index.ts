@@ -53,8 +53,9 @@ import { GoogleCalendarAdapter } from "../infrastructure/GoogleCalendarAdapter";
 import { emptySessionStudio, parseSessionStudio, SessionStudioService } from "../application/SessionStudioService";
 import { ExpoLoopRouter } from "../infrastructure/ExpoLoopRouter";
 import { DesignerService } from "../application/DesignerService";
-import { migrateToDesigner, parseDesignerSnapshot, sampleSnapshot } from "../domain/designer";
-import type { DesignerMode } from "../contracts/designer";
+import { emptyDesignerDevice, migrateToDesigner, parseDesignerDevice, parseDesignerSnapshot, sampleSnapshot } from "../domain/designer";
+import Constants from "expo-constants";
+import { getRandomBytes } from "expo-crypto";
 
 /** Sole native composition root; native adapter loading is captured by startup/retry UI. */
 async function createRuntime() {
@@ -171,15 +172,8 @@ async function createRuntime() {
       () => sampleSnapshot(clock.now()),
       parseDesignerSnapshot,
     );
-    const designerModeFiles = new FileRevisionStore(
-      new ExpoFileStore(`${path}/dashboard-designer-mode`),
-      () => ({ revision: 0, mode: "personal" as DesignerMode }),
-      (value: unknown) => {
-        const raw = value as { revision?: unknown; mode?: unknown } | null;
-        if (!raw || typeof raw.revision !== "number") throw new Error("Unsupported designer mode file.");
-        return { revision: raw.revision, mode: (raw.mode === "sample" ? "sample" : "personal") as DesignerMode };
-      },
-    );
+    // Device settings (mode, pairing with the desktop companion). The file name predates pairing.
+    const designerDeviceFiles = new FileRevisionStore(new ExpoFileStore(`${path}/dashboard-designer-mode`), emptyDesignerDevice, parseDesignerDevice);
     const designer = new DesignerService(
       {
         load: () => designerFiles.load(),
@@ -187,21 +181,24 @@ async function createRuntime() {
           requirePersonalMode();
           await designerFiles.save(snapshot, revision);
         },
+        revisions: () => designerFiles.revisions(),
+        loadRevision: (revision) => designerFiles.loadRevision(revision),
       },
-      { load: () => sampleDesignerFiles.load(), save: (snapshot, revision) => sampleDesignerFiles.save(snapshot, revision) },
       {
-        load: async () => (await designerModeFiles.load()).mode,
-        save: async (mode) => {
-          const current = await designerModeFiles.load();
-          await designerModeFiles.save({ revision: current.revision + 1, mode }, current.revision);
-        },
+        load: () => sampleDesignerFiles.load(),
+        save: (snapshot, revision) => sampleDesignerFiles.save(snapshot, revision),
+        revisions: () => sampleDesignerFiles.revisions(),
+        loadRevision: (revision) => sampleDesignerFiles.loadRevision(revision),
       },
+      { load: () => designerDeviceFiles.load(), save: (device, revision) => designerDeviceFiles.save(device, revision) },
       repository,
       clock,
       () => {
         try { return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
         catch { return new Date().toISOString().slice(0, 10); }
       },
+      (count) => getRandomBytes(count),
+      Constants.expoConfig?.version ?? "0.0.0",
     );
     const training = new TrainingService(automation.getPlanStore(), clock, ids);
     const recipeFiles = new FileRevisionStore(

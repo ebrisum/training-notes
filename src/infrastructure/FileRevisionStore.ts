@@ -37,6 +37,24 @@ export class FileRevisionStore<T extends { readonly revision: number }> {
     return operation;
   }
 
+  /** Every revision number stored on disk. Older revisions are never rewritten. */
+  async revisions(): Promise<number[]> {
+    await this.pending;
+    return (await this.files.list()).flatMap((name) => {
+      const match = /^config\.r([1-9][0-9]*)\.json$/.exec(name);
+      return match ? [Number(match[1])] : [];
+    });
+  }
+
+  /** Reads one stored revision through the same parser (which upgrades older schemas in memory). */
+  async loadRevision(revision: number): Promise<T> {
+    if (!Number.isSafeInteger(revision) || revision < 1) throw new Error("Invalid revision.");
+    await this.pending;
+    const snapshot = this.parse(JSON.parse(await this.files.read(this.name(revision))));
+    if (snapshot.revision !== revision) throw new Error("Configuration revision does not match its filename");
+    return snapshot;
+  }
+
   private async readLatest(): Promise<T> {
     let latest = 0;
     for (const name of await this.files.list()) {

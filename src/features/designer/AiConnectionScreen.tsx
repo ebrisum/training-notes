@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { Pressable, Share, StyleSheet, Switch, TextInput, View } from "react-native";
+import { Alert, Pressable, Share, StyleSheet, Switch, TextInput, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import type { DesignerSnapshot } from "../../contracts/designer";
 import { useDesignerTheme } from "../../design-system";
-import { aiContextFile, logActivity, parseDraftFile, proposeLayout, proposeModule, revokeClient, waitingDrafts } from "../../domain/designer";
+import { aiContextFile, logActivity, openDraftFile, proposeLayout, proposeModule, revokeClient, signExchange, waitingDrafts, type OpenedDraftFile } from "../../domain/designer";
 import { draftTitle } from "./DraftReviewScreen";
 import { Btn, DesignerScreen, Label, ScreenTitle, Sparkle, T, TopBar, useFont, SampleBanner } from "./ui";
 import { useDesigner } from "./useDesigner";
@@ -20,9 +20,11 @@ export function AiConnectionScreen() {
   const font = useFont();
   const [paste, setPaste] = useState("");
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  const [showKey, setShowKey] = useState(false);
   const data = designer.data;
   if (!data) return <DesignerScreen><TopBar back="Back" onBack={() => router.back()} /><T color={theme.muted} style={{ marginTop: 24 }}>{designer.error ?? "Opening…"}</T></DesignerScreen>;
-  const { snapshot } = data;
+  const { snapshot, device } = data;
+  const pairing = device.pairing;
   const now = new Date().toISOString();
   const drafts = waitingDrafts(snapshot, now);
   const askFor = snapshot.dashboards.find((d) => d.id === params.ask);
@@ -32,8 +34,16 @@ export function AiConnectionScreen() {
     let outcome = "";
     let error = false;
     let draftId: string | null = null;
+    // Pairing, protocol, signature and age are checked before anything is read from the file.
+    let opened: OpenedDraftFile;
+    try { opened = openDraftFile(text, pairing?.key ?? null, new Date().toISOString()); }
+    catch (failure) { setMessage({ text: (failure as Error).message, error: true }); return; }
+    if (!(await designer.withDevice((port) => port.markImported(opened.fileId)))) {
+      setMessage({ text: "This draft file was imported before. Ask your AI for a new proposal if you need it again.", error: true });
+      return;
+    }
     const saved = await designer.mutate((s, at) => {
-      const file = parseDraftFile(text);
+      const file = opened.file;
       let next: DesignerSnapshot = s;
       if (file.kind === "request") {
         const draft = s.drafts.find((d) => d.id === file.draftId);
@@ -56,7 +66,9 @@ export function AiConnectionScreen() {
     catch (failure) { setMessage({ text: (failure as Error).message, error: true }); }
   };
   const shareContext = async () => {
-    try { await designer.runtime?.designerFiles?.shareJson("training-notes-ai-context.json", JSON.stringify(aiContextFile(snapshot, data.capabilities, now), null, 2), "Share metric list with your AI"); }
+    if (!pairing) { setMessage({ text: "Pair with your computer first, so the companion can tell this file came from your phone.", error: true }); return; }
+    const file = signExchange(aiContextFile(snapshot, data.capabilities, now, designer.runtime?.designer.appVersion), pairing.key);
+    try { await designer.runtime?.designerFiles?.shareJson("training-notes-ai-context.json", JSON.stringify(file, null, 2), "Share metric list with your AI"); }
     catch (failure) { setMessage({ text: (failure as Error).message, error: true }); }
   };
   const prompt = askFor ? `Using the Training Notes MCP tools, look at my available metrics (get_capabilities) and my dashboard "${askFor.name}" (list_dashboards, id ${askFor.id}). Then propose_module for: <describe what you want to see>. Place it relative to an existing module. Do not set colours or fonts.` : "";
@@ -83,11 +95,31 @@ export function AiConnectionScreen() {
       <T size={13} weight={600} color={theme.accent}>Review</T>
     </Pressable>)}
 
+    <Label style={styles.lab}>Pairing</Label>
+    {pairing ? <View style={[styles.box, { marginTop: 0, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface }]}>
+      <T size={13.5} weight={600}>Paired · fingerprint {pairing.keyId}</T>
+      <T size={12} color={theme.muted} style={{ marginTop: 2, lineHeight: 17 }}>Since {new Date(pairing.createdAt).toLocaleDateString()}. Only drafts signed with this key are imported. The companion shows the same fingerprint.</T>
+      {showKey ? <T size={13} weight={600} selectable style={{ marginTop: 8, letterSpacing: 0.5 }} accessibilityLabel={`Pairing key ${pairing.key}`}>{pairing.key}</T> : null}
+      <View style={{ flexDirection: "row", gap: 6, marginTop: 10 }}>
+        <Btn label={showKey ? "Hide key" : "Show key"} style={{ flex: 1 }} onPress={() => setShowKey(!showKey)} />
+        <Btn label="Copy key" style={{ flex: 1 }} onPress={() => void Share.share({ message: pairing.key })} />
+        <Btn kind="danger" label="Unpair" style={{ flex: 1 }} disabled={designer.busy} onPress={() => Alert.alert("Unpair this computer?", "Drafts from the companion are refused until you pair again with a new key.", [
+          { text: "Cancel", style: "cancel" },
+          { text: "Unpair", style: "destructive", onPress: () => void designer.withDevice((port) => port.unpair()).then(() => setShowKey(false)) },
+        ])} />
+      </View>
+    </View> : <View style={[styles.box, { marginTop: 0, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface }]}>
+      <T size={13.5} weight={600}>Not paired</T>
+      <T size={12.5} color={theme.inkSoft} style={{ marginTop: 4, lineHeight: 18 }}>Pairing gives this phone and the companion on your computer a shared key. Drafts without it, or changed on the way, are refused.</T>
+      <T size={12} color={theme.muted} style={{ marginTop: 6, lineHeight: 17 }}>On your computer run{"\n"}npm run mcp:designer -- pair --folder &lt;your synced folder&gt;{"\n"}and paste the key this phone shows.</T>
+      <Btn kind="primary" label="Pair with computer" style={{ marginTop: 10 }} disabled={designer.busy} onPress={() => void designer.withDevice((port) => port.pair()).then((made) => { if (made) setShowKey(true); })} />
+    </View>}
+
     <Label style={styles.lab}>Exchange with the desktop companion</Label>
     <T size={12.5} color={theme.inkSoft} style={{ lineHeight: 18 }}>Save the metric list to iCloud Drive › TrainingNotes so the MCP server on your computer can read it. Drafts it writes to the drafts folder are imported here and checked on this phone.</T>
     <View style={{ flexDirection: "row", gap: 6, marginTop: 10 }}>
-      <Btn label="Share metric list" style={{ flex: 1 }} disabled={!designer.runtime?.designerFiles} onPress={() => void shareContext()} />
-      <Btn label="Import draft file" style={{ flex: 1 }} disabled={!designer.runtime?.designerFiles || designer.readOnly} onPress={() => void importFile()} />
+      <Btn label="Share metric list" style={{ flex: 1 }} disabled={!designer.runtime?.designerFiles || !pairing} onPress={() => void shareContext()} />
+      <Btn label="Import draft file" style={{ flex: 1 }} disabled={!designer.runtime?.designerFiles || designer.readOnly || !pairing} onPress={() => void importFile()} />
     </View>
     <TextInput accessibilityLabel="Paste a draft" placeholder="…or paste a draft (trainingnotes.draft/1)" placeholderTextColor={theme.muted} multiline value={paste} onChangeText={setPaste} style={[styles.paste, font(400), { borderColor: theme.line, backgroundColor: theme.surface, color: theme.ink }]} />
     <Btn kind="primary" label="Check pasted draft" style={{ marginTop: 6 }} disabled={!paste.trim() || designer.readOnly || designer.busy} onPress={() => void receive(paste).catch((failure: Error) => setMessage({ text: failure.message, error: true }))} />

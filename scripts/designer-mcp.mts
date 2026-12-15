@@ -7,16 +7,26 @@
  * into <folder>/drafts/. The phone imports them, validates again, and shows them as drafts. Nothing
  * is ever installed from here.
  *
+ *   node --import tsx scripts/designer-mcp.mts pair --folder "<synced folder>"     (once: paste the phone's pairing key)
  *   node --import tsx scripts/designer-mcp.mts --folder "<synced folder>" [--source "Claude desktop"]
+ *
+ * Pairing: the key is stored in ~/.training-notes/designer-companion.json (mode 600), never in the
+ * synced folder. Every draft file is signed with it; a context file that is not signed with it is
+ * refused. TRAININGNOTES_PAIRING_KEY overrides the stored key (for scripted tests).
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { randomUUID } from "node:crypto";
 import { argv, stderr, stdin, stdout } from "node:process";
 import type { Capability, LayoutOp } from "../src/contracts/designer.ts";
 import { TOOL_LEVELS, TOOL_RULES } from "../src/domain/designer/drafts.ts";
 import { validateRecipe } from "../src/domain/designer/validator.ts";
+import { CONTEXT_SCHEMA, DRAFT_SCHEMA, EXCHANGE_PROTOCOL, normalizePairingKey, pairingKeyId, protocolProblem, signExchange, verifyExchange } from "../src/domain/designer/exchange.ts";
+
+/** Companion release. Shown to the phone in every draft file. */
+const COMPANION_VERSION = "0.3.0";
 
 const PROTOCOL = "2025-11-25";
 const MAX_LINE = 128 * 1024;
@@ -25,15 +35,44 @@ function arg(name: string): string | undefined {
   const index = argv.indexOf(name);
   return index > 0 ? argv[index + 1] : undefined;
 }
-const folder = arg("--folder");
+const folderArg = arg("--folder");
 const source = (arg("--source") ?? "Claude desktop").slice(0, 40);
-if (!folder) {
-  stderr.write("Usage: node --import tsx scripts/designer-mcp.mts --folder <synced folder> [--source <name>]\n");
+if (!folderArg) {
+  stderr.write("Usage: node --import tsx scripts/designer-mcp.mts [pair] --folder <synced folder> [--source <name>]\n");
   process.exit(2);
 }
+const folder: string = resolve(folderArg);
+
+// ---- Pairing ------------------------------------------------------------------------------
+const configPath = join(homedir(), ".training-notes", "designer-companion.json");
+function storedKeys(): Record<string, string> {
+  try { return (JSON.parse(readFileSync(configPath, "utf8")) as { pairings?: Record<string, string> }).pairings ?? {}; } catch { return {}; }
+}
+function pairingKey(): string | null {
+  const fromEnv = process.env.TRAININGNOTES_PAIRING_KEY;
+  if (fromEnv) return normalizePairingKey(fromEnv);
+  return storedKeys()[folder] ?? null;
+}
+if (argv[2] === "pair") {
+  stderr.write("Paste the pairing key from the phone (AI connection › Pair with computer) and press Enter:\n");
+  const reader = createInterface({ input: stdin });
+  reader.once("line", (line) => {
+    reader.close();
+    const key = normalizePairingKey(line);
+    if (!key) { stderr.write("That is not a pairing key. It looks like TNP-XXXX-XXXX-… (32 letters and digits).\n"); process.exit(1); }
+    mkdirSync(join(homedir(), ".training-notes"), { recursive: true, mode: 0o700 });
+    writeFileSync(configPath, JSON.stringify({ pairings: { ...storedKeys(), [folder]: key } }, null, 2), { mode: 0o600 });
+    chmodSync(configPath, 0o600);
+    stderr.write(`Paired. Key fingerprint ${pairingKeyId(key)} — the phone shows the same fingerprint. Stored in ${configPath} for ${folder}.\n`);
+    process.exit(0);
+  });
+}
+const NOT_PAIRED = "This companion is not paired with your phone. On the phone: Dashboards › AI connection › Pair with computer. Then run: npm run mcp:designer -- pair --folder <this folder>";
 
 interface Context {
   readonly schema: string;
+  readonly protocol?: number;
+  readonly app?: { readonly version: string; readonly designerSchema: number };
   readonly exportedAt: string;
   readonly capabilities: readonly Capability[];
   readonly visuals: unknown;
@@ -47,19 +86,29 @@ interface Context {
 }
 
 function context(): Context {
+  const key = pairingKey();
+  if (!key) throw new Error(NOT_PAIRED);
   const path = join(folder!, "training-notes-ai-context.json");
-  let raw: Context;
-  try { raw = JSON.parse(readFileSync(path, "utf8")) as Context; }
-  catch { throw new Error(`No context file at ${path}. On the phone: Dashboards → AI connection → Share metric list, and save it into this folder.`); }
-  if (raw.schema !== "trainingnotes.ai-context/1") throw new Error("Unknown context file. Expected trainingnotes.ai-context/1.");
+  let raw: Context & Record<string, unknown>;
+  try { raw = JSON.parse(readFileSync(path, "utf8")) as Context & Record<string, unknown>; }
+  catch { throw new Error(`No context file at ${path}. On the phone: Dashboards › AI connection › Share metric list, and save it into this folder.`); }
+  if (raw.schema !== CONTEXT_SCHEMA) throw new Error(`Unknown context file. Expected ${CONTEXT_SCHEMA}.`);
+  const protocol = protocolProblem(raw.protocol, "companion");
+  if (protocol) throw new Error(protocol);
+  const check = verifyExchange(raw, key);
+  if (check === "other_key") throw new Error("The context file was signed by a phone with a different pairing key. Pair again: npm run mcp:designer -- pair --folder <this folder>");
+  if (check !== "valid") throw new Error(`The context file is ${check === "unsigned" ? "not signed" : "changed after the phone signed it"}. Share the metric list again from the phone.`);
   return raw;
 }
 
 function writeDraft(body: Record<string, unknown>): string {
+  const key = pairingKey();
+  if (!key) throw new Error(NOT_PAIRED);
   const id = randomUUID();
   const dir = join(folder!, "drafts");
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, `${id}.json`), JSON.stringify({ schema: "trainingnotes.draft/1", id, source, createdAt: new Date().toISOString(), ...body }, null, 2));
+  const file = signExchange({ schema: DRAFT_SCHEMA, protocol: EXCHANGE_PROTOCOL, companion: COMPANION_VERSION, id, source, createdAt: new Date().toISOString(), ...body }, key);
+  writeFileSync(join(dir, `${id}.json`), JSON.stringify(file, null, 2));
   return id;
 }
 
@@ -103,7 +152,7 @@ function call(name: string, input: Record<string, unknown>): Result {
     return found;
   };
   switch (name) {
-    case "get_capabilities": return ok({ capabilities: ctx.capabilities, visuals: ctx.visuals, calculations: ctx.calculations, sizeRules: ctx.sizeRules, rules: ctx.rules, exportedAt: ctx.exportedAt });
+    case "get_capabilities": return ok({ app: ctx.app, companion: COMPANION_VERSION, protocol: EXCHANGE_PROTOCOL, capabilities: ctx.capabilities, visuals: ctx.visuals, calculations: ctx.calculations, sizeRules: ctx.sizeRules, rules: ctx.rules, exportedAt: ctx.exportedAt });
     case "list_dashboards": return ok({
       dashboards: ctx.dashboards.map(({ id, name: title, scope, modules }) => ({ id, name: title, scope, modules: modules.map(({ id: moduleId, title: moduleTitle, size, visual }) => ({ id: moduleId, title: moduleTitle, size, visual })) })),
       draftsWaiting: ctx.drafts ?? [],
@@ -143,8 +192,8 @@ function call(name: string, input: Record<string, unknown>): Result {
 }
 
 const send = (message: unknown) => stdout.write(`${JSON.stringify(message)}\n`);
-const lines = createInterface({ input: stdin, crlfDelay: Infinity });
-lines.on("line", (line) => {
+const lines = argv[2] === "pair" ? null : createInterface({ input: stdin, crlfDelay: Infinity });
+lines?.on("line", (line) => {
   if (!line.trim()) return;
   if (line.length > MAX_LINE) { send({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Message too large" } }); return; }
   let message: { id?: string | number; method?: string; params?: Record<string, unknown> };
@@ -153,14 +202,14 @@ lines.on("line", (line) => {
   if (id === undefined) return; // notifications
   const result = (value: unknown) => send({ jsonrpc: "2.0", id, result: value });
   switch (method) {
-    case "initialize": return result({ protocolVersion: PROTOCOL, capabilities: { tools: { listChanged: false } }, serverInfo: { name: "training-notes-designer", version: "1.0.0" } });
+    case "initialize": return result({ protocolVersion: PROTOCOL, capabilities: { tools: { listChanged: false } }, serverInfo: { name: "training-notes-designer", version: COMPANION_VERSION } });
     case "ping": return result({});
     case "tools/list": return result({ tools: TOOLS });
     case "tools/call": {
       const name = String(params?.name ?? "");
       let output: Result;
       try { output = call(name, (params?.arguments ?? {}) as Record<string, unknown>); }
-      catch (error) { output = fail({ ok: false, code: "CONTEXT_ERROR", message: (error as Error).message, ...((error as { hint?: unknown }).hint ? { hint: (error as { hint?: unknown }).hint } : {}) }); }
+      catch (error) { output = fail({ ok: false, code: (error as Error).message === NOT_PAIRED ? "NOT_PAIRED" : "CONTEXT_ERROR", message: (error as Error).message, ...((error as { hint?: unknown }).hint ? { hint: (error as { hint?: unknown }).hint } : {}) }); }
       return result({ content: [{ type: "text", text: JSON.stringify(output.data) }], ...(output.data && typeof output.data === "object" && !Array.isArray(output.data) ? { structuredContent: output.data } : {}), isError: output.isError ?? false });
     }
     default: send({ jsonrpc: "2.0", id, error: { code: -32601, message: "Method not found" } });

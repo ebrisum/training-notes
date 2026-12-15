@@ -15,6 +15,7 @@ import { insertModule, moduleId, applyLayoutOps } from "./layout";
 import { DESIGNER_LIMITS, VISUALS } from "./registry";
 import { validateRecipe } from "./validator";
 import { checkSandboxCode } from "./sandbox";
+import { CONTEXT_SCHEMA, DRAFT_SCHEMA, EXCHANGE_PROTOCOL, SIGNATURE_MESSAGES, protocolProblem, verifyExchange } from "./exchange";
 
 const DAY_MS = 86_400_000;
 
@@ -165,14 +166,14 @@ export function dashboardsPayload(snapshot: DesignerSnapshot) {
 }
 
 /** The schema-only context file the phone shares with the desktop MCP companion. */
-export function aiContextFile(snapshot: DesignerSnapshot, capabilities: readonly Capability[], now: string) {
+export function aiContextFile(snapshot: DesignerSnapshot, capabilities: readonly Capability[], now: string, appVersion = "unknown") {
   const drafts = waitingDrafts(snapshot, now).map((draft) => ({
     id: draft.id, dashboardId: draft.dashboardId, kind: draft.kind, title: draft.module?.recipe?.title ?? draft.module?.sandbox?.title ?? "Layout change",
     source: draft.source, expiresAt: draft.expiresAt, fixAttempts: draft.fixAttempts, ...(draft.pendingRequest ? { pendingRequest: draft.pendingRequest.tool } : {}),
   }));
   // What happened to earlier proposals on the phone (installed, discarded, refused with a code). No values.
   const activity = snapshot.activity.slice(-20).map(({ at, client, tool, outcome, detail }) => ({ at, client, tool, outcome, ...(detail ? { detail } : {}) }));
-  return { schema: "trainingnotes.ai-context/1", exportedAt: now, ...capabilitiesPayload(capabilities), dashboards: dashboardsPayload(snapshot), drafts, activity, outbox: snapshot.outbox };
+  return { schema: CONTEXT_SCHEMA, protocol: EXCHANGE_PROTOCOL, app: { version: appVersion, designerSchema: snapshot.schemaVersion }, exportedAt: now, ...capabilitiesPayload(capabilities), dashboards: dashboardsPayload(snapshot), drafts, activity, outbox: snapshot.outbox };
 }
 
 export type DraftFile =
@@ -184,7 +185,7 @@ export type DraftFile =
 export function parseDraftFile(text: string): DraftFile {
   let raw: Record<string, unknown>;
   try { raw = JSON.parse(text) as Record<string, unknown>; } catch { throw new Error("This is not a draft file (invalid JSON)."); }
-  if (!raw || typeof raw !== "object" || raw.schema !== "trainingnotes.draft/1") throw new Error("Unknown draft format. Expected trainingnotes.draft/1.");
+  if (!raw || typeof raw !== "object" || raw.schema !== DRAFT_SCHEMA) throw new Error(`Unknown draft format. Expected ${DRAFT_SCHEMA}.`);
   const source = typeof raw.source === "string" && raw.source.trim() ? raw.source.trim().slice(0, 40) : "your AI";
   const dashboardId = typeof raw.dashboardId === "string" ? raw.dashboardId : "";
   // The companion names each draft so the AI can refer to it later (fixes, preview_stats).
@@ -206,4 +207,34 @@ export function parseDraftFile(text: string): DraftFile {
       ...(typeof raw.fixes === "string" ? { fixes: raw.fixes } : {}),
     },
   };
+}
+
+export interface OpenedDraftFile {
+  readonly file: DraftFile;
+  /** The companion's id for this file; imported once only. */
+  readonly fileId: string;
+  readonly companion: string;
+}
+
+/**
+ * Everything the phone checks before a draft file is even parsed for content:
+ * pairing, exchange protocol, signature, age. Content is then validated as before.
+ */
+export function openDraftFile(text: string, pairingKey: string | null, now: string): OpenedDraftFile {
+  if (text.length > 256 * 1024) throw new Error("This draft file is too large.");
+  let raw: Record<string, unknown>;
+  try { raw = JSON.parse(text) as Record<string, unknown>; } catch { throw new Error("This is not a draft file (invalid JSON)."); }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw) || raw.schema !== DRAFT_SCHEMA) throw new Error(`Unknown draft format. Expected ${DRAFT_SCHEMA}.`);
+  const protocol = protocolProblem(raw.protocol, "phone");
+  if (protocol) throw new Error(protocol);
+  if (!pairingKey) throw new Error("Pair this phone with your desktop companion first (AI connection › Pair with computer).");
+  const check = verifyExchange(raw, pairingKey);
+  if (check !== "valid") throw new Error(SIGNATURE_MESSAGES[check]);
+  const fileId = typeof raw.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(raw.id) ? raw.id : null;
+  if (!fileId) throw new Error("This draft file has no id.");
+  const created = typeof raw.createdAt === "string" ? Date.parse(raw.createdAt) : NaN;
+  const age = Date.parse(now) - created;
+  if (!Number.isFinite(created) || age > DESIGNER_LIMITS.draftExpiryDays * DAY_MS) throw new Error("This draft file is too old. Ask your AI to propose it again.");
+  if (age < -DAY_MS) throw new Error("This draft file is dated in the future. Check the clock on your computer.");
+  return { file: parseDraftFile(text), fileId, companion: typeof raw.companion === "string" ? raw.companion.slice(0, 20) : "unknown" };
 }

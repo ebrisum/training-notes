@@ -51,6 +51,8 @@ export default function RootLayout() {
             <Stack.Screen name="designer-templates" />
             <Stack.Screen name="designer-ai" />
             <Stack.Screen name="designer-gallery" />
+            <Stack.Screen name="designer-history" />
+            <Stack.Screen name="designer-saves" />
             <Stack.Screen name="dashboards-classic" />
           </Stack>
         </AppProvider>
