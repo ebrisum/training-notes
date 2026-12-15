@@ -1,13 +1,16 @@
 name: Release APK
 
-# Push a tag like v0.3.0 → CI runs → the preview APK is built on EAS.
-# Needs the repository secret EXPO_TOKEN (expo.dev → Account settings → Access tokens).
+# Push a tag like v0.3.0 → CI runs → the preview APK is built on the GitHub runner with
+# `eas build --local` (no EAS build minutes used) and attached to a GitHub Release.
+# Needs the repository secret EXPO_TOKEN (expo.dev → Account settings → Access tokens); EAS
+# still provides the signing keystore, so updates install over earlier APKs.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   ci:
@@ -16,14 +19,19 @@ jobs:
   apk:
     needs: ci
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
       - name: Tag matches app version
+        if: github.ref_type == 'tag'
         run: |
           app=$(node -p "require('./app.json').expo.version")
           if [ "v$app" != "$GITHUB_REF_NAME" ]; then
@@ -35,10 +43,17 @@ jobs:
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
-      - name: Build preview APK on EAS
+      - name: Build preview APK on this runner
         run: |
-          eas build --platform android --profile preview --non-interactive --no-wait --json \
-            --message "$GITHUB_REF_NAME ($GITHUB_SHA)" > build.json
-          id=$(node -p "require('./build.json')[0].id")
-          echo "### APK build started" >> "$GITHUB_STEP_SUMMARY"
-          echo "https://expo.dev/accounts/ebrisum/projects/training-notes/builds/$id" >> "$GITHUB_STEP_SUMMARY"
+          version=$(node -p "require('./app.json').expo.version")
+          eas build --platform android --profile preview --local --non-interactive --output "training-notes-$version.apk"
+          echo "APK=training-notes-$version.apk" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APK }}
+          path: ${{ env.APK }}
+      - name: GitHub Release with the APK
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "$APK" --title "Training Notes $GITHUB_REF_NAME" --generate-notes
