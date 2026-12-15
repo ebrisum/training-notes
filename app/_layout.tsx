@@ -46,6 +46,7 @@ export default function RootLayout() {
             <Stack.Screen name="settings-detail" />
             <Stack.Screen name="session-map" />
             <Stack.Screen name="journal-files" />
+            <Stack.Screen name="session-data" />
             <Stack.Screen name="designer" />
             <Stack.Screen name="designer-add" />
             <Stack.Screen name="designer-builder" />

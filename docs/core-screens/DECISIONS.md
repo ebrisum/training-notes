@@ -71,3 +71,17 @@ Choices made while implementing SPEC.md where the spec left room. Each picks the
 - **Compare to plan** lists planned vs actual duration, distance, power, HR and pace where the followed plan had a value.
 - **Everything recorded** rows open the existing session files screen until step 6 replaces it with All recorded data.
 - **Not done:** Merge (more menu) isn't built. Change sport is only possible for manual sessions, because a recorded session's sport is tied to its saved set-up.
+
+## Step 6 — All recorded data, session folder, files and export
+
+- **Folder location.** `TrainingNotes/sessions/<date>_<slug>/` inside the app's own documents folder. A small `sessions/index.json` maps entry id → folder, so a renamed session keeps its folder; name clashes get `-2`, `-3`.
+- **Original file.** The recorder captures raw Bluetooth packets and GPS points, not FIT. At Finish the app writes `original.fit` once from that data (file_id, timer events for pauses, one record per second that has data, laps, session, activity) and never rewrites it. The raw packet capture also stays as it was. Imported sessions keep `original.gpx`, byte for byte. Manual sessions have no original file. Sessions saved before this version get their `original.fit` when the folder is first opened.
+- **FIT encoder** is a small dependency-free writer in `domain/fitEncoder.ts` with header and file CRCs; tests decode it back. Missing values use FIT's "invalid" markers. Only values that were recorded are written.
+- **Derived files.** `streams.csv` (one row per second from the start; `active` = 0 while paused; empty cell = no sample) and `route.gpx` (outdoor only, the saved track) are written once. `notes.md` (YAML front matter: title, date, sport, tags, RPE) and `session.json` (metadata, totals, devices, channels, laps, pauses, moments, saved moments, gaps, plan) are refreshed each time the folder is opened, so they follow edits.
+- **Saved moments** ("Save as moment") are user data, kept in `saved-moments.json` in the folder and listed in `session.json`.
+- **Open in Files → "Save to Files".** Android doesn't let another app browse an app's private folder, so the button opens the system folder picker and copies the session folder there. Export… shares one file through the share sheet: FIT = `original.fit` (or a FIT built on the spot for imported sessions), CSV = `streams.csv`, GPX = `route.gpx`/`original.gpx`, JSON = `session.json`.
+- **Undo after Finish** also removes that session's folder, because the reopened recording gets its own folder when it is finished again.
+- **Channels shown:** power, heart rate, cadence, speed, distance (tickable, at most 3), position, and laps & events (information only). RR intervals and L/R balance aren't decoded into readings by the sensor layer yet, so they aren't listed. Their raw packets are still in the capture.
+- **Selection** = drag across the stacked lanes. "Compare with …" compares to the range of the same length just before it.
+- **Second by second** is a virtualised list in a fixed-height box (fixed row height, so a 6-hour session is 21,600 rows without lag). It starts at the selection start; paused seconds are greyed.
+- The existing "Raw files & data" screen stays for Settings (journal JSON, removed entries). Session summary rows now open the new All recorded data screen.

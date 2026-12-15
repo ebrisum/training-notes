@@ -22,6 +22,7 @@ import type { AutomationPort } from "../contracts/automation";
 import type { RecipeFilePort, RecipePort } from "../contracts/recipeInstallation";
 import type { IncludedRecipePort } from "../contracts/recipeCollection";
 import type { RecordingPort } from "../contracts/recording";
+import type { SessionFolderPort } from "../contracts/sessionFolder";
 import type { SensorPort } from "../contracts/sensors";
 import type { ThresholdRulePort } from "../contracts/thresholdRule";
 import type { TrainingPort } from "../contracts/training";
@@ -36,6 +37,7 @@ export interface AppRuntime {
   readonly sessionStudio?: SessionStudioPort | undefined;
   readonly activityProfiles?: ActivityProfilePort | undefined;
   readonly journalFiles?: JournalFilesPort | undefined;
+  readonly sessionFolders?: SessionFolderPort | undefined;
   readonly sensors?: SensorPort | undefined;
   readonly journal: JournalPort;
   readonly commands: JournalCommandPort;

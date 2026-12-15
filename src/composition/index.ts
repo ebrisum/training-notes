@@ -18,6 +18,8 @@ import { FileSensorRegistry } from "../infrastructure/FileSensorRegistry";
 import { ExpoRecordingLocations, getRecordingDatabase, recordingStore } from "./recordingTask";
 import { SQLiteSensorTrace } from "../infrastructure/SQLiteSensorTrace";
 import { ExpoJournalFiles } from "../infrastructure/ExpoJournalFiles";
+import { ExpoSessionFolders } from "../infrastructure/ExpoSessionFolders";
+import { SessionFolderService } from "../application/SessionFolderService";
 import {
   AutomationService,
   emptyAutomationSnapshot,
@@ -256,10 +258,16 @@ async function createRuntime() {
     );
     const sensorFiles = new ExpoFileStore(`${path}/sensor-recordings`);
     const sensorTrace = storage.synthetic ? undefined : new SQLiteSensorTrace(getRecordingDatabase, sensorFiles, (write) => recordingStore.schedule(write));
-    const recordingSink = new RecordingJournalSink(repository, timeZone, (id, revision) =>
-      automation.queueSessionCompleted(id, revision), sensorTrace,
-    );
     const sessionMapSource = new GpxSourceAdapter(1);
+    const journalFiles = storage.synthetic ? undefined : new ExpoJournalFiles(repository, sensorFiles);
+    const sessionFolders = journalFiles
+      ? new SessionFolderService(repository, (id) => journalFiles.sensorPackets(id), sessionMapSource, new ExpoSessionFolders(), clock)
+      : undefined;
+    const recordingSink = new RecordingJournalSink(repository, timeZone, async (id, revision) => {
+      // The original file is written at Finish; a failure here is retried when the folder is next opened.
+      await sessionFolders?.prepare(id).catch(() => undefined);
+      await automation.queueSessionCompleted(id, revision);
+    }, sensorTrace);
     const sessionStudio = storage.synthetic ? undefined : new SessionStudioService(
       new FileRevisionStore(new ExpoFileStore(`${path}/session-studio`), emptySessionStudio, parseSessionStudio),
       repository, training, calendarExchange, sessionMapSource, new ExpoLoopRouter(), ids, clock, timeZone,
@@ -276,7 +284,10 @@ async function createRuntime() {
           ids,
           new ExpoRecordingLocations(),
           (snapshot) => recordingSink.save(snapshot),
-          (entryId, reopenedId) => recordingSink.discard(entryId, reopenedId),
+          async (entryId, reopenedId) => {
+            await recordingSink.discard(entryId, reopenedId);
+            await sessionFolders?.forget(entryId).catch(() => undefined);
+          },
         );
     return {
       journal: selectJournalPort(
@@ -307,7 +318,8 @@ async function createRuntime() {
       sessionStudio,
       activityProfiles: new ActivityProfileService(storage.synthetic ? memoryProfiles() : new FileRevisionStore(new ExpoFileStore(`${path}/activity-profiles`), emptyActivityProfiles, parseActivityProfiles)),
       sensors: storage.synthetic ? undefined : new ExpoSportsSensors((packet) => sensorTrace?.capture(packet), new FileSensorRegistry(new ExpoFileStore(`${path}/sensors`))),
-      journalFiles: storage.synthetic ? undefined : new ExpoJournalFiles(repository, sensorFiles),
+      journalFiles,
+      sessionFolders,
       synthetic: storage.synthetic,
       storageLabel: storage.synthetic
         ? "Read-only development examples"

@@ -135,7 +135,7 @@ export function SessionSummary({ entry, justSaved }: { entry: JournalEntry; just
     setMenu(false);
     void run(async () => { await runtime!.automation.queueSessionCompleted(entry.id, entry.revision); router.push("/rules"); });
   }
-  const openData = () => router.push({ pathname: "/journal-files", params: { id: entry.id } });
+  const openData = () => router.push({ pathname: "/session-data", params: { id: entry.id } });
   const deviceNames = (packets ?? []).map((packet) => packet.deviceName);
 
   return <View>
@@ -214,7 +214,7 @@ export function SessionSummary({ entry, justSaved }: { entry: JournalEntry; just
       <View style={[styles.everything, { borderColor: theme.border, backgroundColor: theme.surface }]}>
         <ListRow label="Data streams" detail={streams ? `${channels.length + (route && route.points.length ? 2 : 0)} channels · every second · ${streams.seconds.toLocaleString("en-GB")} s` : "Only the saved totals"} onPress={openData} />
         <ListRow label="Devices" detail={devicesLine(deviceNames, !!route?.points.length)} onPress={openData} />
-        <ListRow label="Files" detail={entry.provenance === "recorded" ? "Session record, GPX route, sensor packets" : entry.provenance === "imported" ? "Original GPX, session record" : "Session record"} onPress={openData} />
+        <ListRow label="Files" detail={entry.provenance === "recorded" ? "Original FIT, CSV per second, GPX, notes" : entry.provenance === "imported" ? "Original GPX, CSV, notes" : "Notes and session file"} onPress={openData} />
         <ListRow label="Data quality" detail={streams ? dataQualityLine(gaps) : "Nothing recorded per second"} onPress={openData} />
       </View>
     </> : null}
