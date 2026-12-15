@@ -8,12 +8,14 @@ export type SensorsState = {
   snapshot: SensorSnapshot | null;
   connecting: string | null;
   searching: boolean;
+  /** True while remembered auto-connect devices are being reconnected. */
+  reconnecting: boolean;
   error: string | null;
 };
 
 /** Keeps a Bluetooth scan running while the screen is open and reconnects remembered devices once. */
 export function useSensors(service: SensorPort | undefined, { scanWhileOpen = true }: { scanWhileOpen?: boolean } = {}) {
-  const [state, setState] = useState<SensorsState>({ known: [], nearby: [], snapshot: null, connecting: null, searching: false, error: null });
+  const [state, setState] = useState<SensorsState>({ known: [], nearby: [], snapshot: null, connecting: null, searching: false, reconnecting: false, error: null });
   const mounted = useRef(true);
   const patch = useCallback((next: Partial<SensorsState>) => { if (mounted.current) setState((current) => ({ ...current, ...next })); }, []);
   const refreshKnown = useCallback(async () => {
@@ -30,7 +32,9 @@ export function useSensors(service: SensorPort | undefined, { scanWhileOpen = tr
     let stopped = false;
     void (async () => {
       await refreshKnown();
+      patch({ reconnecting: true });
       try { if (service.registry) await service.registry.reconnectKnown(); } catch { /* remembered devices stay "Not nearby" */ }
+      patch({ reconnecting: false });
       await refreshKnown();
       read();
       while (scanWhileOpen && !stopped && mounted.current) {

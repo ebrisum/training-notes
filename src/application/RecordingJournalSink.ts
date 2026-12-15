@@ -1,3 +1,4 @@
+import { journalSport, profileName } from "../domain/activityProfile";
 import type { RecordedTrainingSession, SessionRepository } from "../contracts";
 import type { RecordingState } from "../contracts/recording";
 import type { RecordedTelemetry } from "../contracts/sessionData";
@@ -74,8 +75,8 @@ export class RecordingJournalSink {
       endedAt,
       localDate: localDateAt(startedAt, timeZone),
       timeZone,
-      title: studio?.workout?.title ?? `${state.mode === "indoor" ? "Indoor" : "Outdoor"} ${studio?.sport === "run" ? "run" : "ride"}`,
-      sport: studio?.sport ?? "bike",
+      title: studio?.workout?.title ?? profileName({ sport: studio?.activity ?? (studio?.sport === "run" ? "run" : "ride"), environment: state.mode }),
+      sport: studio?.activity ? journalSport(studio.activity) : studio?.sport ?? "bike",
       revision: 1,
       notes: "",
       tags: [...new Set([

@@ -19,10 +19,19 @@ export interface ActivityProfile {
   readonly summary: { readonly metrics: readonly string[]; readonly sections: readonly SummarySection[] };
 }
 
+export type TimeSlot = "morning" | "afternoon" | "evening" | "night";
+
+/** What the user started last per time of day, and how often each activity is used (for tile order). */
+export interface ActivityUsage {
+  readonly last: Partial<Record<TimeSlot, { readonly activity: string; readonly environment: "indoor" | "outdoor" }>>;
+  readonly counts: Readonly<Record<string, number>>;
+}
+
 export interface ActivityProfileSet {
   readonly version: 1;
   readonly revision: number;
   readonly profiles: readonly ActivityProfile[];
+  readonly usage?: ActivityUsage;
 }
 
 export interface ActivityProfilePort {
@@ -30,4 +39,6 @@ export interface ActivityProfilePort {
   /** Replaces one profile; throws a revision conflict when the set changed since `revision`. */
   saveProfile(profile: ActivityProfile, revision: number): Promise<ActivityProfileSet>;
   reset(id: string, revision: number): Promise<ActivityProfileSet>;
+  /** Remembers a started activity for the time slot of `at` (local hour). */
+  noteStart(activity: string, environment: "indoor" | "outdoor", hour: number): Promise<void>;
 }

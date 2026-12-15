@@ -10,10 +10,14 @@ import {
 
 import { ActivityProfileService } from "../src/application/ActivityProfileService";
 import {
-  addPage, alertsLabel, autoLapLabel, defaultProfiles, emptyActivityProfiles, journalSport, matchProfile, moveSummaryMetric,
+  addPage, alertsLabel, autoLapLabel, defaultProfiles, emptyActivityProfiles, journalSport, matchProfile, moveSummaryMetric, noteActivityStart, orderedActivities, preselection, routeSport, timeSlot,
   parseActivityProfile, parseActivityProfiles, profileName, removePage, setSlot, toggleSection, toggleSummaryMetric,
 } from "../src/domain/activityProfile";
 import { liveMetricChoices, metricById, metricLabel } from "../src/domain/metricRegistry";
+import { accumulateLive, autoLapDue, autoLapMark, emptyLiveAccumulator, liveValue, planTarget, secondaryLine } from "../src/domain/liveFields";
+import { parseRecordingState, pauseRecordingAt, withRecordingEvent } from "../src/domain/recording";
+import { validateRecordingSetup } from "../src/domain/sessionSetup";
+import { activityFromAgenda, expectedSensors, planHeadline, planStructure, planTargetsLine, profileScreensLine, sensorProvides, startLabel } from "../src/domain/recordSetup";
 import { FileSensorRegistry } from "../src/infrastructure/FileSensorRegistry";
 
 test("cleanPlanTitle splits slot, emoji, zone and duration", () => {
@@ -182,4 +186,87 @@ test("ActivityProfileService saves one profile on the latest revision and resets
   await assert.rejects(service.saveProfile(run, 0), /conflict/);
   const reset = await service.reset(run.id, 1);
   assert.equal(reset.profiles[0]?.autoPause, true);
+});
+
+test("recording events: pause and resume are stored as events, never as samples", () => {
+  const base = parseRecordingState({ id: "rec-1", mode: "indoor", status: "recording", startedAt: 1_000, activeSince: 1_000, activeMs: 0, segment: 0, points: [], laps: [], cutoff: null });
+  const paused = pauseRecordingAt(base, 61_000);
+  assert.deepEqual(paused.events, [{ kind: "pause", at: 61_000, activeMs: 60_000 }]);
+  const resumed = parseRecordingState(withRecordingEvent({ ...paused, status: "recording", activeSince: 90_000, segment: 1 }, "resume", 90_000));
+  assert.equal(resumed.events?.length, 2);
+  assert.equal(resumed.events?.[1]?.kind, "resume");
+  assert.throws(() => parseRecordingState({ ...resumed, events: [{ kind: "stop", at: 2_000, activeMs: 0 }] }));
+  assert.throws(() => parseRecordingState({ ...resumed, events: [{ kind: "pause", at: 500, activeMs: 0 }] }));
+});
+
+test("recording setup keeps activity and profile and rejects unknown activities", () => {
+  validateRecordingSetup({ sport: "run", activity: "walk", profileId: "outdoor-walk", effort: "any" }, "outdoor");
+  assert.throws(() => validateRecordingSetup({ sport: "run", activity: "ski" as never, effort: "any" }, "outdoor"));
+  assert.throws(() => validateRecordingSetup({ sport: "run", profileId: "Bad Id", effort: "any" }, "outdoor"));
+});
+
+test("live accumulator: one reading per second, gaps add nothing, laps reset lap averages", () => {
+  let acc = emptyLiveAccumulator();
+  const r = (at: number, power: number | null, hr: number | null) => ({ at, powerWatts: power, heartRateBpm: hr, cadenceRpm: null, speedMetersPerSecond: null });
+  acc = accumulateLive(acc, r(1_000, 200, 140), true, 1, null);
+  acc = accumulateLive(acc, r(1_500, 900, 190), true, 1, null);
+  acc = accumulateLive(acc, r(2_000, null, 150), true, 1, null);
+  acc = accumulateLive(acc, r(3_000, 220, null), true, 1, null);
+  acc = accumulateLive(acc, r(4_000, 999, 199), false, 1, null);
+  const ctx = { now: 4_000, activeMs: 3_000, distanceMeters: null, reading: r(4_000, 230, 150), lapNumber: 1, lapMs: 3_000, acc };
+  assert.equal(liveValue("avg_power", ctx).value, "210");
+  assert.equal(liveValue("avg_heart_rate", ctx).value, "145");
+  assert.equal(liveValue("power_3s", ctx).value, "210");
+  acc = accumulateLive(acc, r(5_000, 300, 160), true, 2, null);
+  assert.equal(liveValue("lap_power", { ...ctx, acc, lapNumber: 2 }).value, "300");
+  assert.equal(liveValue("distance", ctx).missing, true);
+  assert.equal(liveValue("elapsed", { ...ctx, activeMs: 3_725_000 }).value, "1:02:05");
+});
+
+test("live values: pace, target and the map page secondary line", () => {
+  const ctx = { now: 0, activeMs: 600_000, distanceMeters: 2000, reading: null, lapNumber: 3, lapMs: 161_000, acc: { ...emptyLiveAccumulator(), lap: 3, lapStartDistance: 1500 } };
+  assert.equal(liveValue("avg_pace", ctx).value, "5:00");
+  assert.equal(liveValue("lap_pace", ctx).value, "5:22");
+  assert.deepEqual(secondaryLine(ctx), ["Lap 3 · 2:41", "Lap pace 5:22", "Cadence –"]);
+  assert.equal(planTarget({ id: "p", title: "Spin", sport: "bike", plannedDate: "2026-12-15", durationSeconds: 3600, distanceMeters: null, targetWatts: 0, effort: "z2" }), "Z2");
+});
+
+test("auto-lap by distance and time", () => {
+  assert.equal(autoLapDue({ by: "distance", value: 1000 }, 1999, 0, 1000), false);
+  assert.equal(autoLapDue({ by: "distance", value: 1000 }, 2000, 0, 1000), true);
+  assert.equal(autoLapMark({ by: "distance", value: 1000 }, 2040, 0), 2000);
+  assert.equal(autoLapDue({ by: "time", value: 300 }, null, 600_000, 300), true);
+  assert.equal(autoLapDue({ by: "off" }, 5000, 600_000, 0), false);
+});
+
+test("record set up helpers", () => {
+  const plan = { id: "p1", title: "PM · 🚴 Easy spin Z2 · 1:00", sport: "bike" as const, plannedDate: "2026-12-15", durationSeconds: 3600, distanceMeters: null, targetWatts: 180, effort: "z2" as const, targetHeartRateBpm: 140 };
+  assert.equal(planHeadline(plan), "Easy spin · 1:00 · Zone 2");
+  assert.equal(planTargetsLine(plan), "140 bpm · 180 W");
+  assert.equal(activityFromAgenda(plan), "ride");
+  assert.equal(startLabel("ride"), "Start ride");
+  assert.equal(planStructure(plan).length, 3);
+  const indoor = defaultProfiles().find((item) => item.id === "indoor-ride")!;
+  assert.equal(profileScreensLine(indoor), "Power, heart rate, cadence · 3 pages");
+  const hr = { id: "h", name: "Polar H10", services: [], capabilities: ["heart_rate", "rr_intervals"], unknownNumberFields: 0, batteryPercent: 80, hasBatteryService: true, autoConnect: true, lastSeenAt: "x", batteryUpdatedAt: null } as const;
+  const stryd = { ...hr, id: "s", name: "Stryd", capabilities: ["pace", "cadence"] } as const;
+  const swimOnly = defaultProfiles().find((item) => item.id === "swim")!;
+  assert.deepEqual(expectedSensors(indoor, [hr, stryd]).map((sensor) => sensor.name), ["Polar H10", "Stryd"]);
+  assert.deepEqual(expectedSensors({ pages: [{ type: "main", slots: ["elapsed"] }] }, [hr]), []);
+  assert.deepEqual(expectedSensors(swimOnly, [hr]).map((sensor) => sensor.name), ["Polar H10"]);
+  assert.equal(sensorProvides(hr.capabilities), "heart rate, RR");
+});
+
+test("activity usage: last start per time of day and tile order by use", () => {
+  let set = emptyActivityProfiles();
+  assert.deepEqual(preselection(set, 7), { activity: "run", environment: "outdoor" });
+  set = noteActivityStart(set, "ride", "indoor", 18);
+  set = noteActivityStart(set, "ride", "indoor", 19);
+  set = noteActivityStart(set, "swim", "indoor", 7);
+  assert.deepEqual(preselection(set, 20), { activity: "ride", environment: "indoor" });
+  assert.deepEqual(preselection(set, 8), { activity: "swim", environment: "indoor" });
+  assert.equal(timeSlot(23), "night");
+  assert.deepEqual(orderedActivities(set.usage), ["ride", "swim", "run", "strength", "walk"]);
+  assert.deepEqual(parseActivityProfiles(JSON.parse(JSON.stringify(set))), set);
+  assert.equal(routeSport("walk"), "run");
 });

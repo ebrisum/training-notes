@@ -26,6 +26,15 @@ export interface RecordingState {
   /** Chosen at finish and frozen with the cutoff; absent in earlier drafts. */
   readonly offDay?: boolean;
   readonly setup?: RecordingSetup;
+  /** Pause and resume are stored as events; paused time writes no samples. Absent in earlier drafts. */
+  readonly events?: readonly RecordingEvent[];
+}
+
+export interface RecordingEvent {
+  readonly kind: "pause" | "resume";
+  readonly at: number;
+  /** Active milliseconds at the moment of the event. */
+  readonly activeMs: number;
 }
 
 export interface RecordingFinishOptions {

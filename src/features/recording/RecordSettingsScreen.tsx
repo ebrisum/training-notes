@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Modal, PanResponder, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, GripVertical, Plus, X } from "lucide-react-native";
 import type { ActivityProfile, ActivityProfileSet, ProfilePageType } from "../../contracts/activityProfile";
 import type { SensorCapability } from "../../contracts/sensors";
@@ -28,8 +28,9 @@ export function RecordSettingsScreen() {
   const runtime = state.status === "ready" ? state.runtime : undefined;
   const service = runtime?.activityProfiles;
   const theme = useTheme();
+  const { profile: requested } = useLocalSearchParams<{ profile?: string }>();
   const [set, setSet] = useState<ActivityProfileSet | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(typeof requested === "string" ? requested : null);
   const [error, setError] = useState<string | null>(null);
   const [picker, setPicker] = useState<Picker>(null);
   const [catalogue, setCatalogue] = useState(false);
@@ -40,7 +41,7 @@ export function RecordSettingsScreen() {
   useEffect(() => {
     if (!service) return;
     let live = true;
-    service.load().then((loaded) => { if (live) { setSet(loaded); setSelected((current) => current ?? loaded.profiles[0]?.id ?? null); } }).catch((failure) => { if (live) setError(readableError(failure)); });
+    service.load().then((loaded) => { if (live) { setSet(loaded); setSelected((current) => (current && loaded.profiles.some((item) => item.id === current) ? current : loaded.profiles[0]?.id ?? null)); } }).catch((failure) => { if (live) setError(readableError(failure)); });
     runtime?.sensors?.registry?.known().then((known) => { if (live) setCapabilities(new Set(known.flatMap((sensor) => sensor.capabilities))); }).catch(() => undefined);
     return () => { live = false; };
   }, [runtime, service]);

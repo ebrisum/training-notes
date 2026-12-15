@@ -1,5 +1,5 @@
 /** Activity profiles: live pages, behaviour and the summary layout per activity (SPEC §4). Pure. */
-import type { ActivityProfile, ActivityProfileSet, ProfilePage, ProfilePageType, SummarySection } from "../contracts/activityProfile";
+import type { ActivityProfile, ActivityProfileSet, ActivityUsage, ProfilePage, ProfilePageType, SummarySection, TimeSlot } from "../contracts/activityProfile";
 import { isKnownMetric } from "./metricRegistry";
 
 export const PAGE_TYPES: readonly ProfilePageType[] = ["main", "lap", "workout", "map"];
@@ -32,20 +32,20 @@ function profile(id: string, sport: string, environment: "indoor" | "outdoor", p
 export function defaultProfiles(): ActivityProfile[] {
   return [
     profile("outdoor-run", "run", "outdoor",
-      [{ type: "main", slots: ["elapsed", "distance", "pace", "heart_rate"] }, { type: "lap", slots: ["lap_time", "lap_pace", "lap_heart_rate"] }, { type: "map", slots: ["distance", "pace"] }],
+      [{ type: "map", slots: ["pace", "heart_rate", "distance"] }, { type: "main", slots: ["elapsed", "pace", "heart_rate", "cadence"] }, { type: "lap", slots: ["lap_time", "lap_pace", "lap_heart_rate"] }],
       ["duration", "distance", "avg_pace", "avg_heart_rate", "time_in_zones", "elevation_gain"], ["map", "notes", "chart", "moments", "laps"],
       { autoLap: { by: "distance", value: 1000 } }),
     profile("indoor-ride", "ride", "indoor",
       [{ type: "main", slots: ["elapsed", "power_3s", "heart_rate", "cadence", "target"] }, { type: "lap", slots: ["lap_power", "lap_heart_rate", "power_vs_target"] }, { type: "workout", slots: ["workout_steps", "next_step"] }],
       ["duration", "avg_power", "avg_heart_rate", "decoupling", "time_in_zones", "normalized_power"], ["notes", "chart", "moments", "laps"]),
     profile("outdoor-ride", "ride", "outdoor",
-      [{ type: "main", slots: ["elapsed", "speed", "power_3s", "heart_rate"] }, { type: "map", slots: ["distance", "speed"] }],
+      [{ type: "map", slots: ["speed", "power_3s", "distance"] }, { type: "main", slots: ["elapsed", "power_3s", "heart_rate", "cadence"] }],
       ["duration", "distance", "avg_speed", "avg_power", "avg_heart_rate", "elevation_gain"], ["map", "notes", "chart", "moments", "laps"]),
     profile("swim", "swim", "indoor",
       [{ type: "main", slots: ["elapsed", "heart_rate", "lap"] }],
       ["duration", "avg_heart_rate"], ["notes", "laps"], { autoPause: false }),
     profile("outdoor-walk", "walk", "outdoor",
-      [{ type: "main", slots: ["elapsed", "distance", "avg_pace"] }, { type: "map", slots: ["distance"] }],
+      [{ type: "map", slots: ["avg_pace", "heart_rate", "distance"] }],
       ["duration", "distance", "avg_pace", "elevation_gain"], ["map", "notes", "moments"]),
     profile("strength", "strength", "indoor",
       [{ type: "main", slots: ["elapsed", "heart_rate", "clock"] }],
@@ -99,7 +99,59 @@ export function parseActivityProfiles(value: unknown): ActivityProfileSet {
   if (!Array.isArray(v.profiles) || v.profiles.length < 1 || v.profiles.length > 24) throw new Error("Invalid activity profiles");
   const profiles = v.profiles.map(parseActivityProfile);
   if (new Set(profiles.map((item) => item.id)).size !== profiles.length) throw new Error("Duplicate profile id");
-  return { version: 1, revision: v.revision as number, profiles };
+  const usage = v.usage === undefined ? undefined : parseUsage(v.usage);
+  return { version: 1, revision: v.revision as number, profiles, ...(usage ? { usage } : {}) };
+}
+
+const SLOTS: readonly TimeSlot[] = ["morning", "afternoon", "evening", "night"];
+
+function parseUsage(value: unknown): ActivityUsage {
+  if (!value || typeof value !== "object") throw new Error("Invalid activity usage");
+  const { last, counts } = value as Record<string, unknown>;
+  if (!last || typeof last !== "object" || !counts || typeof counts !== "object") throw new Error("Invalid activity usage");
+  const cleanLast: ActivityUsage["last"] = {};
+  for (const slot of SLOTS) {
+    const item = (last as Record<string, unknown>)[slot] as { activity?: unknown; environment?: unknown } | undefined;
+    if (item === undefined) continue;
+    if (!(ACTIVITY_SPORTS as readonly string[]).includes(item.activity as string) || (item.environment !== "indoor" && item.environment !== "outdoor")) throw new Error("Invalid activity usage");
+    (cleanLast as Record<string, unknown>)[slot] = { activity: item.activity, environment: item.environment };
+  }
+  const cleanCounts: Record<string, number> = {};
+  for (const [activity, count] of Object.entries(counts as Record<string, unknown>)) {
+    if (!(ACTIVITY_SPORTS as readonly string[]).includes(activity) || !Number.isSafeInteger(count) || (count as number) < 0) throw new Error("Invalid activity usage");
+    cleanCounts[activity] = Math.min(count as number, 1_000_000);
+  }
+  return { last: cleanLast, counts: cleanCounts };
+}
+
+/** Morning 05–12, afternoon 12–17, evening 17–22, night otherwise (local hour). */
+export function timeSlot(hour: number): TimeSlot {
+  if (hour >= 5 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 17) return "afternoon";
+  if (hour >= 17 && hour < 22) return "evening";
+  return "night";
+}
+
+export function noteActivityStart(set: ActivityProfileSet, activity: string, environment: "indoor" | "outdoor", hour: number): ActivityProfileSet {
+  const usage = set.usage ?? { last: {}, counts: {} };
+  return { ...set, usage: { last: { ...usage.last, [timeSlot(hour)]: { activity, environment } }, counts: { ...usage.counts, [activity]: (usage.counts[activity] ?? 0) + 1 } } };
+}
+
+/** The preselection when no plan applies: last start in this time slot, else outdoor run. */
+export function preselection(set: ActivityProfileSet, hour: number): { activity: string; environment: "indoor" | "outdoor" } {
+  return set.usage?.last[timeSlot(hour)] ?? { activity: "run", environment: "outdoor" };
+}
+
+/** Tiles Run, Ride, Swim, Strength, Walk ordered by use (most used first); ties keep this order. */
+export const TILE_ACTIVITIES = ["run", "ride", "swim", "strength", "walk"] as const;
+export function orderedActivities(usage: ActivityUsage | undefined): string[] {
+  const counts = usage?.counts ?? {};
+  return [...TILE_ACTIVITIES].sort((a, b) => (counts[b] ?? 0) - (counts[a] ?? 0));
+}
+
+/** Route sport for an activity: rides use bike routes, everything on foot uses run routes. */
+export function routeSport(activity: string): "run" | "bike" {
+  return activity === "ride" ? "bike" : "run";
 }
 
 /* ---------- edits (each returns a new profile) ---------- */

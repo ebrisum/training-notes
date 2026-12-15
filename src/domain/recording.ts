@@ -1,4 +1,4 @@
-import type { RecordingFinishOptions, RecordingPoint, RecordingState } from "../contracts/recording";
+import type { RecordingEvent, RecordingFinishOptions, RecordingPoint, RecordingState } from "../contracts/recording";
 import type { RecordingSetup } from "../contracts/sessionStudio";
 import { validateRecordingSetup } from "./sessionSetup";
 
@@ -9,6 +9,7 @@ export const RECORDING_LIMITS = {
   laps: 1_000,
   accuracyMeters: 100,
   maxGapMs: 90_000,
+  events: 4_000,
 } as const;
 
 function instant(value: unknown): value is number {
@@ -57,7 +58,7 @@ export function parseRecordingState(value: unknown): RecordingState {
     "cutoff",
   ];
   if (
-    Object.keys(state).some((key) => ![...keys, "timeZone", "offDay", "setup"].includes(key)) ||
+    Object.keys(state).some((key) => ![...keys, "timeZone", "offDay", "setup", "events"].includes(key)) ||
     !keys.every((key) => Object.hasOwn(state, key)) ||
     typeof state.id !== "string" ||
     !/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(state.id) ||
@@ -163,7 +164,21 @@ export function parseRecordingState(value: unknown): RecordingState {
     lap = item;
     return item;
   });
-  return { ...state, points, laps, ...(setup ? { setup } : {}) } as unknown as RecordingState;
+  let events: RecordingEvent[] | undefined;
+  if (Object.hasOwn(state, "events")) {
+    if (!Array.isArray(state.events) || state.events.length > RECORDING_LIMITS.events) throw new Error("Invalid recording events");
+    let at = state.startedAt as number;
+    events = state.events.map((item: unknown) => {
+      const event = item as RecordingEvent;
+      if (!event || typeof event !== "object" || Object.keys(event).length !== 3 || (event.kind !== "pause" && event.kind !== "resume") ||
+          !instant(event.at) || event.at < at || !Number.isSafeInteger(event.activeMs) || event.activeMs < 0 || event.activeMs > RECORDING_LIMITS.durationMs ||
+          (state.cutoff !== null && event.at > (state.cutoff as number)))
+        throw new Error("Invalid recording event");
+      at = event.at;
+      return { kind: event.kind, at: event.at, activeMs: event.activeMs };
+    });
+  }
+  return { ...state, points, laps, ...(setup ? { setup } : {}), ...(events ? { events } : {}) } as unknown as RecordingState;
 }
 
 /** Active duration excludes pause intervals, never derives time from a sample count. */
@@ -181,6 +196,14 @@ export function recordingActiveMs(state: RecordingState, now: number): number {
 }
 
 /** Freeze only admitted active evidence after interruption; never count an unknown outage. */
+/** Appends a pause/resume event; bounded so a misbehaving clock cannot grow the draft without limit. */
+export function withRecordingEvent(state: RecordingState, kind: RecordingEvent["kind"], at: number): RecordingState {
+  const events = state.events ?? [];
+  const last = events.at(-1)?.at ?? state.startedAt;
+  if (events.length >= RECORDING_LIMITS.events || !instant(at)) return state;
+  return { ...state, events: [...events, { kind, at: Math.max(at, last), activeMs: state.activeMs }] };
+}
+
 export function pauseInterruptedRecording(
   state: RecordingState,
 ): RecordingState {
@@ -190,7 +213,7 @@ export function pauseInterruptedRecording(
     lastSample?.segment === state.segment
       ? Math.max(state.activeSince!, lastSample.timestamp)
       : state.activeSince!;
-  return {
+  return withRecordingEvent({
     ...state,
     status: "paused",
     activeSince: null,
@@ -198,7 +221,7 @@ export function pauseInterruptedRecording(
       state.laps.at(-1) ?? 0,
       recordingActiveMs(state, evidenceAt),
     ),
-  };
+  }, "pause", evidenceAt);
 }
 
 /** A clock anomaly must never prevent stopping a recorder or invent active time. */
@@ -210,12 +233,12 @@ export function pauseRecordingAt(
   const last = state.points.at(-1)?.timestamp ?? state.startedAt;
   if (!instant(now) || now < state.activeSince! || now < last)
     return pauseInterruptedRecording(state);
-  return {
+  return withRecordingEvent({
     ...state,
     status: "paused",
     activeMs: Math.max(state.laps.at(-1) ?? 0, recordingActiveMs(state, now)),
     activeSince: null,
-  };
+  }, "pause", now);
 }
 
 /** Freeze a replayable finish even if wall time moved behind durable active evidence. */

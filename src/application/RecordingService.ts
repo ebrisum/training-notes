@@ -16,6 +16,7 @@ import {
   parseRecordingState,
   pauseInterruptedRecording,
   pauseRecordingAt,
+  withRecordingEvent,
   recordingActiveMs,
   RECORDING_LIMITS,
 } from "../domain/recording";
@@ -143,12 +144,12 @@ export class RecordingService implements RecordingPort {
           throw new Error(
             "Recording cannot resume with this clock or segment limit",
           );
-        return parseRecordingState({
+        return parseRecordingState(withRecordingEvent({
           ...current,
           status: "recording",
           activeSince: now,
           segment: current.segment + 1,
-        });
+        }, "resume", now));
       });
       if (state?.mode === "outdoor") await this.startLocation(state.id);
     });
@@ -201,7 +202,7 @@ export class RecordingService implements RecordingPort {
       const now = this.clock.now();
       await this.store.update((current) =>
         current?.id === id && current.status === "recording"
-          ? {
+          ? withRecordingEvent({
               ...current,
               status: "paused",
               activeMs:
@@ -209,7 +210,7 @@ export class RecordingService implements RecordingPort {
                   ? recordingActiveMs(current, now)
                   : current.activeMs,
               activeSince: null,
-            }
+            }, "pause", now)
           : current,
       );
       try {

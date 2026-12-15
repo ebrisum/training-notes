@@ -37,3 +37,20 @@ Choices made while implementing SPEC.md where the spec left room. Each picks the
 - **Modules in the summary** are stored as `module:<visual id>` from the designer's visual registry. How they draw for one session is decided in step 5.
 - **Auto-lap and Alerts** step through a short list of presets on tap (Off, every 1 km, every 5 km, every 5 min, every 10 min; vibrate, sound, off) rather than opening a separate editor.
 - **Entry point:** Settings → Recording & summary (and from Record set up in step 4).
+
+## Step 4 — Record set up and live recording
+
+- **One recorder.** The existing `RecordingService` stays the engine. Set up and the live view were rebuilt on top of it; the old set-up screen's route, target and effort controls moved into an optional "Route, target & effort" panel (`RouteTargetOptions`).
+- **Activity and profile in the recording.** `RecordingSetup` gained `activity` and `profileId`. Routes still use the run/bike route sport (walk and hike use run routes). The journal stores `ride` as `bike`, and walk/hike/other as `other`, titled from the profile ("Outdoor walk").
+- **Pause is an event.** The recording draft now keeps `events` (pause/resume with time and active ms) next to the existing segments; paused time writes no GPS points and no samples.
+- **1 Hz and gaps.** The recorder already writes GPS points and every raw Bluetooth packet to SQLite as they arrive (crash-safe), so nothing was changed there. Per-second channels are derived from those packets in step 6 (one value per second, no value = gap). On screen, running averages only count seconds that had a reading.
+- **Following a plan.** Today's first planned workout is followed by default; "Change" picks another plan, "Record without a plan" or opens the calendar. `/recording?plan=<id>` preselects a plan (used by the Calendar's Start). Indoor/outdoor is taken from the plan when its labels or title say indoor, trainer, ERG or outdoor.
+- **Plan structure bar.** Plans have no step list in this app yet, so the bar is warm-up 10 % / main 80 % / cool-down 10 %, with the main height from the planned effort.
+- **Remembered choice.** The last activity and indoor/outdoor are stored per time of day (morning 5–12, afternoon 12–17, evening 17–22, night) together with use counts for the tile order, inside the activity profile file.
+- **Expected sensors** are remembered sensors that provide something the profile's live fields need. "Connecting" means auto-connect is running for them. The first Start tap waits for them; a second tap starts without them.
+- **Live pages.** Outdoor profiles now open on a Map page (map ~42 % of the height, elapsed 64 px, three fields, lap line). Main pages show the first field small, the second large, then pairs, and a Target band. Lap and Workout pages stack large values. Map pages are hidden indoors.
+- **Live map** is drawn offline from the recorded points (no tile requests during recording). It follows the current position; dragging pans, and the re-centre button follows again.
+- **Keep screen on** uses `expo-keep-awake` (new dependency) while recording, when the profile asks for it.
+- **Auto-lap** (distance or time) is done by the live screen while it is open.
+- **Not done:** auto-pause and out-of-zone alerts are stored in the profile but not acted on yet. Auto-pause needs GPS while paused to resume, and the recorder stops GPS on pause. Zone alerts need personal HR/power zones, which the app doesn't store yet.
+- Finish still asks for confirmation (Finish / Finish off-day) until step 5 replaces it with Saved · Undo.
