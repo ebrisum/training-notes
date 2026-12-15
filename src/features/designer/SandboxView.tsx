@@ -1,10 +1,10 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { WebView } from "react-native-webview";
 import type { LookCheckResult, SandboxModule } from "../../contracts/designer";
 import { designerFonts, useDesignerTheme } from "../../design-system";
-import { lookCheck, sandboxDocument } from "../../domain/designer";
+import { allowSandboxNavigation, lookCheck, SANDBOX_TIMEOUT_MS, sandboxDocument, sanitizeSvg } from "../../domain/designer";
 import { T } from "./ui";
 
 /**
@@ -19,8 +19,15 @@ export function SandboxView({ module, data, onChecked }: { module: SandboxModule
   const palette = useMemo(() => [theme.ink, theme.muted, theme.surface, theme.ground, theme.line, theme.divider, theme.accent, theme.reference, ...theme.series, ...theme.ramp, theme.fillSoft, theme.seriesSoft], [theme]);
   const themeTokens = useMemo(() => ({ ink: theme.ink, muted: theme.muted, surface: theme.surface, line: theme.line, series: theme.series, reference: theme.reference, ramp: theme.ramp, font: designerFonts.regular }), [theme]);
   const html = useMemo(() => box.width ? sandboxDocument(module.code, data, themeTokens, box) : null, [module.code, data, themeTokens, box]);
+  const waiting = !!html && !output.svg && !output.error;
+  // Endless loops or silent code: give up and unmount the WebView, which stops its JavaScript.
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setOutput({ error: `No drawing within ${SANDBOX_TIMEOUT_MS / 1000} s` }), SANDBOX_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [waiting, html]);
   return <View style={{ flex: 1, marginTop: 6 }} onLayout={(event) => { const { width, height } = event.nativeEvent.layout; if (width !== box.width || height !== box.height) setBox({ width: Math.round(width), height: Math.round(height) }); }}>
-    {html && !output.svg && !output.error ? <WebView
+    {waiting ? <WebView
       style={{ width: 1, height: 1, opacity: 0 }}
       originWhitelist={["about:blank"]}
       source={{ html, baseUrl: "about:blank" }}
@@ -33,15 +40,27 @@ export function SandboxView({ module, data, onChecked }: { module: SandboxModule
       allowUniversalAccessFromFileURLs={false}
       allowsLinkPreview={false}
       setSupportMultipleWindows={false}
-      onShouldStartLoadWithRequest={(request) => request.url === "about:blank"}
+      javaScriptCanOpenWindowsAutomatically={false}
+      mixedContentMode="never"
+      geolocationEnabled={false}
+      thirdPartyCookiesEnabled={false}
+      sharedCookiesEnabled={false}
+      allowsInlineMediaPlayback={false}
+      mediaPlaybackRequiresUserAction
+      webviewDebuggingEnabled={false}
+      saveFormDataDisabled
+      textInteractionEnabled={false}
+      onShouldStartLoadWithRequest={(request) => allowSandboxNavigation(request.url)}
       onMessage={(event) => {
         try {
           const message = JSON.parse(event.nativeEvent.data) as { svg?: string; ms?: number; error?: string };
-          if (message.error || !message.svg) { setOutput({ error: message.error ?? "No drawing returned" }); return; }
-          const checked = lookCheck(message.svg, box, { palette, surface: theme.surface, ink: theme.ink, fontFamily: designerFonts.regular }, message.ms ?? 0);
+          if (message.error || typeof message.svg !== "string") { setOutput({ error: String(message.error ?? "No drawing returned").slice(0, 120) }); return; }
+          // Only allowlisted SVG reaches the native renderer: no images, links, scripts or outside URLs.
+          const safe = sanitizeSvg(message.svg);
+          const checked = lookCheck(safe.svg, box, { palette, surface: theme.surface, ink: theme.ink, fontFamily: designerFonts.regular }, message.ms ?? 0);
           onChecked?.(checked.result);
           setOutput({ svg: checked.svg });
-        } catch { setOutput({ error: "Unreadable drawing" }); }
+        } catch (failure) { setOutput({ error: failure instanceof Error ? failure.message : "Unreadable drawing" }); }
       }}
     /> : null}
     {output.svg ? <SvgXml xml={output.svg} width={box.width} height={box.height} /> : null}

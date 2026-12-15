@@ -32,7 +32,81 @@ export function checkSandboxCode(code: string): ValidationResult | null {
   return null;
 }
 
-export const SANDBOX_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; frame-src 'none'; base-uri 'none'";
+export const SANDBOX_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; frame-src 'none'; child-src 'none'; base-uri 'none'";
+
+/** The sandbox page may load nothing but itself: every navigation is refused. */
+export const allowSandboxNavigation = (url: string) => url === "about:blank";
+
+/** Native side gives up on a drawing after this long (covers endless loops; the WebView is then unmounted). */
+export const SANDBOX_TIMEOUT_MS = 1500;
+export const SANDBOX_MAX_SVG_BYTES = 200 * 1024;
+export const SANDBOX_MAX_ELEMENTS = 4000;
+
+/**
+ * Drawing elements and attributes that may leave the sandbox. Everything else is dropped before
+ * the SVG reaches the native renderer: no <image>, <use>, <foreignObject>, <script>, <style>,
+ * no event handlers, no external references (href or url() pointing anywhere but "#id").
+ */
+const SVG_ELEMENTS = new Set(["svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "title", "desc", "defs", "lineargradient", "radialgradient", "stop", "clippath", "mask", "pattern"]);
+const SVG_ATTRIBUTES = new Set([
+  "xmlns", "viewbox", "width", "height", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "d", "points", "transform", "id",
+  "fill", "fill-opacity", "fill-rule", "stroke", "stroke-width", "stroke-opacity", "stroke-dasharray", "stroke-dashoffset", "stroke-linecap", "stroke-linejoin",
+  "opacity", "font-size", "font-weight", "font-family", "text-anchor", "dominant-baseline", "dx", "dy", "offset", "stop-color", "stop-opacity",
+  "clip-path", "mask", "gradientunits", "gradienttransform", "patternunits", "preserveaspectratio", "role", "aria-label", "letter-spacing",
+]);
+const DROP_WITH_CONTENT = new Set(["script", "style", "foreignobject", "image", "use", "iframe", "a", "animate", "set", "animatetransform", "animatemotion", "feimage", "filter", "metadata", "switch"]);
+
+export interface SanitizedSvg { readonly svg: string; readonly removed: readonly string[] }
+
+const escapeAttr = (value: string) => value.replace(/&(?!(amp|lt|gt|quot|#\d+);)/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+/** Allowlist sanitizer for SVG returned by sandbox code. Throws on output that is not a single, bounded SVG. */
+export function sanitizeSvg(svg: string): SanitizedSvg {
+  if (new TextEncoder().encode(svg).length > SANDBOX_MAX_SVG_BYTES) throw new Error(`Drawing is larger than ${SANDBOX_MAX_SVG_BYTES / 1024} KB.`);
+  const removed = new Set<string>();
+  const out: string[] = [];
+  const open: string[] = [];
+  let dropDepth = 0;
+  let elements = 0;
+  const token = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<![^>]*>|<\?[\s\S]*?\?>|<\/\s*([A-Za-z][\w:.-]*)\s*>|<([A-Za-z][\w:.-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>|([^<]+)|(<)/g;
+  for (const match of svg.matchAll(token)) {
+    const [whole, closeName, openName, attrs = "", selfClose, text, stray] = match;
+    if (stray) throw new Error("Drawing is not well-formed SVG.");
+    if (text !== undefined) { if (!dropDepth) out.push(text.replace(/>/g, "&gt;")); continue; }
+    if (closeName) {
+      const name = closeName.toLowerCase();
+      if (open.at(-1) !== name) throw new Error("Drawing is not well-formed SVG.");
+      open.pop();
+      if (dropDepth) { dropDepth--; continue; }
+      out.push(`</${name === "lineargradient" ? "linearGradient" : name === "radialgradient" ? "radialGradient" : name === "clippath" ? "clipPath" : name}>`);
+      continue;
+    }
+    if (!openName) { removed.add(whole.startsWith("<!--") ? "comments" : "declarations"); continue; }
+    const name = openName.toLowerCase();
+    if (++elements > SANDBOX_MAX_ELEMENTS) throw new Error(`Drawing has more than ${SANDBOX_MAX_ELEMENTS} elements.`);
+    if (!selfClose) open.push(name);
+    if (dropDepth || DROP_WITH_CONTENT.has(name) || !SVG_ELEMENTS.has(name)) {
+      removed.add(`<${name}>`);
+      if (!selfClose) dropDepth++;
+      continue;
+    }
+    if (out.length === 0 && name !== "svg") throw new Error("Drawing must start with <svg>.");
+    const kept: string[] = [];
+    for (const attr of attrs.matchAll(/([^\s=>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
+      const key = attr[1]!.toLowerCase();
+      const value = attr[2] ?? attr[3] ?? attr[4] ?? "";
+      const external = /url\s*\(\s*['"]?\s*(?!#)/i.test(value) || /javascript:|data:|https?:|\/\//i.test(value) || /&#|\\/.test(value);
+      if (!SVG_ATTRIBUTES.has(key) || key.startsWith("on") || external) { removed.add(key.startsWith("on") ? "event handlers" : external ? "external references" : `@${key}`); continue; }
+      kept.push(`${attr[1]}="${escapeAttr(value)}"`);
+    }
+    const tag = name === "lineargradient" ? "linearGradient" : name === "radialgradient" ? "radialGradient" : name === "clippath" ? "clipPath" : name;
+    out.push(`<${tag}${kept.length ? ` ${kept.join(" ")}` : ""}${selfClose ? "/" : ""}>`);
+  }
+  if (open.length) throw new Error("Drawing is not well-formed SVG.");
+  const result = out.join("").trim();
+  if (!result.startsWith("<svg")) throw new Error("Drawing must be an <svg> element.");
+  return { svg: result, removed: [...removed] };
+}
 
 const escapeScript = (text: string) => text.replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--");
 
