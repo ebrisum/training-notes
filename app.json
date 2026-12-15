@@ -3,7 +3,7 @@
     "name": "Training Notes",
     "slug": "training-notes",
     "scheme": "trainingnotes",
-    "version": "0.1.0",
+    "version": "0.3.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -12,7 +12,7 @@
       "bundleIdentifier": "app.trainingnotes.foundation"
     },
     "android": {
-      "versionCode": 13,
+      "versionCode": 14,
       "package": "app.trainingnotes.foundation"
     },
     "plugins": [

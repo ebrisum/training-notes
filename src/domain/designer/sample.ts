@@ -1,6 +1,7 @@
 import type { DesignerSnapshot, EngineSession, MetricSetting } from "../../contracts/designer";
 import { emptyDesignerSnapshot } from "./snapshot";
 import { STARTER_TEMPLATES } from "./templates";
+import { DRAFT_SCHEMA, EXCHANGE_PROTOCOL, signExchange } from "./exchange";
 
 /**
  * Sample journal for the designer and the AI connection. Generated, deterministic and labelled:
@@ -121,4 +122,21 @@ export function sampleSnapshot(now: string): DesignerSnapshot {
       { id: "sample-run", name: "Run base", scope: run.scope, modules: run.modules, pinnedInJournal: false, version: 1, updatedAt: now },
     ],
   };
+}
+
+/**
+ * Sample mode only: a signed draft file as the desktop companion would write it, so the review flow
+ * can be tried (and tested on a device) without a computer. It goes through the same import checks.
+ */
+export function sampleProposalFile(snapshot: DesignerSnapshot, pairingKey: string, now: string, id: string): string {
+  const dashboard = snapshot.dashboards.find((item) => item.id === "sample-bike") ?? snapshot.dashboards[0];
+  if (!dashboard) throw new Error("Add a dashboard first.");
+  const taken = new Set(dashboard.modules.map((module) => module.recipe?.title));
+  let title = "Rides per week";
+  for (let n = 2; taken.has(title); n += 1) title = `Rides per week ${n}`;
+  return JSON.stringify(signExchange({
+    schema: DRAFT_SCHEMA, protocol: EXCHANGE_PROTOCOL, companion: "sample", id, source: "Sample AI", createdAt: now, kind: "module", dashboardId: dashboard.id,
+    prompt: "How many rides do I do each week?",
+    recipe: { schema: "module.recipe/1", title, data: { metric: "sessions", sessions: { sport: "cycling" } }, measure: { fn: "count" }, group: { by: "week" }, visual: { type: "bars", size: "W" } },
+  }, pairingKey));
 }

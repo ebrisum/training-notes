@@ -1,0 +1,18 @@
+# Fresh install → Dashboard tab → sample data on. Every designer flow starts here, so no flow
+# ever touches a real journal.
+appId: app.trainingnotes.foundation
+---
+- launchApp:
+    clearState: true
+- tapOn: "Dashboard"
+- scrollUntilVisible:
+    element:
+      id: "designer-sample-switch"
+    direction: DOWN
+- tapOn:
+    id: "designer-sample-switch"
+- scrollUntilVisible:
+    element: "Sample data"
+    direction: UP
+- assertVisible: "Bike"
+- assertVisible: "Run base"

@@ -11,7 +11,7 @@ import type { DesignerDashboard, DesignerDevice, DesignerSnapshot, ModuleRef, Re
 import {
   aiContextFile, approveDraft, canonicalJson, deriveCapabilities, DESIGNER_SCHEMA_VERSION, describeVersionChange, emptyDesignerDevice, EXCHANGE_PROTOCOL,
   formatPairingKey, hex, hmacSha256, MIGRATIONS, mergeModules, normalizePairingKey, openDraftFile, pairingKeyId, parseDesignerDevice, parseDesignerSnapshot,
-  proposeModule, restoreVersion, sampleSessions, sampleSnapshot, saveDashboardEdit, sha256, signExchange, summarizeVersionChange, utf8, verifyExchange,
+  proposeModule, restoreVersion, sampleProposalFile, sampleSessions, sampleSnapshot, saveDashboardEdit, sha256, signExchange, summarizeVersionChange, utf8, verifyExchange,
 } from "../src/domain/designer";
 import { DesignerService } from "../src/application/DesignerService";
 import { FileRevisionStore } from "../src/infrastructure/FileRevisionStore";
@@ -272,4 +272,15 @@ test("version history: describe changes, restore an old version, and undo the re
   assert.equal(now.version, v2.version + 1, "restoring makes a new version");
   assert.deepEqual(restored.history[v1.id]!.map((item) => item.version), [v1.version, v2.version], "the replaced version can be restored back");
   assert.throws(() => restoreVersion(withHistory, v1.id, 999, NOW), /no longer in the history/);
+});
+
+test("sample proposal goes through the same signed import and passes validation", () => {
+  const snapshot = sampleSnapshot(NOW);
+  const opened = openDraftFile(sampleProposalFile(snapshot, KEY, NOW, "s1"), KEY, NOW);
+  assert.ok(opened.file.kind === "module");
+  const result = proposeModule(snapshot, opened.file.input, deriveCapabilities(sampleSessions(TODAY), []), NOW, opened.fileId, false);
+  assert.equal(result.validation.ok, true, JSON.stringify(result.validation));
+  const installed = approveDraft(result.snapshot, "s1", NOW);
+  const again = openDraftFile(sampleProposalFile(installed, KEY, NOW, "s2"), KEY, NOW);
+  assert.ok(again.file.kind === "module" && (again.file.input.recipe as Recipe).title === "Rides per week 2", "a second sample gets a fresh title");
 });

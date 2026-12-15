@@ -15,3 +15,24 @@ Use the latest embedded Android APK or the iOS simulator app from [the validatio
 | Accessibility | Repeat the main navigation, import and confirmation flows with large text plus VoiceOver on iOS or TalkBack on Android. Check that the dashboard stacks and that text, keyboard, action announcements and dismiss controls remain usable. |
 
 Use a new local dataset or clearly marked test activity. Keep device, OS version, app build ID, result and observed issues with the validation record. Bluetooth, health permissions, catalogue delivery and coach permissions are outside this local MVP.
+
+## Dashboard designer (v0.3)
+
+Run on the preview APK on at least one Android phone, one Android tablet (or a ≥ 900 dp emulator) and, when available, an iPhone. Rows marked **M** also run as Maestro flows (`.maestro/`, see its README); the manual pass is still needed for what Maestro cannot judge (look, feel, TalkBack/VoiceOver). Use sample data unless the row says otherwise.
+
+| # | Check | Pass when |
+|---|---|---|
+| D01 **M** | Dashboard tab → More → *Try with sample data*, then *Use mine* on the banner. | The *Sample data* banner shows on every designer screen while on; after *Use mine* your own dashboards return unchanged. |
+| D02 **M** | Bike → Edit → Add module → *Bars per period* → Add to dashboard → Done. Force-close and reopen. | The module is placed, the count reads 7, and it is still there after the restart. |
+| D03 **M** | New dashboard → *Triathlon week*. | The dashboard opens filled from sample data; it appears on the Dashboards list. |
+| D04 | Edit mode: drag a module, resize from the corner, Undo, Cancel, Done. Repeat on the tablet with the inspector. | Drag and resize snap to allowed sizes; Undo steps back; Cancel leaves the saved layout untouched. |
+| D05 **M** | AI connection → Pair with computer → *Receive a sample proposal* → Add to dashboard. | The draft shows *Checked before you see it*; nothing is installed until *Add*; afterwards the Bike dashboard shows *Rides per week*. |
+| D06 | Pair with the desktop companion (`npm run mcp:designer -- pair`). Share the metric list to the synced folder, ask Claude for a module, import the draft file. Then import the same file again, a file you edited by hand, and a draft from a companion paired with another phone. | Fingerprints match on both sides. The first import lands as a draft; the copy says *imported before*; the edited file says *changed after your companion signed it*; the other one says *different pairing key*. |
+| D07 | Unpair, then import a new draft. | Refused with *Pair this phone with your desktop companion first*. |
+| D08 **M** | Bike → Version history → open the previous version → Restore. Then restore the version you just left. | The change list reads in plain words (*Added Rides per week*); restore makes a new version and the replaced one stays in the list. |
+| D09 | Start editing Bike, switch to AI connection (keep edit mode open on the tablet split or via the drafts banner), add a sample proposal, return and tap Done. | Your edit and the new module are both on the dashboard, with a *Saved and merged* note. No *configuration changed* error. |
+| D10 | Install the v0.2 APK, create a dashboard, then update in place to v0.3. Open Dashboards → More → Saves and recovery. | Dashboards carry over. The list shows the pre-update save (no date stamp) and the upgraded save (app 0.3.0). Restoring the pre-update save works. |
+| D11 | Turn on *Experimental modules*, import a sandbox draft (from the companion test page). | It draws within 1.5 s or shows *No drawing*; with airplane mode off and a proxy watching, the device makes no request on its behalf. |
+| D12 | TalkBack / VoiceOver and largest text on: pairing card, draft review, version history, saves list. | Every control is announced with its action; the pairing key is readable and selectable; nothing is clipped. |
+
+Record device, OS, build ID (EAS), result and issues per row in [the validation record](VALIDATION.md).

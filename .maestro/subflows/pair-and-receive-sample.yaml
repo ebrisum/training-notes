@@ -1,0 +1,22 @@
+# AI connection → pair → receive a signed sample proposal → it opens on the review screen.
+appId: app.trainingnotes.foundation
+---
+- scrollUntilVisible:
+    element: "AI connection"
+    direction: DOWN
+- tapOn: "AI connection"
+- scrollUntilVisible:
+    element:
+      id: "designer-pair"
+    direction: DOWN
+- tapOn:
+    id: "designer-pair"
+- assertVisible: "Paired · fingerprint.*"
+- scrollUntilVisible:
+    element:
+      id: "designer-sample-proposal"
+    direction: DOWN
+- tapOn:
+    id: "designer-sample-proposal"
+- assertVisible: "Rides per week"
+- assertVisible: "How many rides do I do each week?"

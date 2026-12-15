@@ -15,7 +15,13 @@ From the project folder, after `npm install`:
 npm run designer:sim -- init --folder designer-exchange
 ```
 
-This writes `designer-exchange/training-notes-ai-context.json` (what the phone would share) from six months of sample rides, runs and swims.
+This writes `designer-exchange/training-notes-ai-context.json` (what the phone would share) from six months of sample rides, runs and swims, and prints a **pairing key** (`TNP-…`). Give that key to the companion once:
+
+```bash
+npm run mcp:designer -- pair --folder designer-exchange
+```
+
+Paste the key and press Enter. The companion stores it in `~/.training-notes/designer-companion.json` (readable only by you), never in the exchange folder, and prints a fingerprint that matches the simulator's. From then on every draft it writes is signed, and the simulator — like the app — refuses drafts that are unsigned, signed with another key, changed after signing, imported twice, or older than 14 days.
 
 **Claude Code:** open this project in Claude Code. `.mcp.json` registers the `training-notes-designer` server on `designer-exchange`; approve it when asked. **Claude Desktop:** add to `claude_desktop_config.json` (Settings → Developer → Edit config), with your own absolute path:
 
@@ -55,10 +61,17 @@ shows every dashboard as the phone would calculate it (state, headline, series, 
 ## B. With the app
 
 1. Dashboards → More → **Try with sample data** (or AI connection → Preferences → Use sample data). A *Sample data* banner stays visible; your journal and dashboards are untouched. Switch back with **Use mine**.
-2. AI connection → **Share metric list** → save `training-notes-ai-context.json` into a synced folder, e.g. `iCloud Drive/TrainingNotes`.
-3. On the computer, point the MCP server's `--folder` at that synced folder and ask Claude as above. Drafts appear in `<folder>/drafts/`.
-4. On the phone: AI connection → **Import draft file** → pick the draft. Review it, then **Add to dashboard** or **Discard**. For a `preview_stats` request, import the request file and answer on the draft.
-5. Share the metric list again so Claude sees what you decided.
+2. AI connection → **Pair with computer**. The phone shows a key (`TNP-…`) and a fingerprint. On the computer run `npm run mcp:designer -- pair --folder <synced folder>` and paste the key (use **Copy key** to send it to yourself). Both sides now show the same fingerprint.
+3. AI connection → **Share metric list** → save `training-notes-ai-context.json` into a synced folder, e.g. `iCloud Drive/TrainingNotes`.
+4. On the computer, point the MCP server's `--folder` at that synced folder and ask Claude as above. Drafts appear in `<folder>/drafts/`.
+5. On the phone: AI connection → **Import draft file** → pick the draft. Review it, then **Add to dashboard** or **Discard**. For a `preview_stats` request, import the request file and answer on the draft.
+6. Share the metric list again so Claude sees what you decided.
+
+No computer at hand? In sample mode, AI connection → **Receive a sample proposal** creates a signed proposal as the companion would, so you can try the review screen on the phone alone.
+
+### Versions
+
+Both files say which exchange protocol they use (now 2) and the context file also says which app version and designer file version made it. When the phone and the companion disagree, the side that notices says which one to update (*"Update the desktop companion"* / *"Update the Training Notes app"*) and nothing is imported. `get_capabilities` shows the app and companion versions, so Claude can tell you too.
 
 ## Expected results (checked)
 

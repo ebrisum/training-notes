@@ -1,0 +1,26 @@
+# D08 · Version history shows the approved change and restores the earlier version (undoable).
+appId: app.trainingnotes.foundation
+name: Designer · version history and restore
+tags: [designer]
+---
+- runFlow: subflows/open-sample-dashboards.yaml
+- runFlow: subflows/pair-and-receive-sample.yaml
+- tapOn:
+    id: "draft-add"
+# Adding opens the dashboard the draft was for.
+- assertVisible: "Bike"
+- scrollUntilVisible:
+    element:
+      id: "dashboard-history"
+    direction: DOWN
+- tapOn:
+    id: "dashboard-history"
+- assertVisible: "Added Rides per week"
+- tapOn:
+    id: "version-1"
+- tapOn:
+    id: "version-restore"
+- tapOn: "Restore"
+- assertVisible: ".*is back as version.*"
+- back
+- assertVisible: "6 modules.*"

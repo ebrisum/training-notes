@@ -3,7 +3,7 @@ import { Alert, Pressable, Share, StyleSheet, Switch, TextInput, View } from "re
 import { router, useLocalSearchParams } from "expo-router";
 import type { DesignerSnapshot } from "../../contracts/designer";
 import { useDesignerTheme } from "../../design-system";
-import { aiContextFile, logActivity, openDraftFile, proposeLayout, proposeModule, revokeClient, signExchange, waitingDrafts, type OpenedDraftFile } from "../../domain/designer";
+import { aiContextFile, logActivity, openDraftFile, proposeLayout, proposeModule, revokeClient, sampleProposalFile, signExchange, waitingDrafts, type OpenedDraftFile } from "../../domain/designer";
 import { draftTitle } from "./DraftReviewScreen";
 import { Btn, DesignerScreen, Label, ScreenTitle, Sparkle, T, TopBar, useFont, SampleBanner } from "./ui";
 import { useDesigner } from "./useDesigner";
@@ -112,7 +112,7 @@ export function AiConnectionScreen() {
       <T size={13.5} weight={600}>Not paired</T>
       <T size={12.5} color={theme.inkSoft} style={{ marginTop: 4, lineHeight: 18 }}>Pairing gives this phone and the companion on your computer a shared key. Drafts without it, or changed on the way, are refused.</T>
       <T size={12} color={theme.muted} style={{ marginTop: 6, lineHeight: 17 }}>On your computer run{"\n"}npm run mcp:designer -- pair --folder &lt;your synced folder&gt;{"\n"}and paste the key this phone shows.</T>
-      <Btn kind="primary" label="Pair with computer" style={{ marginTop: 10 }} disabled={designer.busy} onPress={() => void designer.withDevice((port) => port.pair()).then((made) => { if (made) setShowKey(true); })} />
+      <Btn testID="designer-pair" kind="primary" label="Pair with computer" style={{ marginTop: 10 }} disabled={designer.busy} onPress={() => void designer.withDevice((port) => port.pair()).then((made) => { if (made) setShowKey(true); })} />
     </View>}
 
     <Label style={styles.lab}>Exchange with the desktop companion</Label>
@@ -121,6 +121,7 @@ export function AiConnectionScreen() {
       <Btn label="Share metric list" style={{ flex: 1 }} disabled={!designer.runtime?.designerFiles || !pairing} onPress={() => void shareContext()} />
       <Btn label="Import draft file" style={{ flex: 1 }} disabled={!designer.runtime?.designerFiles || designer.readOnly || !pairing} onPress={() => void importFile()} />
     </View>
+    {designer.sample && pairing ? <Btn testID="designer-sample-proposal" label="Receive a sample proposal" style={{ marginTop: 6 }} disabled={designer.busy} onPress={() => void receive(sampleProposalFile(snapshot, pairing.key, new Date().toISOString(), newId()))} /> : null}
     <TextInput accessibilityLabel="Paste a draft" placeholder="…or paste a draft (trainingnotes.draft/1)" placeholderTextColor={theme.muted} multiline value={paste} onChangeText={setPaste} style={[styles.paste, font(400), { borderColor: theme.line, backgroundColor: theme.surface, color: theme.ink }]} />
     <Btn kind="primary" label="Check pasted draft" style={{ marginTop: 6 }} disabled={!paste.trim() || designer.readOnly || designer.busy} onPress={() => void receive(paste).catch((failure: Error) => setMessage({ text: failure.message, error: true }))} />
     {message ? <T size={12.5} color={message.error ? theme.error : theme.accent} style={{ marginTop: 8 }}>{message.text}</T> : null}

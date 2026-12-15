@@ -42,7 +42,7 @@ export function VersionHistoryScreen() {
       const change = older ? summarizeVersionChange(describeVersionChange(older, version)) : "first saved version";
       const expanded = open === version.version;
       return <View key={`${version.version}-${index}`} style={[styles.row, { borderColor: theme.divider }]}>
-        <Pressable accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={`Version ${version.version}${current ? ", current" : ""}: ${change}`} onPress={() => setOpen(expanded ? null : version.version)} style={{ paddingVertical: 10 }}>
+        <Pressable testID={`version-${index}`} accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={`Version ${version.version}${current ? ", current" : ""}: ${change}`} onPress={() => setOpen(expanded ? null : version.version)} style={{ paddingVertical: 10 }}>
           <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
             <T size={14} weight={600}>Version {version.version}</T>
             {current ? <T size={11.5} weight={600} color={theme.accent} upper>Current</T> : null}
@@ -54,7 +54,7 @@ export function VersionHistoryScreen() {
           <T size={12} color={theme.muted}>{version.modules.length} modules · {sportLabel(version.scope.sport)} · {rangeLabel(version.scope.range).toLowerCase()}</T>
           {version.modules.map((module) => <T key={module.id} size={12.5} style={{ marginTop: 3 }}>[{module.size}] {titleOf(module)}{module.origin === "ai" ? " · AI-made" : ""}</T>)}
           {newer ? <T size={12} color={theme.muted} style={{ marginTop: 6 }}>Restoring {summarizeVersionChange(describeVersionChange(dashboard, version)).replace(/^added/, "brings back").replace(/removed/g, "drops")}.</T> : null}
-          {!current ? <Btn kind="primary" label={`Restore version ${version.version}`} style={{ marginTop: 10 }} disabled={designer.readOnly || designer.busy} onPress={() => restore(version)} /> : null}
+          {!current ? <Btn testID="version-restore" kind="primary" label={`Restore version ${version.version}`} style={{ marginTop: 10 }} disabled={designer.readOnly || designer.busy} onPress={() => restore(version)} /> : null}
         </View> : null}
       </View>;
     })}

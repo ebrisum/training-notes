@@ -46,7 +46,7 @@ export function DraftReviewScreen() {
     <Btn kind="ground" label="Discard" height={50} size={14.5} style={{ paddingHorizontal: 18 }} disabled={designer.busy || designer.readOnly} onPress={() => void discard()} />
     {sandbox ? <Btn label="Code" height={50} size={14.5} style={{ paddingHorizontal: 18 }} onPress={() => setShowCode(!showCode)} />
       : <Btn label="Edit" height={50} size={14.5} style={{ paddingHorizontal: 18 }} disabled={!recipe} onPress={() => router.push(`/designer-builder?id=${dashboard.id}&draft=${draft.id}` as never)} />}
-    <Btn kind="primary" label={sandbox ? "Add as experimental" : draft.kind === "layout" ? "Apply layout" : "Add to dashboard"} height={50} size={14.5} style={{ flex: 1 }} disabled={!draft.validation.ok || designer.busy || designer.readOnly} onPress={() => void add()} />
+    <Btn testID="draft-add" kind="primary" label={sandbox ? "Add as experimental" : draft.kind === "layout" ? "Apply layout" : "Add to dashboard"} height={50} size={14.5} style={{ flex: 1 }} disabled={!draft.validation.ok || designer.busy || designer.readOnly} onPress={() => void add()} />
   </View>}>
     <TopBar back="Drafts" onBack={() => router.back()} right={<T size={12} color={theme.muted}>{sandbox ? "Sandbox · experimental" : draft.kind === "layout" ? "Layout change" : "Recipe · safe tier"}</T>} />
     <ScreenTitle>Draft from {draft.source}</ScreenTitle>

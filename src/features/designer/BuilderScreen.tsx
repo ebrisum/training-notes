@@ -105,7 +105,7 @@ export function BuilderScreen() {
 
   return <DesignerScreen footer={<View style={{ flexDirection: "row", gap: 8 }}>
     <Btn label="Cancel" height={50} size={15} style={{ flex: 1 }} onPress={() => router.back()} />
-    <Btn kind="primary" label={editing ? "Save changes" : "Add to dashboard"} height={50} size={15} style={{ flex: 1.6 }} disabled={!validation.ok || !dashboard || designer.readOnly || designer.busy} onPress={() => void save()} />
+    <Btn testID="builder-save" kind="primary" label={editing ? "Save changes" : "Add to dashboard"} height={50} size={15} style={{ flex: 1.6 }} disabled={!validation.ok || !dashboard || designer.readOnly || designer.busy} onPress={() => void save()} />
   </View>}>
     <TopBar back={editing ? dashboard?.name ?? "Dashboard" : "Add module"} onBack={() => router.back()} right={<T size={12} color={theme.muted}>Calculated on this phone</T>} />
     <ScreenTitle>{editing ? "Edit module" : "New module"}</ScreenTitle>

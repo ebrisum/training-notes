@@ -1,0 +1,13 @@
+# D01 · Sample mode switches on and off and never shows the sample banner on your own data.
+appId: app.trainingnotes.foundation
+name: Designer · sample mode on and off
+tags: [designer, smoke]
+---
+- runFlow: subflows/open-sample-dashboards.yaml
+- tapOn: "Bike"
+- assertVisible: "Sample data"
+- assertVisible: "6 modules.*"
+- back
+- tapOn: "Use mine"
+- assertNotVisible: "Sample data"
+- assertNotVisible: "Run base"

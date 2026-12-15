@@ -1,0 +1,26 @@
+# D02 · Add a module in edit mode, save with Done, and it is still there after a restart.
+appId: app.trainingnotes.foundation
+name: Designer · add a module
+tags: [designer]
+---
+- runFlow: subflows/open-sample-dashboards.yaml
+- tapOn: "Bike"
+- tapOn:
+    id: "dashboard-edit"
+- tapOn:
+    id: "dashboard-add-module"
+- assertVisible: "Add module"
+- scrollUntilVisible:
+    element: "Bars per period.*"
+    direction: DOWN
+- tapOn: "Bars per period.*"
+- tapOn:
+    id: "builder-save"
+- tapOn:
+    id: "dashboard-done"
+- assertVisible: "7 modules.*"
+- stopApp
+- launchApp
+- tapOn: "Dashboard"
+- tapOn: "Bike"
+- assertVisible: "7 modules.*"

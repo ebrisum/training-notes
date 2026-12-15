@@ -71,7 +71,7 @@ export function TopBar({ back, onBack, right }: { back: string; onBack: () => vo
 export const ScreenTitle = ({ children }: { children: React.ReactNode }) => <T accessibilityRole="header" display size={31} style={{ marginTop: 6, lineHeight: 36 }}>{children}</T>;
 
 type ButtonKind = "primary" | "outline" | "ground" | "ghost" | "danger";
-export function Btn({ label, onPress, kind = "outline", height = 44, disabled = false, style, size = 13, accessibilityLabel, children }: { label?: string; onPress?: () => void; kind?: ButtonKind; height?: number; disabled?: boolean; style?: StyleProp<ViewStyle>; size?: number; accessibilityLabel?: string; children?: React.ReactNode }) {
+export function Btn({ label, onPress, kind = "outline", height = 44, disabled = false, style, size = 13, accessibilityLabel, testID, children }: { label?: string; testID?: string; onPress?: () => void; kind?: ButtonKind; height?: number; disabled?: boolean; style?: StyleProp<ViewStyle>; size?: number; accessibilityLabel?: string; children?: React.ReactNode }) {
   const theme = useDesignerTheme();
   const look: Record<ButtonKind, ViewStyle> = {
     primary: { backgroundColor: theme.accent },
@@ -81,7 +81,7 @@ export function Btn({ label, onPress, kind = "outline", height = 44, disabled = 
     danger: {},
   };
   const color = kind === "primary" ? theme.onAccent : kind === "danger" ? theme.error : theme.ink;
-  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
     style={({ pressed }) => [styles.btn, { height, borderRadius: height >= 50 ? 10 : 9 }, look[kind], kind === "primary" && pressed ? { backgroundColor: theme.accentPressed } : null, { opacity: disabled ? 0.5 : pressed && kind !== "primary" ? 0.65 : 1 }, style]}>
     {children ?? <T size={size} weight={kind === "primary" ? 500 : 400} color={color}>{label}</T>}
   </Pressable>;

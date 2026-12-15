@@ -41,7 +41,7 @@ export function DesignerHomeScreen() {
           </Pressable>;
         })}
       </View>
-      <Btn kind="primary" label="New dashboard" height={50} size={15} disabled={designer.readOnly} style={{ marginTop: 16 }} onPress={() => router.push("/designer-templates")} />
+      <Btn testID="designer-new-dashboard" kind="primary" label="New dashboard" height={50} size={15} disabled={designer.readOnly} style={{ marginTop: 16 }} onPress={() => router.push("/designer-templates")} />
       <Label style={{ marginTop: 22, marginBottom: 4 }}>More</Label>
       {[
         { label: "AI connection", detail: `${designer.data?.device.pairing ? `Paired · ${designer.data.device.pairing.keyId}` : "Not paired"} · ${snapshot.grants.length} standing permissions`, path: "/designer-ai" },
@@ -56,7 +56,7 @@ export function DesignerHomeScreen() {
           <T size={13.5}>Try with sample data</T>
           <T size={11.5} color={theme.muted}>Six months of generated rides, runs and swims, with their own dashboards. For trying layouts and your AI connection. Your journal is not touched.</T>
         </View>
-        <Switch accessibilityLabel="Try with sample data" value={designer.sample} disabled={designer.busy} trackColor={{ true: theme.accent, false: theme.line }} thumbColor={theme.surface} onValueChange={(on) => void designer.setMode(on ? "sample" : "personal")} />
+        <Switch testID="designer-sample-switch" accessibilityLabel="Try with sample data" value={designer.sample} disabled={designer.busy} trackColor={{ true: theme.accent, false: theme.line }} thumbColor={theme.surface} onValueChange={(on) => void designer.setMode(on ? "sample" : "personal")} />
       </View>
     </>}
   </DesignerScreen>;

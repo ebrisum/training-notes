@@ -34,3 +34,17 @@ Screens map to the handoff: Main (view/edit, tablet 3-pane) → `DesignerDashboa
 ## Verification status
 
 `npm run check` (typecheck, lint, boundaries, all tests) passes. Domain behaviour is covered by `tests/dashboard-designer.test.ts`. Native rendering, gestures (long-press drag, resize handle), WebView sandbox, fonts and file pickers have **not** been checked on a device; follow [DEVICE_ACCEPTANCE.md](DEVICE_ACCEPTANCE.md) and the visual gallery (Dashboards → More → Visual gallery, development builds) before release.
+
+## v0.3 — reliability
+
+| Area | What it does | Where |
+|---|---|---|
+| Sandbox | Strict CSP (no network, fonts, media, workers, frames, forms), only `about:blank` navigation, 1.5 s draw limit, SVG re-checked against an element/attribute allowlist before it reaches the native renderer. Fourteen escape attempts run in headless Chromium in CI: zero outside requests. | `domain/designer/sandbox.ts`, `SandboxView.tsx`, `tests/sandbox-escape.test.ts` |
+| Signed exchange | The phone makes a 160-bit pairing key (`TNP-…`); the user pastes it once into the companion (`npm run mcp:designer -- pair`), which keeps it outside the synced folder. Context and draft files carry HMAC-SHA256 over canonical JSON. The phone refuses unsigned, other-key, tampered, replayed and stale (> 14 days) drafts; the companion refuses a context it cannot verify. | `domain/designer/exchange.ts`, `openDraftFile` in `drafts.ts`, `scripts/designer-mcp.mts` |
+| Version checks | Both files carry `protocol` (now 2); the context file also carries the app and designer-file versions. A mismatch names the side to update and imports nothing. Contract test runs the real companion process against the phone's code. | `protocolProblem`, `tests/designer-v03.test.ts` |
+| Migrations | Designer file schema v2 (adds `savedAt`, `appVersion`). Upgrades run one step at a time (`MIGRATIONS[n]` → n+1), each tested. An upgraded file is written as a new revision; the old revision file is never rewritten. Files from a newer app are refused untouched. | `domain/designer/snapshot.ts` |
+| Restore | Dashboards › More › *Saves and recovery* lists the last 30 saves and restores any of them as a new save, keeping drafts, permissions and activity. | `DesignerService.saves/restore`, `DesignerSavesScreen.tsx` |
+| Concurrent changes | Saves always build on the latest file and retry on a revision conflict. Edit mode saves with a three-way merge against the version editing started from: modules added meanwhile (an approved draft) are kept, the user's own edits win on conflict, and a short note says what was merged. | `domain/designer/merge.ts`, `useDesigner.mutate`, `DesignerDashboardScreen.persist` |
+| Version history | Per dashboard: last 20 versions with a plain-language change list; restoring is itself a new version, so it can be undone. | `VersionHistoryScreen.tsx`, `restoreVersion` |
+| Device tests | Checklist D01–D12 in `docs/DEVICE_ACCEPTANCE.md`; Maestro flows for D01, D02, D03, D05, D08 in `.maestro/`. In sample mode *Receive a sample proposal* produces a signed draft on the phone, so the review flow can be tested without a computer. | |
+| CI | Every push and pull request: typecheck, lint, boundaries, all tests including the Chromium sandbox test. A `v*` tag also builds the preview APK on EAS (needs the `EXPO_TOKEN` repository secret). | `.github/workflows/` |

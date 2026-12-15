@@ -182,14 +182,14 @@ export function DesignerDashboardScreen() {
   const contentWidth = width - 32;
   return <DesignerScreen scrollEnabled={!dragging} footer={editing ? <View style={styles.actions}>
     <Btn kind="ground" label="Cancel" height={50} size={15} style={{ flex: 1 }} onPress={cancel} />
-    <Btn label="Add module" height={50} size={15} style={{ flex: 1.25 }} onPress={addModule} />
-    <Btn kind="primary" label="Done" height={50} size={15} style={{ flex: 1 }} disabled={designer.busy} onPress={() => void done()} />
+    <Btn testID="dashboard-add-module" label="Add module" height={50} size={15} style={{ flex: 1.25 }} onPress={addModule} />
+    <Btn testID="dashboard-done" kind="primary" label="Done" height={50} size={15} style={{ flex: 1 }} disabled={designer.busy} onPress={() => void done()} />
   </View> : undefined}>
     <TopBar back="Dashboards" onBack={() => editing && changed ? setNotice("Tap Done to keep your changes or Cancel to discard them.") : router.back()} right={editing
       ? <Pressable accessibilityRole="button" onPress={undo} style={styles.undo}><UndoIcon color={theme.ink} /><T size={14}>Undo</T></Pressable>
       : <View style={{ flexDirection: "row" }}>
           <Btn kind="ghost" label="Share" onPress={() => router.push(`/designer-templates?share=${dashboard.id}` as never)} />
-          <Btn kind="ghost" label="Edit" disabled={designer.readOnly} onPress={() => setEditing(true)} />
+          <Btn testID="dashboard-edit" kind="ghost" label="Edit" disabled={designer.readOnly} onPress={() => setEditing(true)} />
         </View>} />
     <ScreenTitle>{dashboard.name}</ScreenTitle>
     <T size={13} color={theme.muted} style={{ marginTop: 4 }}>{editing ? "Editing layout · tap to select, drag to move, corner to resize" : `${modules.length} modules · ${sportLabel(scope.sport)} · ${rangeLabel(scope.range).toLowerCase()}`}</T>
@@ -223,7 +223,7 @@ export function DesignerDashboardScreen() {
         <Sparkle color={theme.draftIcon} /><T size={13} style={{ flex: 1 }}>{drafts.length} draft{drafts.length > 1 ? "s" : ""} waiting for review</T><T size={13} weight={600} color={theme.accent}>Review</T>
       </Pressable> : null}
       <PinToggle dashboard={dashboard} disabled={designer.readOnly || designer.busy} onToggle={(pinned) => void designer.mutate((snapshot) => ({ ...snapshot, dashboards: snapshot.dashboards.map((item) => item.id === dashboard.id ? { ...item, pinnedInJournal: pinned } : item) }))} />
-      <Pressable accessibilityRole="button" onPress={() => router.push(`/designer-history?id=${dashboard.id}` as never)} style={[styles.draftRow, { borderColor: theme.line, backgroundColor: theme.surface, borderStyle: "solid" }]}>
+      <Pressable testID="dashboard-history" accessibilityRole="button" onPress={() => router.push(`/designer-history?id=${dashboard.id}` as never)} style={[styles.draftRow, { borderColor: theme.line, backgroundColor: theme.surface, borderStyle: "solid" }]}>
         <T size={13} style={{ flex: 1 }}>Version history</T><T size={13} color={theme.muted}>v{dashboard.version} · {(designer.data?.snapshot.history[dashboard.id] ?? []).length} earlier</T>
       </Pressable>
     </View> : null}

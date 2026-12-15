@@ -1,0 +1,16 @@
+# D05 · A signed AI proposal lands as a draft and is only installed after "Add to dashboard".
+appId: app.trainingnotes.foundation
+name: Designer · review and approve an AI draft
+tags: [designer, ai]
+---
+- runFlow: subflows/open-sample-dashboards.yaml
+- runFlow: subflows/pair-and-receive-sample.yaml
+- assertVisible: "Checked before you see it"
+- tapOn:
+    id: "draft-add"
+# Adding opens the dashboard the draft was for.
+- assertVisible: "Bike"
+- assertVisible: "7 modules.*"
+- scrollUntilVisible:
+    element: "Rides per week"
+    direction: DOWN

@@ -1,0 +1,13 @@
+# D03 · Create a dashboard from a starter template.
+appId: app.trainingnotes.foundation
+name: Designer · new dashboard from a template
+tags: [designer]
+---
+- runFlow: subflows/open-sample-dashboards.yaml
+- tapOn:
+    id: "designer-new-dashboard"
+- assertVisible: "Start from a template"
+- tapOn: "Triathlon week.*"
+- assertVisible: "Triathlon week"
+- back
+- assertVisible: "Triathlon week"
