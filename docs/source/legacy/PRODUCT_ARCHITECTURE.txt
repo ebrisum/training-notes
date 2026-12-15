@@ -1,0 +1,770 @@
+Training Notes app: concept and connectivity plan
+3 dec 2026 · @Warner
+The idea
+The app works like a notes app with a + button. Each note is a training session, and its data comes straight from your sensors. The data lives on your phone, in open formats, and you can connect it to any AI or tool you like. The app collects your data but has no fixed idea of how you should train.
+Working name: Training Notes. Pick a real name later.
+Three principles that decide every design choice:
+1.  Capture, don't coach. The core app records and stores data. It contains no training method. Methods, scores and dashboards are optional layers that the user picks or writes.
+2.  Local-first, open formats. Every session is a plain Markdown note plus a FIT/CSV data file in a folder you own (iCloud Drive, Google Drive, Obsidian vault, Syncthing). If the app disappears, your data is still readable.
+3.  AI-ready by default. The app exposes your notes to an AI through a standard connector (MCP). You don't export, copy or paste anything. "Compare my last four long rides" just works.
+Who it is for first: self-coached endurance athletes (triathlon, cycling, running) who already use 2–4 devices and apps, and who already keep training notes somewhere else (Notes, Notion, Obsidian, spreadsheets). They want their data in one place and want to use it themselves.
+What it is not: a Strava competitor (no social feed), a TrainingPeaks competitor (no prescribed plans), or a new watch.
+Why now
+The big platforms are restricting third-party access, and AI use in particular, just as athletes want to use AI on their own data. An app that records directly from the sensors needs no permission from those platforms.
+• Strava has closed its doors to AI. Since Nov 2024, third-party apps may show Strava data only to the user it belongs to, and may not use it in AI models. In June 2026 Strava started requiring a paid subscription for developers. It also dropped support for apps that pass data through intermediary platforms. (TechRepublic, DC Rainmaker)
+• Garmin access has been unstable. Garmin stopped taking new Connect Developer Program applications in spring 2026 (the5krunner). By October 2026 it had reopened and added a free personal API key, which returns your own activities as .FIT files and health data as JSON (the5krunner).
+• Smaller brands now offer AI access. In 2026 COROS launched an official MCP server for AI assistants (Terra).
+• People are already doing this by hand. There are many community MCP servers for Garmin, intervals.icu, WHOOP and Strava (example). Each one covers one platform, needs technical setup, and depends on a cloud API that can change.
+The gap: nothing records sessions straight from the sensors, saves them as human-readable notes, and makes them available to any AI. The bet is on the source: if you record the data yourself, no platform can restrict it later.
+Connectivity layer 1: live sensors over Bluetooth
+This is the easiest and most robust route. Six standard Bluetooth services, published by the Bluetooth SIG, cover almost every training sensor on sale. They need no partnership, approval or API key, and no company can switch them off. Build this layer first.
+Bluetooth service (UUID)
+Main characteristic
+What you get
+Typical devices
+Heart Rate (0x180D)
+Heart Rate Measurement (0x2A37)
+bpm, RR intervals (for HRV), sensor contact, energy expended
+Polar H10/H9, Garmin HRM, Wahoo TICKR, Garmin/Polar/COROS watches in "broadcast HR" mode, WHOOP with HR broadcast on, Apple Watch via a broadcast app
+Cycling Power (0x1818)
+Cycling Power Measurement (0x2A63)
+watts, crank revolutions (cadence), wheel revolutions (speed), L/R balance, torque (optional)
+power pedals/cranks/hubs, smart trainers (e.g. Wahoo KICKR Core)
+Cycling Speed and Cadence (0x1816)
+CSC Measurement (0x2A5B)
+wheel and crank revolutions plus timestamps, from which speed and cadence are calculated
+stand-alone speed/cadence pods
+Running Speed and Cadence (0x1814)
+RSC Measurement (0x2A53)
+speed, cadence, stride length, distance, walking/running flag
+footpods, Stryd (its power runs over a vendor extension)
+Fitness Machine (0x1826)
+Indoor Bike Data (0x2AD2), Rower Data (0x2AD1), Treadmill Data (0x2ACD), Control Point (0x2AD9)
+speed, cadence, power, resistance; also control (set ERG watts or gradient)
+smart trainers, indoor rowers, treadmills
+Device Information (0x180A) and Battery (0x180F)
+manufacturer, model, firmware, battery %
+identifies the exact device and tracks battery levels
+nearly every sensor
+Location comes from the phone's own GPS (CoreLocation on iOS, the fused location provider on Android). You don't need a separate GPS device for an outdoor session where the phone is carried.
+Vendor extras worth adding later: Polar's open BLE SDK unlocks raw ECG (130 Hz) and accelerometer data from the H10. That is much richer than plain heart rate, and the SDK supports iOS and Android (Polar BLE SDK). Other devices (core temperature, muscle oxygen) use vendor-specific services. Check each one individually.
+Practical notes
+• Bluetooth only, no ANT+. Modern sensors are almost all dual-band, and iPhones don't have ANT+ at all.
+• One phone can hold several Bluetooth connections at once (HR strap + power meter + trainer), so a full indoor session is realistic.
+• A watch that is recording its own activity often won't broadcast at the same time, or only broadcasts HR. Treat the watch as a cloud or file source (layers 3–4) unless the user turns broadcast on.
+• Test kit: a Polar H10 (HR, RR, ECG) and a Wahoo KICKR Core 2 (Cycling Power + FTMS) test the two most important services, plus the control path.
+Connectivity layer 2: the phone's health store
+This is the second-easiest route, and it covers sleep and wellbeing without a separate deal with every brand. Most wearable apps already write their data into Apple Health or Android Health Connect. The app reads it from there, on the device, with only the user's permission.
+
+Apple HealthKit (iOS)
+Android Health Connect
+Where the data lives
+On the phone; no server API
+On the phone; no OAuth, only Android permissions (Android docs)
+Training data
+workouts, GPS routes, HR, cycling power, cadence, speed; HR and power zones are new in iOS 27 (Apple)
+exercise sessions + routes, HR, power, speed, cadence, steps
+Wellbeing data
+sleep stages, HRV, resting HR, respiratory rate, VO2 max, weight
+sleep sessions + stages, HRV (RMSSD), resting HR, weight
+Who writes into it
+Apple Watch, Garmin Connect, Polar Flow, WHOOP, Oura, COROS, Strava and others
+Garmin Connect, Samsung Health, Fitbit/Google, Oura, WHOOP, Polar and others
+Watch out for
+Apps can't reliably tell whether read access was granted, and indoor workouts have no location
+Google Fit APIs end in 2026, so build only on Health Connect (Android docs)
+The catch: a health store only holds summaries, so detail gets lost along the way. Garmin Connect writes to both stores but reads nothing back. Developers report that Garmin data routed through Apple Health loses cadence, elevation detail and split detail (Garmin forum). Use the health store for sleep, HRV, resting HR and daily wellbeing. For full-detail sessions, use layer 1 (live) or layers 3–4 (FIT files).
+Connectivity layer 3: vendor clouds
+Use the clouds only for data that layers 1 and 2 can't provide: a recovery score, a watch-recorded swim, history. Connect via a key or login that the user owns themselves ("bring your own key"), so there is no business approval to wait for. Begin with WHOOP, Garmin's personal key and Oura, and stay away from Strava.
+Source
+Access route
+What you get
+Constraint
+Priority
+Garmin
+Personal API key, generated by the user in Garmin Connect settings, no approval needed
+activities as JSON + full .FIT (GPS, HR, cadence, power, laps); health JSON (sleep, stress, Body Battery, HRV)
+pull only; API files reportedly drop VO2 max, recovery time and performance condition; the business tier needs an application and has no history
+High
+WHOOP
+OAuth, API v2
+recovery score, HRV (RMSSD), resting HR, SpO2, skin temp, sleep stages, strain, workouts; webhooks
+no continuous raw HR stream in the published API (Terra); live HR via Bluetooth broadcast instead
+High (wellbeing)
+Oura
+OAuth only; personal tokens were retired in Dec 2025
+sleep, readiness, activity, HR, workouts
+10 users per app before Oura approval; Gen3+ rings need an active membership (Terra)
+High (wellbeing)
+Polar
+AccessLink API (OAuth) + open BLE SDK
+training sessions, daily activity, sleep; live ECG/ACC over Bluetooth
+open to developers; historically the friendliest brand
+Medium
+COROS
+Official self-service MCP (OAuth); Partner API by application
+activities, FIT files, health time series, workout write-back
+Partner API only for platforms that already have a user base
+Medium
+Suunto
+Cloud API via APIZone, organisations only
+workouts as FIT files incl. GPS
+no personal-use access; dev tier of 10 calls/min and 200/week (Nirmitee)
+Low
+Wahoo
+Automatic Dropbox export of FIT files; cloud API by application
+every ride/run as a FIT file
+the Dropbox route needs no approval and works today
+Medium (via file import)
+Strava
+OAuth, paid developer subscription since June 2026
+activities
+AI use banned; data may only be shown to its owner; intermediaries not supported
+Avoid
+Rule of thumb: never rely on a cloud for anything the sensor itself can provide. A cloud integration can break with every change in policy. A Bluetooth heart rate service will still work in ten years.
+Connectivity layer 4: file import
+Importing files is the universal fallback, and the way to load a user's history on day one. Every serious device exports FIT, and nearly everything else exports GPX or TCX.
+Format
+Contains
+Where users get it
+FIT
+everything: per-second HR, power, cadence, GPS, laps, device info, developer fields
+Garmin/Wahoo/COROS/Suunto device export, Garmin bulk account export, Wahoo Dropbox sync
+GPX
+route + timestamps; HR/cadence via extensions
+almost every app
+TCX
+laps, HR, cadence, power, GPS
+Garmin, TrainingPeaks, older apps
+Bulk archives
+Garmin account export (all FIT files), Strava archive download, Apple Health export.xml
+the account settings of each service
+How it works in the app: use the iOS/Android share sheet to send a file to Training Notes. The app parses it with the official FIT SDK and turns it into a session note. A file that is already imported is recognised by its start time and device and skipped.
+Watched folder (power-user feature): point the app at a folder (the Wahoo Dropbox folder, a synced Garmin export). Every new FIT file there automatically becomes a note.
+Capability detection
+The app works out what a device can do by listing its Bluetooth services, so you never need a device database. The steps:
+1.  Scan for devices that advertise one of the six services from layer 1 (filtering on UUID saves battery and hides headphones and TVs).
+2.  Connect and discover all services and characteristics. Read Device Information (0x180A) for brand, model and firmware.
+3.  Read the feature flags. Cycling Power Feature (0x2A65) says whether there is balance, torque or crank data. Fitness Machine Feature (0x2ACC) says which data fields come in and whether ERG control is possible. Body Sensor Location (0x2A38) gives the HR strap's position.
+4.  Build a capability profile and save it under the device's ID.
+5.  Remember it. When the device is seen again, the profile is loaded instantly and the device is suggested when a session starts.
+Example of a saved profile (this is also what the AI sees):
+{
+  "device_id": "polar-h10-8A3F21",
+  "name": "Polar H10 8A3F21",
+  "manufacturer": "Polar Electro Oy",
+  "model": "H10",
+  "firmware": "5.0.0",
+  "transport": "ble",
+  "capabilities": ["heart_rate", "rr_intervals", "battery"],
+  "extras": ["ecg_130hz", "acc_25_200hz"],
+  "body_location": "chest",
+  "last_seen": "2026-12-02T07:41:00+01:00",
+  "default_for": ["run", "bike_indoor", "swim"]
+}
+For the UI, translate the profile into plain words on a card: "Polar H10, heart rate + HRV, battery 82%". The user never sees UUIDs.
+Session flow
+Read it top to bottom. A known device skips CapabilityDetector, and a new one is profiled once. Every parser feeds SessionRecorder through the same onSample() call. Sessions recorded on a watch enter at NoteWriter, so they end up in exactly the same place.
+The shared contract (TypeScript). Every parser implements this, so adding sensor (7), e.g. core temperature, means one new class and no other changes:
+export type Stream = 'hr' | 'rr' | 'power' | 'cadence' | 'speed' | 'balance' | 'lat' | 'lon' | 'alt';
+
+export interface Sample { stream: Stream; t: number; value: number }   // t = ms since epoch
+
+export interface SensorParser {
+  readonly serviceUuid: string;          // e.g. '180d'
+  readonly characteristicUuid: string;   // e.g. '2a37'
+  parse(data: DataView, t: number): Sample[];
+}
+
+export interface DeviceProfile {
+  deviceId: string; name: string; manufacturer?: string; model?: string;
+  capabilities: Stream[]; parsers: string[];   // parser class names
+  lastSeen: string;
+}
+Example: (1) HeartRateParser, worked out completely per the Bluetooth Heart Rate Measurement spec:
+export class HeartRateParser implements SensorParser {
+  readonly serviceUuid = '180d';
+  readonly characteristicUuid = '2a37';
+
+  parse(data: DataView, t: number): Sample[] {
+    const flags = data.getUint8(0);
+    const hr16 = (flags & 0x01) !== 0;        // bit 0: HR as uint16
+    const energy = (flags & 0x08) !== 0;      // bit 3: energy expended present
+    const hasRr = (flags & 0x10) !== 0;       // bit 4: RR intervals present
+    let i = 1;
+    const bpm = hr16 ? data.getUint16(i, true) : data.getUint8(i);
+    i += hr16 ? 2 : 1;
+    if (energy) i += 2;
+    const out: Sample[] = [{ stream: 'hr', t, value: bpm }];
+    while (hasRr && i + 1 < data.byteLength) {
+      out.push({ stream: 'rr', t, value: (data.getUint16(i, true) / 1024) * 1000 }); // 1/1024 s → ms
+      i += 2;
+    }
+    return out;
+  }
+
+  hasContact(flags: number): boolean | null {
+    if ((flags & 0x04) === 0) return null;    // bit 2: contact detection not supported
+    return (flags & 0x02) !== 0;              // bit 1: contact detected
+  }
+}
+The other five parsers follow the same pattern. CyclingPowerParser and CscParser also keep the previous crank/wheel count and timestamp, because cadence and speed are calculated from the difference between two packets.
+Data model: the training note
+Each session becomes one Markdown note with a structured header, plus one raw data file next to it. The note is for people and AI. The data file is for calculations. A local database is only a fast index, and it can always be rebuilt from the files.
+Folder layout (in the user's own iCloud Drive/Google Drive/Obsidian vault):
+TrainingNotes/
+  sessions/
+    2026/12/
+      2026-12-02_bike-indoor_sweetspot.md      ← the note
+      2026-12-02_bike-indoor_sweetspot.fit     ← raw data (per second)
+  daily/
+    2026-12-02.md                              ← sleep, HRV, rest HR, mood
+  devices/
+    polar-h10-8A3F21.json                      ← capability profiles
+  rules/
+    polarized-80-20.yaml                       ← user rules (see below)
+  index.sqlite                                 ← rebuildable cache
+An example session note:
+---
+type: session
+sport: bike
+setting: indoor
+start: 2026-12-02T06:45:00+01:00
+duration_min: 75
+devices: [polar-h10-8A3F21, wahoo-kickr-core2-44B1]
+data_file: 2026-12-02_bike-indoor_sweetspot.fit
+metrics:
+  avg_power_w: 212
+  np_w: 221
+  avg_hr: 142
+  max_hr: 163
+  avg_cadence: 88
+  rr_hrv_rmssd_ms: 31
+  hr_drift_pct: 3.4
+tags: [sweetspot, base-phase]
+rpe: 7
+planned: "3x15 min @ 88-92% FTP"
+links: ["[[2026-12-02]]"]
+---
+
+# Sweetspot 3x15
+
+All three blocks finished. The third one got hard at minute 10; legs, not lungs.
+Slept badly (see daily note). Fuel: 1 bottle, 60 g carbs.
+
+## Laps
+| # | Time | Power | HR |
+|---|------|-------|----|
+| 1 | 15:00 | 238 W | 145 |
+| 2 | 15:00 | 240 W | 151 |
+| 3 | 15:00 | 236 W | 157 |
+Why this format:
+• The header holds fixed, machine-readable fields that dashboards and rules can count on. The body is free text in the user's own words.
+• [[2026-12-02]] links work in Obsidian. Users who already have a vault get backlinks and graph view for free, which comes close to the "own mind map" you have in mind.
+• The FIT file stays raw, so the second-by-second data never gets lost and any analysis tool can read it.
+Index (SQLite), rebuilt from the files on start-up:
+CREATE TABLE session (
+  id TEXT PRIMARY KEY, path TEXT, sport TEXT, setting TEXT,
+  start_ts INTEGER, duration_s INTEGER, rpe INTEGER,
+  metrics_json TEXT, tags TEXT, body TEXT
+);
+CREATE TABLE daily (
+  day TEXT PRIMARY KEY, sleep_min INTEGER, sleep_score INTEGER,
+  hrv_rmssd_ms REAL, rest_hr INTEGER, source TEXT, note TEXT
+);
+CREATE TABLE stream (
+  session_id TEXT, t_s INTEGER, hr INTEGER, power INTEGER,
+  cadence INTEGER, speed_mps REAL, lat REAL, lon REAL, alt_m REAL
+);
+CREATE VIRTUAL TABLE note_fts USING fts5(body, tags, content='session');
+Session detail: from numbers to a story
+Keep everything at full resolution and never throw any of it away. Show only the moments that matter. Averages are calculated at the end. The story is in what happens during the session: drift, peaks, and what a peak costs later on. That only shows up in the per-second data.
+How much detail to store:
+Channel
+Resolution
+Why this resolution
+Size for 3 h
+HR, power, cadence, speed, GPS, altitude
+1 per second
+the standard for FIT files and every analysis tool
+~10,800 rows
+RR intervals (time between heartbeats)
+every beat, not per second
+needed for HRV during exercise (DFA-α1, see below); per-second averaging destroys exactly that signal
+~25,000 values
+Raw ECG / accelerometer (H10 only, optional)
+130 Hz / 25–200 Hz
+for running form and your own motion-sensor research later on
+~1.4 million values
+Laps, start/stop, pauses
+event
+dividing the session into parts
+a handful
+That's a few MB per session without ECG. Storage is no reason to save less.
+Design rule: a session has four layers. Only layer 1 is stored as-is. Layers 2–4 are always recalculated from layer 1. A better algorithm next year then makes all your old sessions better too.
+Three classes sit between the layers. They slot into the class diagram above between SessionRecorder and NoteWriter.
+The metrics that tell the story
+Each metric answers one question an athlete actually asks. They are all calculated from layer 1, per segment (start, middle, end, each interval) and not just for the session as a whole.
+Question
+Metric
+How it's calculated
+How to read it
+Did I fade?
+Aerobic decoupling (Pw:HR, Pa:HR)
+efficiency (output ÷ HR) in the 2nd half vs the 1st half of a steady block: (EF1 − EF2) / EF1
+below 5% = aerobically strong at that intensity; 5–10% = limitation or fatigue; above 10% = too hard or too little base (Friel/TrainingPeaks)
+Am I getting fitter?
+Efficiency factor
+normalized power (or graded pace) ÷ average HR (TrainingPeaks)
+trend across sessions at the same intensity; higher = more output for the same heart rate
+When did the drift start?
+Drift onset
+rolling 10-min EF; first point where it drops >3% below the first 20 min
+"from minute 74 your heart rate started running away"
+What did that peak cost?
+W′ balance
+work above critical power (CP) uses up a finite reserve W′; below CP it recovers exponentially (Skiba et al. 2012)
+the lowest point = how deep you went; 3 deep dips early = matches burned you were missing later
+How fast do I recover?
+HR recovery
+HR drop in the 60 s after an effort ends
+compare within the session: a slower recovery late in the session = fatigue
+Did I start too hard?
+Pacing split
+2nd half ÷ 1st half (power, speed or graded pace) + variability index (NP ÷ average power)
+<1.0 = positive split (slowed down); VI >1.05 on a flat course = uneven effort
+Was my easy pace actually easy?
+DFA-α1 from RR intervals
+fractal correlation of heartbeats, rolling 2-min window
+0.75 ≈ aerobic threshold (VT1), 0.5 ≈ anaerobic threshold (VT2) (Rogers et al. 2021, 2021b); only reliable when not yet fatigued (2023)
+How durable am I?
+Durability
+best 5/20-min power or pace after X kJ (or X km) vs fresh
+the gap is what you lose at the end of a race
+DFA-α1 deserves extra attention. It gives a threshold estimate from a chest strap, with no lab and no lactate meter. With a Polar H10 recording every beat, you can check your zone 1 boundary on every easy ride or run. That's only possible if the app stores RR at beat level.
+Moments: the bridge between numbers and a story. Layer 3 turns metrics into a short list of events with a time and a type. The story is built from these, never from 10,800 rows:
+[
+  {"t": "00:04:10", "type": "surge",        "detail": "412 W for 38 s, W′bal 71%"},
+  {"t": "00:21:00", "type": "above_target", "detail": "20 min at 108% of plan, DFA-α1 0.68"},
+  {"t": "01:14:00", "type": "drift_onset",  "detail": "EF −3.4% vs first 20 min"},
+  {"t": "01:52:00", "type": "fade",         "detail": "power −11% at the same HR"},
+  {"t": "02:05:00", "type": "hr_spike",     "detail": "+9 bpm without more power (heat? fuel?)"}
+]
+Moment types for the MVP: surge, above_target, drift_onset, fade, hr_spike, slow_recovery, cadence_drop, strong_finish. Each type is one small detection function in a MomentDetector class with thresholds the user can adjust.
+"What if I had started slower?"
+The question has two parts, and the app has to keep them apart honestly:
+1.  Mechanics (calculable): what does a different power distribution do to your time, with the same energy? A physics model answers this precisely.
+2.  Physiology (estimate): would a calmer start have let you hold more power at the end? No formula answers this. Only your own history can, so the answer is always a range.
+Worked example (illustrative model: 90 km flat, no wind, rider + bike 84 kg, CdA 0.25 m², Crr 0.004, calculated per second):
+Scenario
+Power
+Time
+vs actual
+A. What happened
+235 W for 30 min, then 205 W, last part faded to 188 W
+2:24:35
+—
+B. Same energy, perfectly even
+208.6 W the whole way
+2:24:26
+9 s faster
+C. Calm start, slight fade anyway
+205 W, last part 200 W
+2:25:36
+61 s slower
+D. Calm start, so stronger later
+205 W for 30 min, then 212 W
+2:23:55
+40 s faster
+What this shows: on a flat course, smoothing out the same effort gains almost nothing (9 s). A calm start only pays off if it actually leaves you stronger in the second half (D). If it doesn't, it just costs time (C). So the real question is physiological. That's exactly why the app needs to show what happened after the peaks. On hilly or windy courses the mechanics part does matter more: a bit harder uphill and into the wind, easier downhill and with the wind.
+How the app estimates the physiology part:
+• Within the session: did W′ balance drop deep in the first 30 min (for example below 50%), and does the fade begin after that? Then the start is a plausible cause. If W′ stayed high, look elsewhere: fuel, heat, sleep (the daily data).
+• Across sessions: a personal model built from your own comparable sessions (same sport, similar duration). It predicts late-session fade from early intensity (first 30 min as % of CP or threshold HR), corrected for sleep/HRV that day. It's only shown once there are at least ~15 comparable sessions, always with a range ("likely 20–90 s faster") and never as a single number.
+• Running without power: the same approach with graded pace and HR. The mechanics part is simpler (time = distance ÷ pace).
+Implementation: a WhatIfSimulator class with fitDragModel(session) (estimates CdA and Crr from your own ride data), simulate(course, powerPlan) and estimateFade(earlyIntensity, history). The AI can call these as MCP tools too: "what if I had started at 205 W?" then becomes an actual calculation instead of a guess.
+Example: the story a session note tells
+The app adds a ## Story section to the note, built from the moments. A fixed template does this without AI, so it is always available and always reproducible. If the user wants, an AI can rewrite it in their own tone. This is an illustrative example for a 2 h 20 min endurance ride (the same moments as the JSON above):
+## Story
+
+**In one sentence:** a strong first half you paid for after 1 h 50.
+
+**Start (0–30 min).** You went out at 108% of plan. At 4 min a 38-second
+surge to 412 W took W′ down to 71%. DFA-α1 averaged 0.68: above your
+aerobic threshold, while this was meant to be a zone 1 ride.
+
+**Middle (30–90 min).** Steady. Efficiency held at 1.52 W/bpm until
+minute 74, when your heart rate slowly started running away (EF −3.4%).
+
+**End (90–140 min).** From 1:52, 11% less power at the same heart rate.
+At 2:05, +9 bpm with no extra power. Last bottle was at 1:20.
+
+**What it cost you.** Decoupling over the whole ride: 7.8% (on comparable
+rides with a calm start: 3–4%). Your personal model estimates that a start
+at 100% of plan would have been 20–90 s faster over this distance.
+
+**For next time.**
+- Cap the first 30 min at your zone 1 boundary (DFA-α1 ≥ 0.75).
+- Fuel every 30 min; the HR jump at 2:05 came 45 min after your last bottle.
+
+**Rules:** ❌ Polarized 80/20 (71% easy) · ✅ Sleep >6.5 h
+The format behind it: every story has the same 5 parts (one sentence, start/middle/end, what it cost, next time, rules). Every claim refers to a moment with a time, so the user can check it in the chart. The "next time" points only come from the user's own rules or from what clearly showed up in the data. The app never prescribes a training method.
+AI layer: your data in any AI
+Use an MCP server over the notes folder, not a classic RAG setup on its own. Training data is mostly numbers, and an AI answers "what was my average HR on long rides in November?" much better with a query tool than with a text search over snippets. Vector search is only needed for your free-text notes ("when did I last mention knee pain?").
+Three ways to get it running, in order of effort:
+1.  Zero work: the notes are Markdown in a folder, so existing file and Obsidian MCP servers can already read them. This is enough for the first test with yourself.
+2.  Desktop companion (MVP): a small training-notes-mcp program, run with uvx or npx, that reads the synced folder and offers the tools below. It works in Claude Desktop, Claude Code, ChatGPT desktop and Cursor.
+3.  Phone-only (later): a remote MCP endpoint that the app hosts itself, with end-to-end encryption or an on-device model. This is technically the hardest, and it has to be weighed against the local-first promise.
+MCP tools to offer:
+Tool
+What it does
+list_sessions(from, to, sport?, tags?)
+session list with header data
+get_session(id)
+full note + laps + device profile
+get_stream(id, fields, resolution_s)
+second-by-second data, downsampled (e.g. per 10 s), so the AI context doesn't overflow
+get_daily(from, to)
+sleep, HRV, resting HR, mood per day
+query(sql)
+read-only SQL on the index, for open-ended analyses
+search_notes(text)
+full-text + semantic search through your own text
+get_rules() / check_rules(id)
+your own training rules and how a session scores against them
+append_note(id, text)
+the AI writes a reflection or analysis back into the note, only after your approval
+Questions this should handle well:
+• "Compare my last 4 long runs: did heart rate drift go down at the same pace?"
+• "On how many days in November did I sleep under 6.5 h, and what did my session the next day look like?"
+• "Build me a dashboard that shows weekly hours per sport against my 80/20 rule."
+• "Write a rule: no interval session if HRV is more than 15% below my 7-day average."
+Wellbeing and training philosophy: rules you write yourself
+Athletes disagree about how to train (polarized, sweetspot, Norwegian threshold, high volume, HRV-guided). The answer is to let each user choose their own method. The app has no built-in score. It has a rule engine. Users write rules (or have an AI write them), or install a template, and the app checks every session and every day against them.
+A rule is a small YAML file in rules/:
+name: Polarized 80/20
+scope: week
+metric: time_in_zone
+zones_from: hr            # or: power, pace
+zone_model: [Z1, Z2, Z3]  # user-defined boundaries in settings
+check:
+  - share(Z1) >= 0.80
+  - share(Z2) <= 0.05
+message_fail: "This week {share(Z1)*100:.0f}% easy - goal is 80%."
+name: No intervals after a bad night
+scope: day
+when: session.tags contains "interval"
+check:
+  - daily.hrv_rmssd_ms >= 0.85 * avg(daily.hrv_rmssd_ms, 7d)
+  - daily.sleep_min >= 390
+message_fail: "HRV {pct_vs_7d}% below average or <6.5 h sleep - consider Z1 today."
+name: Threshold cap (lab-free, Norwegian-style)
+scope: session
+when: session.tags contains "threshold"
+check:
+  - max_rolling(hr, 5min) <= settings.threshold_hr - 3
+message_fail: "Intervals drifted above threshold - pace was too high."
+Templates (installable, copyable, editable): "Polarized 80/20", "Norwegian threshold days", "HRV-guided", "Base phase: max 10% more hours per week", "Sleep first". Later, users can share their own templates. That creates a community without a social feed.
+Dashboards work the same way: a dashboard is a template file (which charts, which fields, which period), not a fixed screen. Ship 3 defaults (week overview, sleep vs performance, sport split). Users or their AI create the rest.
+Plan module: your own training plan on top of your notes
+The plan module is the one add-on to the core. With it, athletes build their own workouts and calendar as easily as writing a note. Each recorded session then links to the workout it was meant to be. The app still doesn't prescribe anything: you design the plan, and the app only makes it fast and shows plan versus reality.
+Three ways an athlete uses their data, all on the same files:
+Way
+Where
+Example
+Browse
+in the app itself: notes, story, charts
+"What happened in yesterday's long ride?"
+Ask
+ChatGPT/Claude via the MCP connector
+"Did my threshold intervals get easier this month?"
+Plan
+the plan module: builder + calendar
+"Next week: 2 threshold days, 1 long ride, rest on Friday"
+Design rule: no menus with dropdowns to fill in. Every action is typing a line, dragging something, or saying it. A plan is also just files (plans/ and workouts/ next to sessions/), so the AI and other tools can read it too.
+Building a workout without menus
+There are three ways to create a workout. They all produce the same blocks, and text and blocks stay in sync: typing changes the blocks, and dragging changes the text.
+1. Type it the way coaches write it. One line, parsed into blocks as you type:
+15' z1, 3x(12' @92%, 4' z1), 10' z1
+Notation
+Meaning
+Example
+' and "
+minutes and seconds
+12', 30", 1h30'
+km / m
+distance instead of time
+2km, 400m
+z1–z5
+zone from your own zone model
+15' z2
+@92%
+% of threshold: FTP on the bike, threshold pace running, threshold HR as fallback
+12' @92%
+@250w, @4:10/km, hr<145, rpe7
+absolute target
+20' @250w
+Nx( … )
+repeat
+5x(3' @110%, 3' z1)
+a>b
+ramp from a to b
+10' z1>z3
+"…"
+coaching note on that step
+20' z2 "aero position"
++
+brick: next sport immediately after
+90' z2 + 20' run z2
+2. Shape the blocks with your finger. Each step is a bar: width = duration, height = intensity.
+• Drag the right edge to change duration (snaps to 30 s, or 0.5 km).
+• Drag the top edge to change intensity (snaps to 1%, or to a zone border).
+• Drag the repeat bracket: the number goes up or down (3x becomes 4x).
+• Long-press a bar to split it in two; drag one bar onto another to swap them.
+• Total time, distance and time in zones update live at the top.
+3. Say it. In the app or via ChatGPT/Claude: "make a 70.3 race simulation, 2 h bike at race power plus a 20 min run." The AI writes the shorthand line, and the workout appears as a draft that you can adjust by dragging.
+The workout file (workouts/threshold-3x12.yaml): the shorthand line is the source, and the expanded steps are generated from it:
+name: Threshold 3x12
+sport: bike
+source: "15' z1, 3x(12' @92%, 4' z1), 10' z1"
+tags: [threshold, norwegian]
+steps:
+  - {type: warmup,   duration_s: 900, target: {zone: 1}}
+  - repeat: 3
+    steps:
+      - {type: work,     duration_s: 720, target: {pct_threshold: 92}}
+      - {type: recovery, duration_s: 240, target: {zone: 1}}
+  - {type: cooldown, duration_s: 600, target: {zone: 1}}
+estimates: {duration_min: 73, time_in_zone_min: {z1: 37, z4: 36}}
+Calendar and phases
+The calendar is a week view where everything can be dragged. A season plan is built by copying weeks, not by filling in every day.
+Action
+Gesture
+Result
+Schedule a workout
+drag from the library onto a day
+the card shows the mini profile + duration
+Move
+drag the card to another day
+rules are checked again right away
+Quick add
+tap an empty day and type a shorthand line
+90' z2 creates a workout without going through the library
+Copy a week
+drag the week label onto another week
+the whole week is duplicated; hold to duplicate it N times
+Make it progressive
+"+10%" on a copied week
+durations or intensities go up by 10%
+Mark a phase
+drag across weeks in the phase bar
+a band (Base, Build, Peak, Taper, Race) with its own colour and goal
+Race / B race
+tap a day and pick the flag
+countdown + taper weeks become visible
+Week totals sit at the bottom of every week: planned hours per sport, time in zones, and the share of easy training. The rule engine checks the plan too, not just what you did. For example: "this week is 72% easy, your 80/20 rule wants 80%", or "two threshold days back to back".
+The plan file (plans/2027-season.yaml) holds only the schedule. The workouts are linked:
+name: Season 2027
+phases:
+  - {name: Base,  from: 2027-01-04, to: 2027-03-28, goal: "21 km run feels easy"}
+  - {name: Build, from: 2027-03-29, to: 2027-07-25}
+races:
+  - {date: 2027-09-19, name: "IRONMAN 70.3 Emilia-Romagna", priority: A}
+calendar:
+  2027-01-05: [swim-technique-2k, strength-a]
+  2027-01-06: [threshold-3x12]
+  2027-01-09: [{workout: long-ride, source: "180' z2"}]
+Linking recorded sessions to the plan
+A recorded session links itself to the planned workout. The athlete only steps in when the app isn't sure, and then with one tap or one drag.
+Auto-match (SessionMatcher.match(session, plan)):
+1.  Candidates: planned workouts in the same sport, on the same day or one day either side.
+2.  Score per candidate: date (40%) + duration match (30%) + structure match (30%). Structure match: the app finds the blocks in the power or pace series (where the intensity changes) and lines them up against the planned steps.
+3.  Score ≥ 0.8: linked automatically. Between 0.5 and 0.8: a card asks "Was this Threshold 3x12?" (yes/no). Below 0.5: saved as "unplanned".
+4.  Manual: drag the session card onto the planned card in the calendar. Dragging it back unlinks them.
+Plan vs actual is added to the note, per step:
+Step
+Plan
+Actual
+
+Warm-up
+15' z1
+15:00, 152 W, HR 121
+✅
+Interval 1
+12' @92% (253 W)
+12:00, 256 W
+✅
+Interval 2
+12' @92% (253 W)
+12:00, 251 W
+✅
+Interval 3
+12' @92% (253 W)
+9:40, 238 W, stopped early
+⚠️
+Cool-down
+10' z1
+10:00
+✅
+(Example with an assumed FTP of 275 W.) The header gets planned: threshold-3x12 and compliance: 0.91. The story gets an extra chapter, "Plan vs actual", built from the same moments, e.g. "interval 3 stopped at 9:40, HR was already 6 bpm higher than in interval 1".
+Getting workouts to your devices:
+Where
+How
+Effort
+Smart trainer (indoor)
+the app runs the workout itself: FtmsClient.setTargetPower() per step in ERG mode, with the notes on screen
+low; the FTMS class already exists
+Garmin / other watches
+export as a FIT workout file and copy it over USB; push via Garmin's Training API is business tier only
+medium
+Phone calendar
+.ics export of the plan, read-only
+low
+Treadmill / rower
+the same FTMS route, with speed or resistance as the target
+medium
+Plan module: classes, AI tools and timing
+Classes (alongside the class diagram above; they only read sessions and never change them):
+Class
+Main functions
+WorkoutParser
+parse(source) → Workout, format(workout) → source (both directions, so text and blocks stay in sync)
+WorkoutEstimator
+estimate(workout, zones) → {duration, distance, timeInZone}
+PlanStore
+schedule(date, workoutId), move(id, toDate), copyWeek(from, to, times, progression), setPhase(range, name)
+SessionMatcher
+match(session, plan) → {workoutId, score}, link(sessionId, workoutId), unlink(sessionId)
+ComplianceScorer
+score(session, workout) → StepResult[], overall(results) → 0–1
+WorkoutRunner
+run(workout, ftms): sets ERG targets per step, shows the next step and notes
+WorkoutExporter
+toFitWorkout(workout), toIcs(plan, range)
+export type Target =
+  | { zone: 1 | 2 | 3 | 4 | 5 } | { pctThreshold: number } | { watts: number }
+  | { paceSecPerKm: number } | { hrMax: number } | { rpe: number }
+  | { ramp: [Target, Target] };
+
+export type Step =
+  | { kind: 'step'; type: 'warmup' | 'work' | 'recovery' | 'cooldown';
+      durationS?: number; distanceM?: number; target: Target; note?: string }
+  | { kind: 'repeat'; times: number; steps: Step[] };
+
+export interface Workout { id: string; name: string; sport: Sport; source: string; steps: Step[] }
+Extra MCP tools so ChatGPT/Claude can plan with you. Write tools only ever create a draft, which you confirm in the app with one tap:
+Tool
+What it does
+get_plan(from, to)
+planned workouts + phases + week totals
+get_plan_vs_actual(session_id)
+the compliance table for one session
+create_workout(name, sport, source)
+new workout from a shorthand line (draft)
+schedule_workout(date, workout_id) / move_workout(id, date)
+calendar changes (draft)
+copy_week(from, to, times, progression)
+build a block of weeks (draft)
+Example: "I slept badly, move today's threshold to Thursday and put an easy 45 min ride in its place." The AI calls move_workout + create_workout, and in the app you see two drafts that you confirm.
+When to build: after the MVP, as v0.2. Roughly 6 weeks at the same pace (Mar–mid Apr 2027): parser + block builder (2 weeks), calendar + plan files (2), matcher + compliance (1), ERG runner + FIT workout export (1). The beta testers from the MVP are then the first users of the plan module.
+Competitive landscape
+The "training data in AI" niche is getting crowded. Almost every player pulls data from someone else's cloud and stores it on their own servers. Your edge is three things together: recording straight from the sensor, files the user owns, and rules the user writes.
+Player
+What it is
+Where data lives
+Records from sensors itself?
+Gap for you
+athletedata
+hosted MCP that aggregates Garmin, WHOOP, Oura, intervals.icu, Apple Health and more
+their cloud
+no
+depends on vendor APIs; the data isn't yours as files
+Community MCPs (intervals.icu, Garmin, Domestique)
+open-source connectors for developers
+the platform's cloud
+no
+needs technical setup; one platform per server
+intervals.icu
+strong analysis platform, often used as a "bridge"
+cloud
+no
+fixed analysis view; you get no files of your own
+COROS MCP
+official AI connector for COROS
+COROS cloud
+n/a
+COROS users only
+Workout Data Exporter
+iOS app: HealthKit workouts to JSON/GPX/Markdown for LLMs
+on the phone
+no
+export tool, no notes system or rules
+Strava / TrainingPeaks
+social / coaching platform
+cloud
+via watch apps
+closed; AI use of Strava data is banned
+Obsidian + manual entry
+what many data nerds do now
+their own files
+no
+all typed by hand
+Positioning in one sentence: "Training Notes records your sessions directly from your sensors and saves them as notes you own, so you can analyse them with any AI and your own rules."
+MVP scope and build plan
+The MVP proves one thing: recording from sensors to a note you own to an AI answer works better than the Strava route. Everything else waits.
+In the MVP: the 5 Bluetooth services from layer 1 + phone GPS, a session note + FIT file in your own folder, FIT/GPX import, daily data from Apple Health/Health Connect, Garmin personal key, desktop MCP server, rule engine with 3 templates.
+Not yet: WHOOP/Oura cloud links (use the health store first), a phone-only AI connection, social features, an Apple Watch app, coaching advice.
+Stack: React Native with an Expo development build, which fits your React/TypeScript experience. Use react-native-ble-plx (Bluetooth), react-native-health / react-native-health-connect, expo-location, expo-sqlite, Garmin's FIT SDK for JavaScript (@garmin/fitsdk), and the MCP TypeScript SDK for the desktop server.
+Done when:
+1.  Prototype (week 1): a single web page in desktop Chrome connects through Web Bluetooth to a Polar H10 and a KICKR Core and logs HR, RR and watts to CSV. This answers the question "can I read all of this?" in a day. (Web Bluetooth doesn't work in iOS Safari, so it's a test only.)
+2.  Recording app (weeks 2–4): scan, capability profiles, parsers for all 5 services, a 2-hour indoor session without dropouts, and an outdoor run with GPS track.
+3.  Notes (weeks 5–6): a Markdown note + FIT export after every session, the folder syncs via iCloud/Drive, and the index rebuilds itself.
+4.  Imports (weeks 7–8): share-sheet import of FIT/GPX, daily sleep/HRV/resting HR from the health store, and Garmin activities via personal key.
+5.  MCP (week 9): Claude Desktop answers "compare my last 3 long rides" correctly, using the tools from the AI layer.
+6.  Rules (week 10): 3 templates active, a rule check visible on every note, and 1 default dashboard.
+7.  Beta (weeks 11–12): TestFlight for 10 triathletes or cyclists, with 1 interview per person about what they asked the AI.
+Risks and open questions
+The biggest risk is behaviour, not technology. Most athletes record on a watch, not a phone. So the app has to be valuable even when a session doesn't start in the app.
+Risk
+Why it matters
+Mitigation
+Users keep recording on their watch
+then the + button in the app goes unused
+import automatically (Garmin key, health store, Dropbox FIT) and create a note afterwards; recording on the phone becomes optional, e.g. for indoor rides and gym sessions
+Background recording on iOS
+Bluetooth + GPS keep running only with the right background modes; battery use
+bluetooth-central + location background modes; GPS only for outdoor sessions; test on a 3-hour ride
+Terms of use for personal keys
+unclear whether an app may handle a user's Garmin personal key on their behalf
+key stays on the device, app is a local tool; check the Garmin terms before launch
+Medical regulation
+HRV, ECG or "recovery" advice can tip into medical-device territory under the EU MDR
+position as a notes and analysis tool; rules come from the user, no diagnoses
+Privacy (GDPR)
+health data is special-category personal data
+local-first is the answer: no server means no processing; the optional cloud MCP needs a separate DPIA
+Business model
+local-first leaves little for a subscription
+free app; paid for templates, desktop MCP pro, encrypted sync / remote MCP
+Crowded AI niche
+hosted aggregators are growing fast
+differentiate on recording at the source + user-owned files + rules
+Open questions for you:
+[ ] iOS first, Android first, or both at once (React Native makes both feasible)?
+[ ] Does the app need to integrate with Obsidian explicitly, or are Markdown files in a folder enough?
+[ ] Should the phone itself (GPS, accelerometer) be able to record a run without any other device?
+[ ] Where is the line between "rules" and "coaching": may the app suggest an adjustment, or only flag it?
+[ ] Is this also the software platform for your own HR strap or motion sensor later on? If so, plan an open Bluetooth extension right away.
+Sources
+• TechRepublic: Strava tightens API access (2026)
+• the5krunner: Garmin personal API (Oct 2026)
+• the5krunner: Garmin developer API paused (Sep 2026)
+• Garmin Connect Developer Program
+• WHOOP Developer API v2
+• Oura API v2 (OpenAPI)
+• Polar BLE SDK
+• COROS Partner API / MCP
+• Suunto API Zone
+• Android: Google Fit to Health Connect
+• Apple: accessing workout zone data
+• Bluetooth SIG: Cycling Power Service
+• athletedata MCP

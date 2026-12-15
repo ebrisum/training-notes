@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session note · Training Notes</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="screen" style="width: 390px; min-height: 1380px; box-sizing: border-box; background: #F5F3EC; color: #282B27; font-family: Inter, system-ui, sans-serif; padding: 48px 24px 40px 24px; display: flex; flex-direction: column; gap: 24px; font-variant-numeric: tabular-nums">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="journal.html" style="display: flex; align-items: center; gap: 4px; font-size: 15px; height: 44px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#405847" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+      Journal
+    </a>
+    <button aria-label="More actions" style="width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#74766F" aria-hidden="true"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg>
+    </button>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-family: Lora, Georgia, serif; font-weight: 400; font-size: 26px; line-height: 34px">Sweetspot 3×15</h1>
+    <div style="font-size: 13px; color: #74766F">Thursday 3 December · Cycling, indoor · 06:45</div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px 0; border-top: 1px solid #DFDDD3; border-bottom: 1px solid #DFDDD3">
+    <div><div style="font-size: 32px; font-weight: 500; line-height: 38px">75</div><div style="font-size: 11px; font-weight: 500; color: #74766F">MIN</div></div>
+    <div><div style="font-size: 32px; font-weight: 500; line-height: 38px">212</div><div style="font-size: 11px; font-weight: 500; color: #74766F">AVG W</div></div>
+    <div><div style="font-size: 32px; font-weight: 500; line-height: 38px">142</div><div style="font-size: 11px; font-weight: 500; color: #74766F">AVG BPM</div></div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <label for="notes" style="font-size: 18px; font-weight: 500">Your notes</label>
+    <textarea id="notes" style="min-height: 104px; resize: none; box-sizing: border-box; padding: 12px; background: #FCFBF7; border: 1px solid #DFDDD3; border-radius: 8px; font: 15px/22px Inter, sans-serif; color: #282B27">All three blocks finished. The third one got hard at minute 10; legs, not lungs. Slept badly. Fuel: one bottle, 60 g carbs.</textarea>
+    <div style="display: flex; gap: 8px">
+      <span style="font-size: 13px; padding: 4px 10px; background: #E8E8DE; border-radius: 4px">sweetspot</span>
+      <span style="font-size: 13px; padding: 4px 10px; background: #E8E8DE; border-radius: 4px">base phase</span>
+      <span style="font-size: 13px; padding: 4px 10px; background: #E8E8DE; border-radius: 4px">RPE 7</span>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 500">Chart</h2>
+      <div role="group" aria-label="Signal" style="display: flex; border: 1px solid #DFDDD3; border-radius: 8px; overflow: hidden">
+        
+          <button aria-pressed="true" style="height: 36px; padding: 0 12px; border: 0; font-size: 13px; background: #405847; color: #FCFBF7">Power</button>
+        
+          <button aria-pressed="false" style="height: 36px; padding: 0 12px; border: 0; font-size: 13px; background: #FCFBF7; color: #282B27">HR</button>
+        
+          <button aria-pressed="false" style="height: 36px; padding: 0 12px; border: 0; font-size: 13px; background: #FCFBF7; color: #282B27">Cadence</button>
+        
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <div style="width: 52px; display: flex; flex-direction: column; justify-content: space-between; font-size: 11px; color: #74766F; text-align: right; padding: 4px 0 18px 0">
+        <span>300 W</span><span>150</span><span>0</span>
+      </div>
+      <div style="flex: 1">
+        <svg viewBox="0 0 342 140" width="100%" role="img" aria-label="Power over 75 minutes">
+          <line x1="0" x2="342" y1="10" y2="10" stroke="#DFDDD3" stroke-width="1"></line>
+          <line x1="0" x2="342" y1="70" y2="70" stroke="#DFDDD3" stroke-width="1"></line>
+          <line x1="0" x2="342" y1="130" y2="130" stroke="#74766F" stroke-width="1"></line>
+          <path d="M0 82 L68 70 L68 35 L137 34 L137 74 L160 74 L160 33 L228 36 L228 74 L251 74 L251 35 L319 37 L319 80 L342 84" fill="none" stroke="#8C7639" stroke-width="1.5" stroke-linejoin="round"></path>
+        </svg>
+        <div style="display: flex; justify-content: space-between; font-size: 11px; color: #74766F; padding-top: 4px"><span>0</span><span>15</span><span>30</span><span>45</span><span>60</span><span>75 min</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column">
+    <h2 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 500">Laps</h2>
+    <div style="display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; font-size: 11px; font-weight: 500; color: #74766F; padding: 6px 0; border-bottom: 1px solid #DFDDD3"><span>LAP</span><span>TIME</span><span>POWER</span><span>HR</span></div>
+    <div style="display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; font-size: 15px; padding: 10px 0; border-bottom: 1px solid #DFDDD3"><span>Warm-up</span><span>15:00</span><span>152 W</span><span>121</span></div>
+    <div style="display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; font-size: 15px; padding: 10px 0; border-bottom: 1px solid #DFDDD3"><span>Block 1</span><span>15:00</span><span>238 W</span><span>145</span></div>
+    <div style="display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; font-size: 15px; padding: 10px 0; border-bottom: 1px solid #DFDDD3"><span>Block 2</span><span>15:00</span><span>240 W</span><span>151</span></div>
+    <div style="display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; font-size: 15px; padding: 10px 0; border-bottom: 1px solid #DFDDD3"><span>Block 3</span><span>15:00</span><span>236 W</span><span>157</span></div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; border-top: 1px solid #DFDDD3; border-bottom: 1px solid #DFDDD3">
+    <button aria-expanded="true" style="height: 52px; border: 0; background: transparent; display: flex; align-items: center; justify-content: space-between; padding: 0; color: #282B27; font-size: 18px; font-weight: 500">
+      <span>Moments and analysis</span>
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 400; color: #74766F">3 moments
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#74766F" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" style="transform: rotate(180deg)"><path d="m6 9 6 6 6-6"></path></svg>
+      </span>
+    </button>
+    
+      <div style="display: flex; flex-direction: column; gap: 12px; padding: 4px 0 16px 0">
+        <div style="font-size: 11px; font-weight: 500; color: #74766F">GENERATED FROM YOUR DATA · NOT YOUR NOTES</div>
+        <div style="display: flex; gap: 12px; font-size: 15px"><span style="width: 48px; color: #74766F">38:10</span><span style="flex: 1">Heart rate starts drifting up at the same power (+3.4%).</span></div>
+        <div style="display: flex; gap: 12px; font-size: 15px"><span style="width: 48px; color: #74766F">55:00</span><span style="flex: 1">Block 3 sits 12 bpm above block 1 for 2 W less.</span></div>
+        <div style="display: flex; gap: 12px; font-size: 15px"><span style="width: 48px; color: #74766F">70:00</span><span style="flex: 1">Decoupling over the blocks: 4.1%.</span></div>
+      </div>
+    
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #74766F">
+    <div style="font-size: 11px; font-weight: 500">RAW FILE AND DEVICES</div>
+    <div style="color: #282B27">2026-12-03_bike-indoor_sweetspot.fit</div>
+    <div>Polar H10 · Wahoo KICKR Core 2 · recorded on this phone</div>
+    <a href="library.html" style="font-size: 13px">Open in Files</a>
+  </div>
+</div>
+</body>
+</html>

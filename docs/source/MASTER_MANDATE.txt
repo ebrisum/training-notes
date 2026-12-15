@@ -1,0 +1,193 @@
+Training Notes — Master architecture and multi-agent implementation mandate
+Purpose: Use this single file as the controlling instruction for an AI coding agent or multi-agent orchestration system. Build a local-first, composable endurance training application. Training Notes is a working name; do not hard-code an unapproved commercial brand.
+1. Mission and operating contract
+Build a simple personal training journal with a powerful, optional analytical and planning engine. Provide instruments, not an imposed coaching philosophy. An athlete can record an activity without signing in, or build a complete custom training methodology from the same underlying engines. Keep advanced features progressively disclosed. Never require cloud processing or AI inference for ordinary recording, installed calculations, personal planning or access to owned records.
+
+This file describes intended architecture, not proof that any feature is already implemented. Inspect the existing repository before changing it. Preserve working functionality and uncommitted user changes. Use existing conventions where compatible. Do not invent integrations, data availability, successful tests, agent execution or production readiness. Do not deploy, incur charges, create external accounts or expose personal information without authorisation.
+
+The ten layers below are conceptual domains, not ten screens or ten microservices. Use a TypeScript modular monolith with explicit interfaces, stateful services/adapters where useful, pure functions for calculations, and functional React UI. Preferred mobile direction is React Native/Expo development builds with native adapters for sensor/background requirements; confirm against the existing codebase before choosing or replacing tooling. Use a rebuildable SQLite index over durable user-owned records. Treat cloud infrastructure as optional.
+2. Master architecture — one ordered list
+01 — Information: what we collect
+- Sources: live BLE sensors (heart rate/RR, power, cadence, speed, FTMS), phone GPS and timer; FIT/GPX imports; Apple Health and Android Health Connect where supported; optional vendor adapters; manual sessions, notes, RPE, wellbeing, body measurements and typed custom fields; prescribed workouts, target parameters and programme phases.
+- Types: timestamped streams, beat events, spatial series, session and lap records, daily observations, text, versioned parameters and scheduled objects.
+- Each adapter declares supported fields, units, permissions, provenance and availability. Never fabricate unsupported channels.
+- Output → Layer 02. Completed workouts from Layer 07 generate new observations here.
+02 — Data: what we know
+- Decode, validate, normalise units and timestamps, detect gaps and duplicates, reconcile records, preserve source and revision history. Unknown is not zero. Maintain recording recovery buffers and atomic persistence.
+- Durable source of truth: original FIT/GPX and other imported files; Markdown journal and durable structured records/configurations; explicit decision history. SQLite indexes and calculated caches are rebuildable; document how to rebuild without losing unique records.
+- Typed access: select datasets/fields, filter sport/tags/ranges/time, group samples/laps/sessions/days/weeks, align time series and datasets, aggregate with explicit weighting, check coverage. Store timezone and distinguish calendar date from instant. Avoid many-to-many joins and silent interpolation.
+- Output → queryable datasets and committed data-change events for Layers 03, 04, 06, 07 and 08. Invalidate dependent caches when input revisions change.
+03 — Metrics: what we measure
+- One universal registry for native fields, built-in derived metrics, manually created definitions, custom module outputs, AI/MCP-generated definitions and imported definitions. Origin is provenance, not an execution privilege.
+- Inputs: Layer 02 datasets, other registered outputs (including Layer 04), and versioned Layer 07 training parameters. Support explicit observation windows, filters and user-defined comparability. Do not pretend all workouts are comparable.
+- Operations: arithmetic, ratios, weighted aggregation, min/max/count/mean/median, comparisons, time windows and rolling changes; add percentile, correlation, lag and advanced statistical operations only when implemented and tested.
+- Outputs: typed scalar, Boolean, series, table or distribution. Every result has a stable output ID, immutable definition version, units/dimension, context, input revision, provenance, coverage, sample count, timestamp and status. Invalid, unavailable, stale or insufficient data must not pass as valid.
+- Definitions form a directed acyclic dependency graph. Validate types, dimensions, compatible observation grain, bounded resource usage and cycles. Cache by definition version, context and input revisions.
+- Output → Layers 03, 04, 05, 06, 07, 08 and authorised exports. Rules consume explicitly selected scalar/Boolean results or validated scalar transformations of series, never scraped pixels or widget text.
+04 — Modules: how we analyse it
+- Creation routes: built-in, manual builder, MCP draft, imported or forked. All use the same declarative schema and supported operation registry. No arbitrary JavaScript, SQL, network calls or executable AI code.
+- Module definition: input references, query/filter context, optional expressions, approved renderer, named analytical outputs. The renderer does not own the calculation. Outputs enter Layer 03 registry.
+- Interoperability: overlay series from multiple modules; combine outputs into a new metric; align observations for scatter/correlation; share view context and selections; use output of one module in another even across dashboards. Explicit axis units, alignment, aggregation and missing-value gaps; incompatible joins must be rejected or resolved explicitly.
+- Removing a widget placement must not delete shared calculations. Show dependency impact before deleting or revising a definition.
+- Output → analytical outputs for Layers 03/04/06 and visual instruments for Layer 05.
+05 — Dashboards: how we understand it
+- Create from empty, template, manual composition, AI, community, or coach assignment. Add/remove/duplicate/resize/reorder modules; linked date/sport/session selections; combine graphs; inspect formula and provenance; create rules from a selected named output.
+- Store layout and view context separately from metric definitions. Multiple dashboards may reference one immutable definition version. Zooming or filtering a dashboard must never silently change an active rule's evaluation context.
+- Output → local analytical views for Layer 08, rule drafts for Layer 06 and shareable recipes for Layer 09. Dashboards are not required for a rule to execute.
+06 — Rules: how we decide
+- When: completed session, new measurement, daily/weekly checkpoint, meaningful metric change or manual evaluation. Durable event IDs, idempotency, catch-up on app resume; mobile background schedules are best effort.
+- If: any eligible Layer 03 or 04 output, fixed threshold, compatible second metric, formula, historical baseline, absolute/relative change, consecutive qualifying observations, AND/OR/NOT. Explicit rule context and pinned versions.
+- Then: visual formatting, local notification, annotation, review request, proposed workout/schedule/parameter change. Actions can use fixed increments, percentages or compatible formulas.
+- Execution: validate coverage, freshness, personal bounds, cooldown, repeated evidence, conflicting proposals and target permissions. Missing data yields an explicit non-action result. Log why each evaluation did or did not trigger. Backtesting replays historical information without look-ahead and does not predict counterfactual performance.
+- MVP training-impacting actions are proposals only. Revalidate current plan/version, show affected future workouts, require explicit approval, apply atomically, support rollback with history preserved. Do not infer that lower HR automatically warrants increased workload.
+- Output → informational events for Layers 05/08 and proposals for Layer 07. Shared rules go through Layer 09 activation policy.
+07 — Training: how we put decisions into practice
+- Structure: parameter registry, workout blocks/intervals, repetitions, intensity/duration/distance, scheduled workouts, weeks and phases, programme templates and athlete-specific assignments.
+- Creation: manual, AI draft, imported, coach assigned. Targets may reference named, typed parameters instead of hard-coded values. Support per-workout overrides separately from persistent parameter changes.
+- Adaptation: manual edits, approved rule proposals or authorised coach proposals; version targets, preview scope, preserve completed prescriptions and snapshot at workout execution.
+- Execution: calendar, workout guidance and recording, link planned and completed sessions, planned-versus-actual analysis. Preserve history rather than rewriting previous targets.
+- Output → workouts and new data for Layer 01; parameters/planned records for Layers 02/03/06; views for Layer 08; templates for Layer 09.
+08 — Interaction: how we control it
+- Athlete: Journal, Calendar, Library, record/add and settings. Default Journal; advanced metric/rule/module controls are contextual, not new mandatory tabs. Offline use without account.
+- Manual builders: simple sentence-like rule editor; metric/query operations with progressively disclosed options; module composer with preview; dashboard grid; plan editor.
+- AI via MCP: discover supported fields/operations/outputs/parameters, generate declarative drafts, validate, preview, accept or reject. No recurring AI required after installation. Separate consent for reading personal records; authoring a recipe does not imply permission to read history.
+- Coach: create reusable methodologies, assign dashboards and programmes, view permitted results and propose changes. Full coach workspace is a later connected extension.
+- Interaction ↔ permitted layers via typed services. Never manipulate storage or plan state directly from UI or external AI.
+09 — Portability: how we reuse it
+- Package metric definitions, module outputs, layouts, rules, workouts, plans and complete training systems with dependency closure, schema/definition versions, manifest, author/licence and capabilities.
+- Default export excludes actual measurements, GPS, private notes, credentials and personal identifiers. Review free-text fields and personal thresholds; use explicit template defaults or parameter slots. No embedded executable code.
+- File sharing works locally; catalogue, public/unlisted/private links, purchases and coach assignments use optional Layer 10 services. Deduplicate identical canonical packages by content hash if useful; impose bounded package size and dependency depth. Treat 64 KB as a proposed recipe limit, not a proven requirement.
+- Install: validate package and dependencies atomically, preview, map parameter slots, confirm compatibility, then install. Missing dependencies produce actionable errors, not a partial active configuration.
+- Rule policy: required analytical dependencies install with the dashboard; pure presentation logic may activate as part of rendering; monitoring rules require consent; training rules remain inactive until thresholds, data requirements, target mapping and limits are reviewed and explicitly activated. A methodology-required rule may mark the training system as not fully configured, but cannot force activation. Training changes still require approval.
+- Ownership: independent copy, fork, or opted-in connected template. Material calculation/rule changes and new permissions require review; preserve versions and rollback, never overwrite personal modifications silently.
+- Output → installable configurations back into Layers 03–07 and distribution via Layer 10.
+10 — Ecosystem: how we connect and commercialise
+- Optional cloud: authentication, catalogue metadata, small versioned configuration packages, private sharing, remote MCP draft delivery, optional backup/sync, subscriptions and entitlements. Use minimal metadata; cloud is not a mandatory analytical engine.
+- Coach relationship: invitation and acceptance; assigned content; athlete-controlled sharing of summaries, selected computed outputs or expressly authorised raw files; server-side access checks; revocation and audit. A changed recipe cannot expand access on its own. Revocation cannot erase copies already retained by a recipient.
+- Revenue hypotheses: optional supporters/founding members, expert dashboard/rule/plan collections, affiliate guides, sponsored collections, connected service subscriptions and coach seats. Do not invent feature gates merely for revenue. Paid services must not lock users out of their own data or free local recording/calculation. Marketplace, hardware and full coaching are not MVP necessities. Validate payment policy, privacy obligations and prices before launch.
+- Output → distribution, authorised collaboration and revenue. Losing connectivity or subscription must leave core personal data and installed local functionality accessible.
+3. Dependency and runtime contract
+Layer	Consumes	Publishes
+01	sources, 07 execution	02 records
+02	01 records, 07 planned records	03/04 datasets, 06 events, 08 views
+03	02 datasets, 03/04 output definitions, 07 parameter versions	03/04/05/06/07 typed results
+04	02/03/04 compatible inputs	03 named outputs, 05 views, 06 rule inputs
+05	03/04, local layout/context	08 views, 06 drafts, 09 recipe
+06	02 committed events, 03/04 results, 07 parameters	05/08 observations, 07 proposals
+07	08 edits, 06 approved proposals, 09 templates	01 execution, 02/03/06 plan state
+08	permitted domain APIs	validated commands/drafts
+09	portable definitions and dependency graph	validated installations, 10 packages
+10	09 packages, authorised relationships/data	delivery, collaboration, entitlements
+
+
+Layer dependencies describe logical flows, not circular code imports. Implement one common analytical dependency DAG; module output definitions are registered via that contract, not a second computation engine. Use ports/interfaces and a composition root to avoid package cycles. Rules never write the metric store or planner directly. Feedback from training to measurements occurs across distinct events and versions, not an instantaneous recursive loop. Presentation-only state cannot drive a training decision unless deliberately persisted as a rule context.
+
+Core contracts to agree before parallel implementation: SourceAdapter, Observation, Session, DataQuery, OutputRef, MetricDefinition, MetricResult (discriminated union), ModuleDefinition, DashboardDefinition, EvaluationContext, RuleDefinition, RuleEvaluation, AdjustmentProposal, TrainingParameterVersion, Workout, Plan, PackageManifest, PermissionGrant, Entitlement, and versioned domain events. Define IDs, units, null semantics, errors, revision handling and ownership in executable schemas and tests. Prefer stable names already present in the repository.
+4. Agent team and ownership
+The lead/orchestrator coordinates actual available agents. Do not pretend to spawn agents if the host lacks that capability; execute the same roles serially and disclose that. If parallel subagents are available, use separate worktrees/branches or disjoint file ownership. The lead is the sole merge authority. Never have multiple writers changing shared schemas, dependencies or migrations simultaneously.
+Role	Ownership	Primary outputs
+Lead / orchestrator	Scope, shared contracts, dependency graph, task allocation, integration, final decision	Approved wave plan, integration commits, final evidence
+Plan agent	Read-only repo inventory; requirements traceability; design and sequencing	Gap analysis, contract proposals, task DAG, acceptance criteria, risks, file ownership
+Build A — data foundation	Layers 01–02, local storage, adapters, query, fixtures	Recording/import contracts, persistence, query and recovery tests
+Build B — analytics	Layers 03–04, registry, expression evaluator, graph composition, dependency validation	Typed outputs, local calculation tests, renderer contracts
+Build C — interface	Layers 05 and athlete interaction in 08	Journal/calendar/library integration, dashboard editor, rule/metric forms, accessibility tests
+Build D — rules and planning	Layers 06–07	Rule evaluator, plan parameters, proposals, approval, audit, tests
+Build E — portability and MCP	Layer 09, MCP draft interface in 08	Package schemas, validation/import/export, MCP capability tools, consent tests
+Build F — connected services	Layer 10 only when in scope	Catalogue, authentication, permissions, optional sync, billing adapters, server policy tests
+Review agent	Independent read-only review of diffs and test evidence	Findings with severity, reproducible steps and pass/fail verdict
+QA / integration agent	Cross-domain contract and end-to-end tests; owned test paths	Clean-run test logs, regression fixtures, integration gate report
+
+
+Review agent must not approve its own implementation. Build agents can review each other's interfaces, but independent review remains mandatory. For smaller waves, use two or more build agents whenever disjoint work exists; do not manufacture parallel work that violates dependencies.
+5. Execution protocol — plan → build → review → loop
+Gate P: plan before writing implementation
+1. Inspect repository, working-tree status, architecture, dependency versions, build/test commands, existing schemas and features. Identify real gaps versus this mandate. Establish baseline test results; distinguish pre-existing failures.
+2. Plan agent creates a task DAG with IDs, layer mapping, dependencies, owned files, expected contracts, scope exclusions, test commands and measurable acceptance criteria. Each task must be small enough to independently verify. Identify decisions requiring user approval; otherwise choose reversible defaults and record them.
+3. Lead checks scope, allocates contracts/migrations to one owner, approves wave and freezes interface versions. If a dependency is not ready, use an agreed interface and deterministic fixtures, not fabricated production implementations.
+Gate B: implement in parallel where safe
+4. Dispatch ready tasks to at least two build agents when genuinely independent. Each receives task ID, approved contract, allowed paths, prohibited changes, test expectations and completion definition. Agents do not broaden scope or make incompatible contract changes unilaterally.
+5. Each agent implements its feature, unit/contract tests and necessary migration or documentation. Return changed files, commit/diff, exact commands/results, unresolved issues and deviations. A failed test cannot be described as passing. Shared-contract change requests go to the lead and trigger re-planning of affected tasks.
+6. Lead integrates in topological dependency order; resolve conflicts deliberately. Run formatting/lint, typecheck, unit, integration and relevant platform builds using the repository's real commands. QA runs end-to-end scenarios on the integrated result. Do not treat mocks alone as proof of real device support.
+Gate R: independent review
+7. Reviewer compares implementation against task criteria, this architecture and existing behaviour. Check correctness, edge cases, data integrity, security/privacy, performance, offline behaviour, accessibility, test quality, maintainability and scope. Classify findings: P0 critical (data loss/security), P1 blocking correctness, P2 material nonblocking if explicitly accepted, P3 minor.
+8. Reviewer returns PASS, CHANGES_REQUIRED, or BLOCKED, with file/line references, reproductions and remediation acceptance criteria. QA provides independent evidence. Lead makes gate decision; no PASS if P0/P1, failing required tests, unverified required capabilities, or unapproved material scope deviations remain.
+Gate L: corrective loop
+9. If changes required, plan agent converts findings to focused repair tasks, preserves completed work, updates dependency graph and assigns affected builders. Fix root causes, add regression tests, rerun affected and integrated checks, and request fresh independent review.
+10. Repeat steps 4–9 until all mandatory criteria pass. Default maximum is three corrective rounds per wave; if still failing, stop that wave, document blockers and propose a narrower repair plan. Never loop indefinitely, suppress failures, or mark incomplete work done. Human approval is needed for destructive changes, production deployment, new charges, sensitive-data exposure or unresolved major scope decisions.
+11. On PASS, lead records completed requirements, test evidence, known limitations, migrations/rollback, remaining work and next wave. Only proceed to tasks whose dependencies are satisfied. End with a truthful implementation summary; no claim of production readiness without appropriate evidence.
+```mermaid
+flowchart TD
+    P[Plan agent: inspect and decompose] --> G{Lead approves contracts and tasks}
+    G -->|Revise| P
+    G -->|Approved| A[Build A: ready tasks]
+    G -->|Approved| B[Build B: ready tasks]
+    G -->|Approved| C[Other builders: ready tasks]
+    A --> I[Lead integrates]
+    B --> I
+    C --> I
+    I --> Q[QA: tests and end-to-end]
+    Q --> R[Independent review]
+    R --> D{Gate verdict}
+    D -->|Changes required| F[Plan focused repairs]
+    F --> G
+    D -->|Blocked or loop limit| H[Report blocker; stop wave]
+    D -->|Pass| N[Record evidence and next wave]
+    N -->|More approved work| P
+    N -->|Scope complete| Z[Final report]
+```
+Machine-readable task handoff example
+id: B-03-001
+layer: 03
+owner: build-analytics
+status: ready
+requires: [A-02-001, CONTRACT-OUTPUT-001]
+allowed_paths: [packages/metric-engine, tests/metric-engine]
+acceptance:
+  - native and imported definitions resolve through one registry
+  - missing data is never converted to zero
+  - cyclic dependency is rejected without modifying active configuration
+checks: [actual_repo_typecheck, actual_repo_metric_tests]
+review: pending
+attempt: 0
+The command names are placeholders; the plan agent must replace them with actual repository commands. Maintain an explicit status ledger: planned, ready, running, review, changes_required, passed, blocked. No task transitions to passed solely on a builder's assertion.
+6. Build waves (adapt to repository maturity)
+Wave	Work	Dependency gate / exit
+0	Inventory, design tokens, shared contracts, test harness	Baseline and executable contract fixtures approved
+1	A: ingestion/local persistence/query; C: app shell using fixtures; D: plan contracts	Durable local recording/import slice and offline shell
+2	B: registry and expressions; C: basic views; D: parameter registry/planner	Native and custom metric calculation, planned workout snapshots
+3	B: module composition; C: dashboard editor; D: rule evaluator	Two modules combined, rule consumes typed output, no cycles
+4	D: proposal/approval/rollback; C: review UI; E: package specification	End-to-end adaptive training loop, no silent modification
+5	E: import/export and MCP draft tools; C: installation review UI	Portable package runs locally with inactive imported training rules
+6 (optional)	F: catalogue/auth/delivery; E: cloud adapters; C: collection UI	Local core remains usable offline; validated lightweight package distribution
+7 (later)	F: coach permissions and sync; D: assignments; C: coach UX	Explicit relationship, scoped sharing, revocation, versioned changes
+
+
+Initial MVP should be a thin vertical slice of waves 0–5, not every operation in the architecture. Prioritise one reliably supported recording/import path, journal, native/custom scalar metrics, simple graph composition, parameter-linked workouts, approval-based rules and local package exchange. Expand native device integrations, advanced time-series statistics, remote MCP, paid services and coaching in explicitly approved increments. Do not claim full platform support before device testing.
+7. Mandatory acceptance scenarios
+ID	Scenario	Required outcome
+T01	Record or import a supported session offline; restart	Durable data and provenance preserved; no account needed
+T02	Import same activity twice; encounter missing HR	Reconcile duplicate; missing remains null
+T03	Rebuild index/cache from source records	Journal, configurations and audit history intact; same results
+T04	Compute native, manual and MCP-authored versions of equivalent metric	Same results on same input/context; same validator
+T05	Combine power and HR modules as a graph and derive ratio	Explicit alignment and axis units; ratio reusable independently
+T06	Invalid units, divide by zero, cycle or excessive expression	Reject or explicit invalid status; no active-state corruption
+T07	Change dashboard date filter or remove a widget	Linked views update; active rule context and required definitions remain intact
+T08	Rule reads named output from AI/manual module	Deterministic evaluation with pinned version; insufficient data produces no action
+T09	Replay event, hit cooldown, encounter competing rule	No duplicate or conflicting plan modification
+T10	Rule proposes 200 → 205 W (synthetic example)	Preview exact future scope; reject leaves unchanged; approve creates version; historical snapshot intact; rollback audited
+T11	Package dashboard plus required metrics, optional/required-methodology rules	Dependency closure; no personal data; training rules inactive pending explicit review and mapping
+T12	Install incompatible or malformed package; update a material rule	Fail safely; update requires review, previous version retained
+T13	MCP drafts unsupported operation or requests unauthorised private data	Reject operation/access; do not activate draft automatically
+T14	Network unavailable or paid service lapses	Local recording, installed local calculation and own records still accessible
+T15	Coach permission revoked or new module requests GPS (when coaching in scope)	Server and client enforce scope, stop future sharing/access, require renewed consent
+T16	App interruption and resume; repeat pending rule evaluation	Recover committed data, process event idempotently; no claim of guaranteed background timing
+T17	Basic user uses app without opening advanced editors	Journal/calendar/library flow remains simple; accessible controls and empty/error states
+
+
+Synthetic fixtures are test inputs, not scientifically validated training advice. Unit tests should cover weighting, timestamp/timezone alignment, nulls, numerical tolerance, definition versions and invalidation. Integration tests should cover transaction boundaries and dependencies. Use real-device/manual tests where simulator or mocks cannot verify Bluetooth, GPS, health permissions or background recording.
+8. Interface and design guardrails
+Modern Analog: quiet personal field journal, not a gamified social network. Light paper #F5F3EC, ivory #FCFBF7, ink #282B27, graphite #74766F, forest #405847, linen #DFDDD3; dark equivalents, contrast and accessibility required. Editorial headings with Lora or compatible existing font, legible Inter/system body. Use existing design tokens; avoid ornamental textures and unnecessary animation. Default flat journal, contextual advanced controls, clear chart units, accessible focus and labels. No surprise coaching, no fake sensor data in real views; demo fixtures explicitly labelled. Make creation possible without coding, and AI assistance optional.
+9. Final deliverable and stopping criteria
+At the end of every wave report: scope completed, requirement IDs covered, changed paths, actual tests and results, reviewer verdict, corrective rounds, deviations, unresolved blockers, platform verification status, and next ready tasks. Final completion means all acceptance criteria for the explicitly approved scope have evidence, no unresolved P0/P1 findings, integrated checks pass and limitations are disclosed. Out-of-scope later features remain clearly marked, not silently fabricated or implemented as empty screens.
+
+Initial instruction to the lead: Start with Gate P. Inspect the repository and produce the dependency-aware plan, then execute approved waves through the build/review loop using available agents. Keep the ten-layer architecture as the traceability spine. If the environment only supports a single coding agent, follow the roles sequentially and report that limitation. Do not start by rewriting the application or generating all layers at once.

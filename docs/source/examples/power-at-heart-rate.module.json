@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "registryVersion": 1,
+  "id": "power-at-hr",
+  "title": "Power at 135\u2013145 bpm",
+  "source": "streams",
+  "windowDays": 180,
+  "filters": [
+    {
+      "field": "sport",
+      "op": "eq",
+      "value": "bike"
+    },
+    {
+      "field": "setting",
+      "op": "eq",
+      "value": "indoor"
+    },
+    {
+      "field": "session.duration",
+      "op": "gte",
+      "value": 45
+    },
+    {
+      "field": "stream.hr",
+      "op": "gte",
+      "value": 135
+    },
+    {
+      "field": "stream.hr",
+      "op": "lte",
+      "value": 145
+    }
+  ],
+  "measures": [
+    {
+      "metric": "stream.power",
+      "operation": "duration_weighted_mean"
+    }
+  ],
+  "groupBy": "month",
+  "renderer": "trend"
+}

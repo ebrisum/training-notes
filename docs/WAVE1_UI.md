@@ -1,0 +1,9 @@
+# Wave 1 interface handoff
+
+The interface builder implemented creation, import preview/confirmation and optimistic notes editing in disjoint UI paths, then reported three passing pure presentation-helper tests and source checks. The agent later hit the account usage limit before its final report. This handoff is completed by the lead and is not an independent UI/UX approval.
+
+Modern Analog tokens, bundled Lora/Inter, flat Journal rows and Journal/Calendar/Library tabs are retained. Creation stays contextual under `+`; no mandatory analytical or AI destination was added. Forms use centralized Field/Input/Button/ChoiceGroup/FormError primitives, scalable labels, minimum touch targets, keyboard-avoiding scrolling and visible error states. Imported elapsed duration and retained-original provenance are explicit. The small preview view excludes raw GPX bytes/private coordinates from React presentation state.
+
+Manual form parsing is a pure tested helper; the injected application command validates again. Unknown distance/HR/power remains null. Service-owned previews require explicit confirmation; UI ref guards prevent repeated button submissions and dismissal during commit. A known canonical commit retains its ID and offers reload instead of repeating creation. Note editing uses expected revisions; a typed conflict keeps unsaved text until the athlete chooses to discard it and refresh the latest entry.
+
+An independent UI/UX reviewer passed the repaired source. The import view distinguishes a confirmed save from a preview during recovery and releases the draft after a durable result. Conflicted note edits have a visible, confirmed way to close even if refreshing fails. Native focus return, keyboard sizing, screen-reader traversal and announcements, extreme text sizes, phone/tablet safe areas and file-provider behavior remain unverified. The original UI_REVIEW.md is historical foundation evidence.

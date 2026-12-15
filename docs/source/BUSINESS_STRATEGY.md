@@ -1,0 +1,31 @@
+# Business model and commercialisation — v3 proposal
+
+## Positioning
+A local-first training journal and personal analytics workbench for self-coached endurance athletes. Your data, your questions, your instruments. Start with cyclists and triathletes who use power meters, HR straps, watches and AI. Import their existing data before asking them to replace recording habits. Do not compete initially on social feeds, coaching or comprehensive device integrations.
+
+## Competitive benchmark (checked 3 December 2026)
+Intervals.icu offers extensive free analytics and a $4/month Supporter tier that includes its own AI connector: https://www.intervals.icu/pricing/ and https://www.intervals.icu/connector/. This is a direct competitor, not evidence of an uncontested niche. Obsidian illustrates paid optional services around local files: https://obsidian.md/pricing.html. TrainingPeaks is an established athlete/coaching alternative: https://www.trainingpeaks.com/pricing/for-athletes/. Differentiation hypothesis: native recording, user-owned raw files, portable AI-authored analytical recipes and a simpler interface. Test rather than claim uniqueness.
+
+## Pricing hypothesis (EUR, consumer prices incl. assumed applicable VAT)
+Free: unlimited local recording/import/notes/export, basic analytics, manual and AI copy/paste recipe creation, dashboard sharing/import, reasonable technical resource limits shared across tiers. No account required for local use.
+Plus: test €4.99/month or €39.99/year for convenience: authenticated remote MCP draft delivery, optional configuration sync across devices, advanced automation and priority support as these actually ship. Local recipes already installed continue to run after cancellation; no raw data lock-in. No AI subscription bundled; client compatibility and limits vary. Do not charge until recurring services reliably work.
+Optional later: coach/team edition (€15–29/month hypothesis) for reusable template libraries and collaboration, not unconsented athlete data access. Marketplace only after organic sharing demand; possible 10–15% commission hypothesis subject to platform rules and creator economics. No paid marketplace or hardware required for MVP. No advertising or sale of health records.
+
+## Revenue illustration
+Assume 10% of monthly active users pay, 70% annual and 30% monthly, gross blended annual revenue per payer = 0.7*39.99 + 0.3*4.99*12 = €45.957. At 1,000 / 10,000 / 50,000 active users, 100 / 1,000 / 5,000 payers produce roughly €4,596 / €45,957 / €229,785 annualised gross billings. This is steady-state arithmetic, not forecast or net revenue. For illustration, 21% VAT then 15% fee applied to ex-VAT receipts leaves roughly €32.28/year per payer, before refunds, hosting, support, salaries and taxes. Actual VAT and store fees differ by market/channel; verify. At €50k annual fixed costs and €6 annual variable cost per payer, illustrative break-even is about 1,903 payers or 19,030 active users at 10% conversion. Do not assume paid acquisition works; track contribution-based CAC payback and churn.
+
+## Go-to-market gates
+Phase 0: interview 15–25 self-coached cyclists/triathletes; recruit 10–20 beta testers. Show a real imported ride and one personalised dashboard. Test whether they understand ownership and want ongoing analytics. No broad ad spend.
+Phase 1: private beta with FIT import, journal, reliable sensor recording, three excellent dashboards, manual editing and recipe import. Offer direct onboarding and measure successful import, dashboard creation and repeat use. Publish concise demos and transparent data policy.
+Phase 2: public free launch through endurance communities, cycling clubs, triathlon coaches, open-source/Obsidian communities, relevant newsletters and small creator collaborations. Follow community posting rules; never spam. Share useful templates and short demonstrations. Make recipe links installable or previewable without personal data.
+Phase 3: launch Plus only after remote draft delivery is verified with supported AI clients; price test annual vs monthly and measure retention. Keep core free. Build provider-independent interfaces, and support manual recipe fallback.
+Phase 4: open SDK/schema/validator, public template collection and creator attribution; measure installs and forks. Add paid catalogue or team tools only if usage supports demand. Treat hardware as separate optional business.
+
+## KPIs and decision gates (initial targets, not validated benchmarks)
+Activation: imported or recorded first activity and opened a module within 24h; target >=60% of onboarded beta users. Time to first dashboard <5 min for compatible imported data. D30 retention >=30% among activated athletes; track weekly returning dashboard users and meaningful sessions separately. Target >=95% successful valid recipe imports in controlled test fixtures and >=95% successful supported AI draft round trips in beta; report actual denominator. Paid conversion test 5–10% of monthly active users, not downloads. Monitor voluntary churn, refunds, net revenue, support minutes, hosting per paid user and recording failure rates. Privacy-preserving optional analytics; no raw health data in telemetry. Do not scale marketing until retention and paid contribution are validated.
+
+## Growth loop
+Athlete asks question -> creates recipe -> uses dashboard -> shares recipe -> recipient imports with own data -> forks -> shares again. Free sharing and portable schema are distribution, not paywalls. Publish synthetic-data previews; remove personal titles, notes, identifiers, credentials and sensitive thresholds unless explicitly reviewed. Public discovery later; moderation, licensing, abuse and compatibility policies first.
+
+## Commercial risks
+Strong free competitors; users already pay for Garmin/Strava/AI; recurring value must be tangible. Provider integration and app store rules may change. Vendor data permissions must be verified before export to AI. Remote configurations can themselves be sensitive. No hosted inference required for config-only authoring, but infrastructure, compliance and support have real costs. Do not market medical advice or causal training claims. No assumption of guaranteed MCP client support, market demand or conversion. Test EU/UK privacy, consumer pricing, tax and billing requirements before launch.

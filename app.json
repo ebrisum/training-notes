@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "Training Notes",
+    "slug": "training-notes",
+    "scheme": "trainingnotes",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "buildNumber": "4",
+      "bundleIdentifier": "app.trainingnotes.foundation"
+    },
+    "android": {
+      "versionCode": 12,
+      "package": "app.trainingnotes.foundation"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-font",
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Training Notes to capture your route during an outdoor recording.",
+          "locationAlwaysAndWhenInUsePermission": "Allow Training Notes to keep recording an outdoor route when your phone is locked.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "react-native-ble-plx",
+        {
+          "bluetoothAlwaysPermission": "Allow Training Notes to read data from sports sensors you choose."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "effd6a41-e291-4a52-b4c4-8ae540e70abc"
+      }
+    },
+    "owner": "ebrisum"
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "registryVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "source": {
+      "enum": [
+        "sessions",
+        "daily",
+        "streams"
+      ]
+    },
+    "windowDays": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 365
+    },
+    "filters": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "const": "sport"
+              },
+              "op": {
+                "const": "eq"
+              },
+              "value": {
+                "enum": [
+                  "bike",
+                  "run",
+                  "swim",
+                  "strength",
+                  "other"
+                ]
+              }
+            },
+            "required": [
+              "field",
+              "op",
+              "value"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "const": "setting"
+              },
+              "op": {
+                "const": "eq"
+              },
+              "value": {
+                "enum": [
+                  "indoor",
+                  "outdoor"
+                ]
+              }
+            },
+            "required": [
+              "field",
+              "op",
+              "value"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "const": "session.duration"
+              },
+              "op": {
+                "enum": [
+                  "gte",
+                  "lte"
+                ]
+              },
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1440
+              }
+            },
+            "required": [
+              "field",
+              "op",
+              "value"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "const": "stream.hr"
+              },
+              "op": {
+                "enum": [
+                  "gte",
+                  "lte"
+                ]
+              },
+              "value": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 300
+              }
+            },
+            "required": [
+              "field",
+              "op",
+              "value"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "const": "tag"
+              },
+              "op": {
+                "const": "contains_tag"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            },
+            "required": [
+              "field",
+              "op",
+              "value"
+            ]
+          }
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 8
+    },
+    "measures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "metric": {
+            "enum": [
+              "session.count",
+              "session.duration",
+              "session.distance",
+              "session.hr_avg",
+              "session.power_avg",
+              "session.efficiency",
+              "session.pace_avg",
+              "session.rpe",
+              "daily.sleep",
+              "daily.hrv",
+              "daily.rest_hr",
+              "stream.power"
+            ]
+          },
+          "operation": {
+            "enum": [
+              "count",
+              "sum",
+              "mean",
+              "median",
+              "raw",
+              "duration_weighted_mean"
+            ]
+          }
+        },
+        "required": [
+          "metric",
+          "operation"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 4
+    },
+    "groupBy": {
+      "enum": [
+        "none",
+        "day",
+        "week",
+        "month",
+        "session",
+        "sport"
+      ]
+    },
+    "renderer": {
+      "enum": [
+        "metric",
+        "trend",
+        "bars",
+        "scatter",
+        "comparison",
+        "table",
+        "note_list"
+      ]
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "creator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "recipeVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "originId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+        },
+        "parentVersion": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": []
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "registryVersion",
+    "id",
+    "title",
+    "source",
+    "windowDays",
+    "filters",
+    "measures",
+    "groupBy",
+    "renderer"
+  ]
+}

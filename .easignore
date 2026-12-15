@@ -1,0 +1,17 @@
+node_modules/
+.expo/
+android/
+ios/
+docs/
+backend/
+tests/
+scripts/
+*.zip
+npm-debug.log
+.env*
+*.pem
+*.key
+*.jks
+*.p8
+*.p12
+*.mobileprovision

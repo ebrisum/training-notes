@@ -1,0 +1,282 @@
+import { documentDirectory } from "expo-file-system/legacy";
+import { openDatabaseAsync } from "expo-sqlite";
+import {
+  GpxImportService,
+  JournalCommandService,
+  JournalService,
+  LocalDataReader,
+} from "../application";
+import { MetricService } from "../application/MetricService";
+import { TrainingService } from "../application/TrainingService";
+import { PersonalDashboardService } from "../application/PersonalDashboardService";
+import { RecipeService } from "../application/RecipeService";
+import { RecipeCollectionService } from "../application/RecipeCollectionService";
+import { RecordingService } from "../application/RecordingService";
+import { RecordingJournalSink } from "../application/RecordingJournalSink";
+import { ExpoSportsSensors } from "../infrastructure/ExpoSportsSensors";
+import { ExpoRecordingLocations, getRecordingDatabase, recordingStore } from "./recordingTask";
+import { SQLiteSensorTrace } from "../infrastructure/SQLiteSensorTrace";
+import { ExpoJournalFiles } from "../infrastructure/ExpoJournalFiles";
+import {
+  AutomationService,
+  emptyAutomationSnapshot,
+} from "../application/AutomationService";
+import { parseAutomationSnapshot } from "../domain/automationSnapshot";
+import { ThresholdRuleService } from "../application/ThresholdRuleService";
+import {
+  emptyDashboardSnapshot,
+  parseDashboardSnapshot,
+} from "../domain/dashboard";
+import {
+  builtInMetricDefinitions,
+  parseMetricCatalogSnapshot,
+} from "../domain/metrics";
+import { emptyPlanSnapshot, parsePlanSnapshot } from "../domain/training";
+import {
+  emptyRecipeCollection,
+  parseRecipeCollection,
+} from "../domain/recipeInstallation";
+import {
+  migratePersonalDashboards,
+  parsePersonalDashboards,
+} from "../domain/personalDashboards";
+import { FileRevisionStore } from "../infrastructure/FileRevisionStore";
+import { ExpoRecipeFiles } from "../infrastructure/ExpoRecipeFiles";
+import { IncludedRecipeSource } from "../infrastructure/IncludedRecipeSource";
+import { developmentEntries } from "./developmentData";
+import { resolveStorageConfiguration } from "./runtimeOptions";
+import { selectJournalPort, selectWritePorts } from "./writeGuards";
+import { CalendarExchangeService, emptyCalendarExchange, parseCalendarExchange } from "../application/CalendarExchangeService";
+import { ExpoCalendarFiles } from "../infrastructure/ExpoCalendarFiles";
+import { GoogleCalendarAdapter } from "../infrastructure/GoogleCalendarAdapter";
+import { emptySessionStudio, parseSessionStudio, SessionStudioService } from "../application/SessionStudioService";
+import { ExpoLoopRouter } from "../infrastructure/ExpoLoopRouter";
+
+/** Sole native composition root; native adapter loading is captured by startup/retry UI. */
+async function createRuntime() {
+  if (!documentDirectory)
+    throw new Error("Local document storage is unavailable on this platform.");
+  const storage = resolveStorageConfiguration(
+    __DEV__,
+    process.env.EXPO_PUBLIC_TRAINING_NOTES_DEMO === "1",
+  );
+  const {
+    ExpoDatabase,
+    ExpoFileStore,
+    FileSessionRepository,
+    SQLiteSessionIndex,
+    GpxSourceAdapter,
+    ExpoSourcePicker,
+    ExpoCryptoHasher,
+    SystemClock,
+    RandomIdGenerator,
+  } = await import("../infrastructure");
+  const database = await openDatabaseAsync(storage.databaseName);
+  try {
+    const repository = new FileSessionRepository(
+      new ExpoFileStore(`${documentDirectory}${storage.namespace}/entries`),
+      new SQLiteSessionIndex(new ExpoDatabase(database)),
+    );
+    await repository.initialize();
+    if (storage.synthetic) {
+      for (const entry of developmentEntries) {
+        if (!(await repository.getById(entry.id))) await repository.save(entry);
+      }
+    }
+    const clock = new SystemClock();
+    const ids = new RandomIdGenerator();
+    const hasher = new ExpoCryptoHasher();
+    const reader = new LocalDataReader(repository);
+    const path = `${documentDirectory}${storage.namespace}`;
+    const metricFiles = new FileRevisionStore(
+      new ExpoFileStore(`${path}/metrics`),
+      () => ({ revision: 0, definitions: builtInMetricDefinitions() }),
+      parseMetricCatalogSnapshot,
+    );
+    const trainingFiles = new FileRevisionStore(
+      new ExpoFileStore(`${path}/training`),
+      emptyPlanSnapshot,
+      parsePlanSnapshot,
+    );
+    function requirePersonalMode() {
+      if (storage.synthetic) throw new Error("Demo mode is read-only.");
+    }
+    const dashboardFiles = new FileRevisionStore(
+      new ExpoFileStore(`${path}/dashboard`),
+      emptyDashboardSnapshot,
+      parseDashboardSnapshot,
+    );
+    const metrics = new MetricService(
+      reader,
+      {
+        load: () => metricFiles.load(),
+        save: async (snapshot, revision) => {
+          requirePersonalMode();
+          await metricFiles.save(snapshot, revision);
+        },
+      },
+      clock,
+      builtInMetricDefinitions(),
+    );
+    const thresholdRules: ThresholdRuleService = new ThresholdRuleService({
+      evaluate: (ref, context, revision) =>
+        recipes.evaluate(ref, context, revision),
+    });
+    const automationFiles = new FileRevisionStore(
+      new ExpoFileStore(`${path}/adjustments`),
+      async () => emptyAutomationSnapshot(await trainingFiles.load()),
+      parseAutomationSnapshot,
+    );
+    const automation = new AutomationService(
+      {
+        load: () => automationFiles.load(),
+        save: async (snapshot, revision) => {
+          requirePersonalMode();
+          await automationFiles.save(snapshot, revision);
+        },
+      },
+      thresholdRules,
+      clock,
+      ids,
+      repository,
+    );
+    const personalDashboardFiles = new FileRevisionStore(
+      new ExpoFileStore(`${path}/personal-dashboards`),
+      async () => migratePersonalDashboards(await dashboardFiles.load()),
+      parsePersonalDashboards,
+    );
+    const personalDashboards = new PersonalDashboardService(
+      {
+        load: () => personalDashboardFiles.load(),
+        save: async (snapshot, revision) => {
+          requirePersonalMode();
+          await personalDashboardFiles.save(snapshot, revision);
+        },
+      },
+      ids,
+      () => recipes.list(),
+    );
+    const training = new TrainingService(automation.getPlanStore(), clock, ids);
+    const recipeFiles = new FileRevisionStore(
+      new ExpoFileStore(`${path}/recipes`),
+      emptyRecipeCollection,
+      parseRecipeCollection,
+    );
+    const recipes: RecipeService = new RecipeService(
+      {
+        load: () => recipeFiles.load(),
+        save: async (snapshot, revision) => {
+          requirePersonalMode();
+          await recipeFiles.save(snapshot, revision);
+        },
+      },
+      hasher,
+      ids,
+      { load: () => personalDashboards.selectedLayout() },
+      metrics,
+      (snapshot) =>
+        new MetricService(
+          reader,
+          {
+            load: async () => snapshot,
+            save: async () => {
+              throw new Error("Installed metric definitions are immutable");
+            },
+          },
+          clock,
+        ),
+      training,
+      automation,
+    );
+    const writes = selectWritePorts(
+      new JournalCommandService(repository, clock, ids, (id, revision) =>
+        automation.queueSessionCompleted(id, revision),
+      ),
+      new GpxImportService(
+        repository,
+        new GpxSourceAdapter(),
+        hasher,
+        clock,
+        ids,
+      ),
+      new ExpoSourcePicker(),
+      storage.synthetic,
+    );
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    const calendarExchange = new CalendarExchangeService(
+      new FileRevisionStore(new ExpoFileStore(`${path}/calendar-exchange`), emptyCalendarExchange, parseCalendarExchange),
+      training, new GoogleCalendarAdapter(timeZone), new ExpoCalendarFiles(), clock, ids, hasher, timeZone, storage.synthetic,
+    );
+    const sensorFiles = new ExpoFileStore(`${path}/sensor-recordings`);
+    const sensorTrace = storage.synthetic ? undefined : new SQLiteSensorTrace(getRecordingDatabase, sensorFiles, (write) => recordingStore.schedule(write));
+    const recordingSink = new RecordingJournalSink(repository, timeZone, (id, revision) =>
+      automation.queueSessionCompleted(id, revision), sensorTrace,
+    );
+    const sessionMapSource = new GpxSourceAdapter(1);
+    const sessionStudio = storage.synthetic ? undefined : new SessionStudioService(
+      new FileRevisionStore(new ExpoFileStore(`${path}/session-studio`), emptySessionStudio, parseSessionStudio),
+      repository, training, calendarExchange, sessionMapSource, new ExpoLoopRouter(), ids, clock, timeZone,
+    );
+    const recording = storage.synthetic
+      ? undefined
+      : new RecordingService(
+          recordingStore,
+          {
+            now: () => Date.now(),
+            timeZone: () =>
+              Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+          },
+          ids,
+          new ExpoRecordingLocations(),
+          (snapshot) => recordingSink.save(snapshot),
+        );
+    return {
+      journal: selectJournalPort(
+        new JournalService(repository),
+        storage.synthetic,
+      ),
+      ...writes,
+      dataReader: reader,
+      metrics,
+      outputs: metrics,
+      thresholdRules,
+      automation,
+      personalDashboards,
+      recipes,
+      recipeCollection: new RecipeCollectionService(
+        new IncludedRecipeSource(),
+        hasher,
+        recipes,
+      ),
+      recipeFiles: new ExpoRecipeFiles(),
+      training,
+      timeZone,
+      recording,
+      calendarExchange,
+      sessionMapSource,
+      sessionStudio,
+      sensors: storage.synthetic ? undefined : new ExpoSportsSensors((packet) => sensorTrace?.capture(packet)),
+      journalFiles: storage.synthetic ? undefined : new ExpoJournalFiles(repository, sensorFiles),
+      synthetic: storage.synthetic,
+      storageLabel: storage.synthetic
+        ? "Read-only development examples"
+        : "Readable local records",
+    };
+  } catch (error) {
+    try {
+      await database.closeAsync();
+    } catch {
+      /* Preserve the original initialization failure. */
+    }
+    throw error;
+  }
+}
+
+let initialization: ReturnType<typeof createRuntime> | undefined;
+export function initializeRuntime(): ReturnType<typeof createRuntime> {
+  initialization ??= createRuntime().catch((error) => {
+    initialization = undefined;
+    throw error;
+  });
+  return initialization;
+}

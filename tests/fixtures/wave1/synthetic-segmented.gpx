@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC QA DATA. These coordinates and observations are fictional. -->
+<gpx version="1.1" creator="Synthetic QA" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Synthetic café route</name></metadata>
+  <trk><name>Synthetic segmented route</name>
+    <trkseg>
+      <trkpt lat="52.100" lon="4.300"><time>2026-12-02T23:30:00Z</time></trkpt>
+      <trkpt lat="52.101" lon="4.301"><time>2026-12-02T23:35:00Z</time></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="52.200" lon="4.400"><time>2026-12-02T23:40:00Z</time></trkpt>
+      <trkpt lat="52.201" lon="4.401"><time>2026-12-02T23:45:00Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

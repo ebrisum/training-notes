@@ -1,0 +1,83 @@
+import type { JournalEntry, TrainingSession } from "../contracts";
+
+const base = {
+  schemaVersion: 1,
+  timeZone: "Europe/Amsterdam",
+  provenance: "synthetic",
+  revision: 1,
+  tags: [],
+} as const;
+const session = (
+  id: string,
+  title: string,
+  localDate: string,
+  sport: TrainingSession["sport"],
+  durationSeconds: number,
+  distanceMeters: number | null,
+  notes: string,
+  averagePowerWatts: number | null = null,
+  averageHeartRateBpm: number | null = null,
+): TrainingSession => ({
+  ...base,
+  id,
+  title,
+  localDate,
+  startedAt: `${localDate}T06:45:00.000Z`,
+  kind: "session",
+  sport,
+  durationSeconds,
+  distanceMeters,
+  notes,
+  averagePowerWatts,
+  averageHeartRateBpm,
+});
+/** Fictional examples matching the supplied visual reference; never real athlete records. */
+export const developmentEntries: readonly JournalEntry[] = [
+  session(
+    "demo-sweetspot",
+    "Sweetspot 3×15",
+    "2026-12-03",
+    "bike",
+    4500,
+    null,
+    "Third block got hard at minute 10. Legs, not lungs.",
+    212,
+    142,
+  ),
+  session(
+    "demo-easy-run",
+    "Morning easy run",
+    "2026-12-01",
+    "run",
+    2880,
+    8400,
+    "Cold morning. Legs felt good.",
+  ),
+  session(
+    "demo-long-ride",
+    "Long ride on the dike",
+    "2026-11-29",
+    "bike",
+    11100,
+    92000,
+    "Headwind on the way back. Fuelled every 30 min.",
+  ),
+  session(
+    "demo-pool",
+    "Pool: technique",
+    "2026-11-28",
+    "swim",
+    3120,
+    2000,
+    "Catch drills. Left arm still crosses over.",
+  ),
+  {
+    ...base,
+    id: "demo-reflection",
+    title: "Sleep and plan",
+    localDate: "2026-11-27",
+    startedAt: "2026-11-27T19:00:00.000Z",
+    kind: "note",
+    notes: "Short night. Moved threshold to Thursday.",
+  },
+];

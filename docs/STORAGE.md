@@ -1,0 +1,9 @@
+# Local persistence decision
+
+Canonical records are immutable, versioned JSON files in an app-owned document directory. Each has a readable Markdown companion; raw sensor files can later be added without changing journal contracts. SI units, explicit null metrics, UTC instants, original IANA timezone and local date preserve semantics. JSON schema version 1 rejects unknown versions. Entries use optimistic revision checks; one repository instance serializes writes.
+
+A staged file is renamed in the same directory to commit a new JSON revision. The prior revision is retained. JSON is the commit point, Markdown and SQLite are projections. A crash before rename leaves an ignored `.tmp`; a crash afterward is recovered by rebuilding Markdown and the SQLite index at startup. A projection failure is reported explicitly even though the canonical JSON has committed. Reloading recovers it. Canonical corruption stops loading and preserves all files rather than silently discarding a record.
+
+SQLite migrations and user_version advance transactionally. A future database version is rejected before modification. The index stores searchable session metadata and a JSON payload, and can be recreated from canonical files. The foundation reads canonical files for correctness; paged SQLite reads can replace this behind the repository port after profiling. Rebuilding is O(number of records), appropriate only for this foundation gate.
+
+App sandbox documents are local files, not a promise of user-selected synced folders or native backup support. Folder picking/export, durability guarantees under device power loss, multi-process writers and real-device interruption tests remain future work. No cloud or optional extension is required. Development fixtures use a separate namespace; production startup never seeds them.

@@ -1,0 +1,10 @@
+<?xml version='1.0'?>
+<gpx xmlns='http://www.topografix.com/GPX/1/1' creator='Synthetic QA lexical copy' version='1.1'>
+ <trk><name>Different synthetic display title, same observations</name><trkseg>
+ <trkpt lon='4.300000' lat='52.100000'><time>2026-12-02T23:30:00+00:00</time></trkpt>
+ <trkpt lon='4.301000' lat='52.101000'><time>2026-12-02T23:35:00+00:00</time></trkpt>
+ </trkseg><trkseg>
+ <trkpt lon='4.400000' lat='52.200000'><time>2026-12-02T23:40:00+00:00</time></trkpt>
+ <trkpt lon='4.401000' lat='52.201000'><time>2026-12-02T23:45:00+00:00</time></trkpt>
+ </trkseg></trk>
+</gpx>

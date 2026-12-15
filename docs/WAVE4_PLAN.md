@@ -1,0 +1,51 @@
+# Wave 4 plan
+
+Wave 4 turns a pinned Wave 3 threshold decision into a locally reviewable workout adjustment. Start production work after the lead records the Wave 3 gate. Use the existing immutable parameter and workout revisions, bounded analytical read port and Modern Analog components. Gate P preparation does not establish a passed implementation or device gate.
+
+## Smallest complete flow
+
+Persist one versioned adjustment rule against a pinned scalar output and normalized context. Allow manual checks and completed planned workouts as event sources. A match can propose a bounded change to one watt parameter and explicitly enumerated future scheduled workout blocks pinned to that parameter. The athlete reviews the exact scope, declines without changing training, or approves an atomic new plan revision. A rollback is an explicit reviewed compensating revision. Scheduled evaluations resume when the app is opened or an athlete retries a pending check. Timing is app-driven and makes no background guarantee.
+
+## Contracts and state
+
+| Contract | Proposed shape and invariant |
+|---|---|
+| Durable event | Stable event ID, event kind, UTC recorded instant and optional completed workout revision. The manual command supplies one operation ID reused on retry. Workout event IDs derive from the immutable completed workout revision. Store the applicable rule ID/version and capture its pinned output ref and detached context. Persist pending work before reporting that it was queued. |
+| Evaluation record | An immutable terminal outcome keyed by event ID and rule ID/version. Record normalized rule/output refs, evaluated input revision and time, evidence, status and reason. Allowed outcomes include proposed, no-match, insufficient, stale, cooldown, competing and invalid. Transient errors leave the event pending for a user-visible retry. A reload that finds a terminal outcome returns it directly. |
+| Proposal revision | Proposal ID derived from its evaluation key, creation time, source inputs and rule revision, exact before/after watts, independent expected plan/parameter revisions and ordered affected workout IDs, revisions and block indexes. Record old/new prescriptions with unrelated blocks preserved. A state ledger tracks pending, declined, applied, stale and rolled back through immutable audit entries. |
+| Atomic training state | One versioned canonical bundle with the existing validated PlanSnapshot plus rule versions, pending events, terminal evaluations, proposal states and append-only action records. A shared bundle revision advances for any write. The plan revision advances only on a plan mutation. Keep the existing TrainingPort and immutable parameter/workout history. |
+
+Use the existing FileRevisionStore with a strict bundle validator and one composition-owned coordinator. All TrainingService writes route through a PlanSnapshotStore adapter over this same bundle. Its commit checks the expected PlanSnapshot revision and commits via the bundle CAS. Ledger operations check bundle revision and relevant entity versions. A concurrent ledger-only revision may be reloaded and retried after validation. A changed plan requires revalidation and a fresh user review. No adapter continues writing the legacy plan after the bundle is activated.
+
+If a legacy standalone plan exists, start by reading its latest validated immutable snapshot under the single writer. Use that unchanged plan as the bundle's initial plan. The first successful bundle commit establishes the new canonical state. On restart select the valid committed bundle if it exists. Preserve the legacy files for recovery and use the legacy snapshot only before the first bundle exists. Document and test app downgrade behavior before any conversion on user data. Size-bound collections and fail visibly if the bounded MVP reaches capacity. No silent discard of unresolved work or audit history.
+
+## Idempotent evaluation and conflict policy
+
+1. When a workout changes from scheduled to completed, append its event in the same canonical bundle commit as the PlanSnapshot change. A repeated manual operation ID or completed revision resolves to its existing event. Record stable ordering by recorded instant then event ID. Process applicable rules in deterministic rule ID/version order.
+2. Read the persisted event and exact rule versions. Resolve the pinned scalar against the event's context via the common registry. Compare current and expected input revision when an expected revision is present. If an interruption occurs before a terminal record commits, a retry may use the current input revision and must record what it actually used. After terminal commit, replay returns the same committed evaluation. Temporary read/commit errors leave progress recoverable.
+3. Coverage requirements, sample count, freshness and unit must pass the rule's explicit validation. For local measurements with unknown recording coverage, require the rule to explicitly allow summaries of captured sessions. A failed requirement produces a terminal non-action reason. Constrain configured absolute delta and final wattage within approved finite per-rule limits. The preview's target must be an existing active parameter and the selected dates must fall after the athlete's current local calendar day.
+4. The first valid pending proposal reserves its target parameter and affected workout IDs. A competing event cannot create a second conflicting proposal for the same parameter or any overlapping affected workout. Persist a terminal competing outcome with the winning proposal ID. Cooldown is checked per rule ID and parameter against the last committed proposal creation time, including declined proposals. Reject backdated events inside that duration without using wall-clock timers.
+5. Append evaluation and, if created, proposal in one CAS operation. On CAS loss, reload and run the guards again. Return an existing committed evaluation for the same key. Two workers processing the same event cannot create duplicate decisions or mutate the plan.
+
+## Athlete commands
+
+- `reviewProposal(id)` returns read-only pinned before/after watts, explicitly affected blocks, plan/parameter/workout versions, context/evidence, and current decision state. Include that the new parameter can serve as the default for later workouts. A stale base or aged evidence requires a fresh review after reevaluation.
+- `declineProposal(id, expectedProposalRevision)` appends a decline audit entry and releases the reservation in one CAS. Plan data and plan revision do not change. Retry with the same operation ID returns the recorded outcome.
+- `applyProposal(id, reviewedProposalRevision, operationId)` checks pending state, input freshness, exact plan revision, parameter head and workout heads, affected block references, future-only eligibility and bounds. Append one parameter version and revisions only for the reviewed active scheduled workouts. Preserve unrelated blocks, prior prescriptions and all execution snapshots. Append applied audit metadata and update plan/proposal atomically. Stale or conflicting data returns an explicit reason with no partial plan write.
+- `previewRollback(id)` returns exact prior wattages/prescriptions, dependencies and versions recorded in the apply audit entry. `rollbackProposal(id, expectedAppliedRevision, operationId)` confirms a fresh reviewed preview, creates a compensating parameter version and future workout revisions, and appends the reversal audit entry atomically. Verify affected heads still match that application and remain future scheduled. Later edits or completed workouts prevent rollback and give a clear reason. Applying or rolling back twice with an identical operation ID yields the existing durable audit result.
+
+## Dispatch and verification
+
+| Task | Owner and dependency | Evidence |
+|---|---|---|
+| P-04-001 | Lead after Wave 3 gate | Freeze rule version, UTC and local-date semantics, limits, workflow commands, proposal IDs and bundle validator. Own shared files and composition. |
+| D-04-001 | Event and rule owner after freeze | Pending/processed repository, resume orchestration, deterministic replay, cooldown and competition with stable statuses. |
+| D-04-002 | Training transaction owner after freeze | Bundle coordinator, legacy read compatibility, pure before/after transformations and audited approve/decline/rollback under CAS. |
+| C-04-001 | Interface owner after freeze | Show pending and terminal reasons, accessible exact preview and explicit approve/decline/rollback through injected ports. |
+| Q/R/U-04 | Independent QA and reviewers after integration | Real disk-backed restart and interruption coverage, `npm.cmd run check`, both bundle exports and runnable device smoke evidence. Lead records unresolved device checks and closes the source review before Wave 5. |
+
+- **T09.** Replay operation IDs and an already-evaluated event. Race two competing evaluations for one target and hit cooldown after a decline. Expect one reservation and explicit competing or cooldown reasons. No plan revision exists until an approval wins CAS. Concurrent manual editing makes approval stale.
+- **T10.** Use synthetic 200 → 205 W values. Show exact future blocks with an excluded completed workout. Decline preserves the plan byte-for-byte. Approve produces one new parameter version and only the stated workout revisions, preserves completed and prior prescriptions, and audits apply. A confirmed rollback creates new revisions with 200 W and audits reversal. Reject a rollback if an affected head has since changed.
+- **T16.** Restart a real file-backed app after queuing, during evaluation, after committing but before acknowledging, and after applying with a lost response. Resume pending work on foreground, derive no duplicate decisions and recover exactly one applied canonical revision. Inject a failed canonical write and prove a new process loads the original state. Record device lifecycle evidence separately.
+
+Wave 5 consumes read-only reviewed rule definitions and named outputs through existing versioned ports. Proposal history, event IDs, private recordings and local activation state belong to local storage and never enter a portable package.

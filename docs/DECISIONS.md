@@ -1,0 +1,16 @@
+# Foundation implementation decisions
+
+**Scope update:** the user subsequently supplied source/MASTER_MANDATE.txt as controlling direction. The numbered foundation decisions below describe the original gate. The bounded Wave 1 continuation is documented in WAVE1_REPORT.md; the initial foundation-only restriction and automatic development-fixture behavior no longer describe the active source. Later metrics/modules must share one immutable analytical dependency DAG, as required by the new mandate.
+
+1. **Scope precedence.** Implement only the user's initial phase. Supplied architecture instructions are treated as project guidance, with future roadmaps deferred. No billing, analytics or MCP implementation follows merely from its description in a supplied file.
+2. **Logical packages.** Folder modules with explicit public exports provide independent ownership without premature workspace packaging. AST checks enforce import boundaries and cycles.
+3. **Dependency injection.** Constructor-injected interfaces for services/adapters and a single composition root replace a DI library. Functional components receive the runtime through a presentation context.
+4. **Canonical local files.** Immutable JSON revisions are authoritative. Markdown and SQLite are recoverable projections. This avoids a multi-file overwrite transaction and preserves earlier revisions. App sandbox storage is local ownership, not an implemented user-selected folder, sync or export feature.
+5. **Migrations.** A transactional SQLite user version supports forward migration. Newer versions fail without downgrade or destructive rebuilding. Invalid canonical data fails with a recoverable UI error instead of being silently replaced with fixtures.
+6. **Data semantics.** Explicit timezone/local date avoids accidental UTC day grouping. SI storage and nullable measurements prevent confusion between absent data and measured zero. Validation and serialization are pure domain functions.
+7. **Synthetic data.** Development examples have explicit synthetic provenance and visible labeling. Development and normal storage are separated. Production must never seed invented athletic history.
+8. **Modern Analog.** Native StyleSheet consumes centralized semantic tokens; neutral paper/ivory/ink, restrained forest accent, Lora headings, Inter functional text, flat divider rows, system dark mode, scalable text and minimum touch targets follow the supplied references. Avoid ornamental textures, shadows and invented training scores.
+9. **No speculative extension framework.** Typed contracts and module boundaries provide seams. Empty services, unused SDKs and plugin execution are deferred until their owning phase is authorized and tested.
+10. **Verification honesty.** Unit and integration tests plus JS/native bundling do not establish a working development binary. Native SQLite/filesystem behavior, font rendering, safe areas and platform accessibility still require target-device checks. Record actual native build outcomes in validation notes; never describe a configuration file or bundle as a successful native installation.
+
+See ARCHITECTURE.md for ownership and recovery details. Build and test results belong in the final validation record, with failures and unavailable checks disclosed.

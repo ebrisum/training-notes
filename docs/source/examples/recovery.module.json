@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "registryVersion": 1,
+  "id": "hrv",
+  "title": "HRV over time",
+  "source": "daily",
+  "windowDays": 28,
+  "filters": [],
+  "measures": [
+    {
+      "metric": "daily.hrv",
+      "operation": "mean"
+    }
+  ],
+  "groupBy": "week",
+  "renderer": "trend"
+}

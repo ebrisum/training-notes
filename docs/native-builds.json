@@ -1,0 +1,20 @@
+[
+  {
+    "platform": "IOS",
+    "status": "FINISHED",
+    "buildId": "cabc2eee-48d7-49ad-813d-74dc58c232f0",
+    "profile": "ios-simulator",
+    "buildPage": "https://expo.dev/accounts/ebrisum/projects/training-notes/builds/cabc2eee-48d7-49ad-813d-74dc58c232f0",
+    "artifact": "https://expo.dev/artifacts/eas/Zmo0x5dKr9vDZcm6dbaGqvLWFyFw0EfotZAA-vOJ5CA.tar.gz",
+    "completedAt": "2026-12-03T12:42:01.066Z"
+  },
+  {
+    "platform": "ANDROID",
+    "status": "FINISHED",
+    "buildId": "173349c0-a79d-4e38-bd78-6cfe64c11310",
+    "profile": "development",
+    "buildPage": "https://expo.dev/accounts/ebrisum/projects/training-notes/builds/173349c0-a79d-4e38-bd78-6cfe64c11310",
+    "artifact": "https://expo.dev/artifacts/eas/PqBkNpW3VaridFjoBrUiVGVf1d0SFOu06UA9j-pLVGA.apk",
+    "completedAt": "2026-12-03T13:03:27.433Z"
+  }
+]

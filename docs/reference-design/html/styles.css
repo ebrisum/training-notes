@@ -1,0 +1,15 @@
+/* Training Notes · Modern Analog — shared styles for the exported screens */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora&display=swap");
+
+:root {
+  --paper: #F5F3EC; --ivory: #FCFBF7; --ink: #282B27; --graphite: #74766F;
+  --linen: #DFDDD3; --forest: #405847; --accent-surface: #E8E8DE;
+  --data-hr: #AC6357; --data-power: #B39A59; --data-pace: #617E8E; --data-cadence: #78876B;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #E4E1D7; display: flex; justify-content: center; align-items: flex-start; padding: 32px 0; }
+.screen { border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px var(--linen); }
+a { color: var(--forest); text-decoration: none; }
+a:hover { color: var(--ink); }
+button { font-family: Inter, system-ui, sans-serif; cursor: pointer; }
+@media (max-width: 440px) { body { padding: 0; background: var(--paper); } .screen { border-radius: 0; box-shadow: none; } }

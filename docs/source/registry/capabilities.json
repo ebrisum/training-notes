@@ -1,0 +1,199 @@
+{
+  "registryVersion": 1,
+  "status": "proposed; runtime must filter to implemented capabilities",
+  "metrics": [
+    {
+      "id": "session.count",
+      "source": "sessions",
+      "unit": "count",
+      "operations": [
+        "count"
+      ],
+      "formulaVersion": 1
+    },
+    {
+      "id": "session.duration",
+      "source": "sessions",
+      "unit": "min",
+      "operations": [
+        "sum",
+        "mean",
+        "median",
+        "raw"
+      ],
+      "formulaVersion": 1
+    },
+    {
+      "id": "session.distance",
+      "source": "sessions",
+      "unit": "km",
+      "operations": [
+        "sum",
+        "mean",
+        "median",
+        "raw"
+      ],
+      "formulaVersion": 1
+    },
+    {
+      "id": "session.hr_avg",
+      "source": "sessions",
+      "unit": "bpm",
+      "operations": [
+        "mean",
+        "median",
+        "raw"
+      ],
+      "formulaVersion": 1
+    },
+    {
+      "id": "session.power_avg",
+      "source": "sessions",
+      "unit": "W",
+      "operations": [
+        "mean",
+        "median",
+        "raw"
+      ],
+      "formulaVersion": 1
+    },
+    {
+      "id": "session.efficiency",
+      "source": "sessions",
+      "unit": "W/bpm",
+      "operations": [
+        "mean",
+        "median",
+        "raw"
+      ],
+      "formulaVersion": 1
+    },
+    {
+      "id": "session.pace_avg",
+      "source": "sessions",
+      "unit": "s/km",
+      "operations": [
+        "mean",
+        "median",
+        "raw"
+      ],
+      "formulaVersion": 1
+    },
+    {
+      "id": "session.rpe",
+      "source": "sessions",
+      "unit": "1\u201310",
+      "operations": [
+        "mean",
+        "median",
+        "raw"
+      ],
+      "formulaVersion": 1
+    },
+    {
+      "id": "daily.sleep",
+      "source": "daily",
+      "unit": "min",
+      "operations": [
+        "mean",
+        "median",
+        "sum",
+        "raw"
+      ],
+      "formulaVersion": 1
+    },
+    {
+      "id": "daily.hrv",
+      "source": "daily",
+      "unit": "ms",
+      "operations": [
+        "mean",
+        "median",
+        "raw"
+      ],
+      "formulaVersion": 1
+    },
+    {
+      "id": "daily.rest_hr",
+      "source": "daily",
+      "unit": "bpm",
+      "operations": [
+        "mean",
+        "median",
+        "raw"
+      ],
+      "formulaVersion": 1
+    },
+    {
+      "id": "stream.power",
+      "source": "streams",
+      "unit": "W",
+      "operations": [
+        "duration_weighted_mean"
+      ],
+      "formulaVersion": 1
+    }
+  ],
+  "renderers": {
+    "metric": [
+      "small",
+      "medium",
+      "wide",
+      "large"
+    ],
+    "trend": [
+      "medium",
+      "large",
+      "extended"
+    ],
+    "bars": [
+      "medium",
+      "large",
+      "extended"
+    ],
+    "scatter": [
+      "large",
+      "extended"
+    ],
+    "comparison": [
+      "medium",
+      "wide",
+      "large"
+    ],
+    "table": [
+      "large",
+      "extended"
+    ],
+    "note_list": [
+      "large",
+      "extended"
+    ]
+  },
+  "sizes": {
+    "small": [
+      2,
+      1
+    ],
+    "medium": [
+      2,
+      2
+    ],
+    "wide": [
+      4,
+      1
+    ],
+    "large": [
+      4,
+      2
+    ],
+    "extended": [
+      4,
+      3
+    ]
+  },
+  "limits": {
+    "maxModules": 12,
+    "maxWindowDays": 365,
+    "maxRecipeBytes": 65536
+  }
+}

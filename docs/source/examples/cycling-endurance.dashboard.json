@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "title": "Cycling endurance",
+  "modules": [
+    {
+      "schemaVersion": 2,
+      "registryVersion": 1,
+      "id": "volume",
+      "title": "Weekly cycling volume",
+      "source": "sessions",
+      "windowDays": 90,
+      "filters": [
+        {
+          "field": "sport",
+          "op": "eq",
+          "value": "bike"
+        }
+      ],
+      "measures": [
+        {
+          "metric": "session.duration",
+          "operation": "sum"
+        }
+      ],
+      "groupBy": "week",
+      "renderer": "bars"
+    },
+    {
+      "schemaVersion": 2,
+      "registryVersion": 1,
+      "id": "efficiency",
+      "title": "Aerobic efficiency",
+      "source": "sessions",
+      "windowDays": 90,
+      "filters": [
+        {
+          "field": "sport",
+          "op": "eq",
+          "value": "bike"
+        },
+        {
+          "field": "setting",
+          "op": "eq",
+          "value": "indoor"
+        },
+        {
+          "field": "session.duration",
+          "op": "gte",
+          "value": 45
+        }
+      ],
+      "measures": [
+        {
+          "metric": "session.efficiency",
+          "operation": "mean"
+        }
+      ],
+      "groupBy": "week",
+      "renderer": "trend"
+    },
+    {
+      "schemaVersion": 2,
+      "registryVersion": 1,
+      "id": "relationship",
+      "title": "Power vs heart rate",
+      "source": "sessions",
+      "windowDays": 90,
+      "filters": [
+        {
+          "field": "sport",
+          "op": "eq",
+          "value": "bike"
+        },
+        {
+          "field": "setting",
+          "op": "eq",
+          "value": "indoor"
+        },
+        {
+          "field": "session.duration",
+          "op": "gte",
+          "value": 45
+        }
+      ],
+      "measures": [
+        {
+          "metric": "session.hr_avg",
+          "operation": "raw"
+        },
+        {
+          "metric": "session.power_avg",
+          "operation": "raw"
+        }
+      ],
+      "groupBy": "none",
+      "renderer": "scatter"
+    }
+  ],
+  "layout": [
+    {
+      "moduleId": "volume",
+      "x": 0,
+      "y": 0,
+      "size": "large"
+    },
+    {
+      "moduleId": "efficiency",
+      "x": 0,
+      "y": 2,
+      "size": "large"
+    },
+    {
+      "moduleId": "relationship",
+      "x": 0,
+      "y": 4,
+      "size": "large"
+    }
+  ]
+}
