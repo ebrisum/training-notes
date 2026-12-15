@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "module.recipe/1",
+  "title": "Module recipe",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "title", "data", "measure", "visual"],
+  "properties": {
+    "schema": { "const": "module.recipe/1" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metric"],
+      "properties": {
+        "metric": { "type": "string" },
+        "metric2": { "type": "string", "description": "Second metric for ratio, scatter or two-series line" },
+        "sessions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sport": { "type": "string" },
+            "environment": { "enum": ["indoor", "outdoor", "any"] },
+            "minDuration": { "type": "string", "pattern": "^P(T(\\d+H)?(\\d+M)?(\\d+S)?)$" },
+            "tags": { "type": "array", "items": { "type": "string" } },
+            "id": { "type": "string", "description": "A single session (session story)" }
+          }
+        },
+        "where": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["metric"],
+          "properties": {
+            "metric": { "type": "string" },
+            "between": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+            "zone": { "type": "integer", "minimum": 1, "maximum": 7 },
+            "minDwell": { "type": "string" }
+          }
+        }
+      }
+    },
+    "measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fn"],
+      "properties": {
+        "fn": {
+          "enum": ["sum", "mean", "time_weighted_mean", "median", "min", "max", "count", "percentile",
+                   "rolling_mean", "change_vs_previous", "ratio", "decoupling", "time_in_range",
+                   "time_in_zones", "distribution", "best_effort", "latest"]
+        },
+        "p": { "type": "number", "minimum": 1, "maximum": 99 },
+        "window": { "enum": ["P7D", "P28D", "P42D"] },
+        "bins": { "type": "integer", "minimum": 4, "maximum": 40 },
+        "durations": { "type": "array", "items": { "type": "string" }, "maxItems": 12 }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "by": { "enum": ["day", "week", "month", "session", "tag", "sport"] },
+        "range": { "type": "string", "pattern": "^P\\d+[DWMY]$" }
+      }
+    },
+    "compare": { "enum": ["previous_window", "goal", "plan"] },
+    "goal": { "type": "number" },
+    "visual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "size"],
+      "properties": {
+        "type": {
+          "enum": ["stat", "stat_change", "stat_trend", "goal_ring", "compare", "line", "bars", "rolling_mean",
+                   "cumulative", "zones", "histogram", "range", "scatter", "calendar", "session_story",
+                   "best_efforts", "route_map", "table", "notes_tags", "small_multiples"]
+        },
+        "size": { "enum": ["S", "W", "T", "L", "XL"] },
+        "colorBy": { "enum": ["none", "month", "zone", "tag"] },
+        "trendLine": { "type": "boolean" },
+        "axisFromZero": { "type": "boolean" }
+      }
+    },
+    "empty": { "enum": ["gap", "explain", "hide"], "default": "gap" },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "after": { "type": "string" },
+        "before": { "type": "string" },
+        "replace": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI draft, sandbox tier</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D5A47}a:hover{color:#2A4033}
+button{font-family:inherit}
+.lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#686D66;margin:18px 0 8px}
+.ln{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:12.5px;line-height:1.45;padding:9px 0;border-top:1px solid #E4DFD4}
+.ln b{font-weight:600;display:block;font-size:13px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1160px; box-sizing: border-box; background: #F4F1EA; font-family: Inter, system-ui, sans-serif; color: #1E221F; padding: 18px 16px 20px; display: flex; flex-direction: column">
+  <div style="display: flex; justify-content: space-between; align-items: center; height: 44px">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 6px; font-size: 15px; text-decoration: none; color: #1E221F"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Library</a>
+    <span style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase; padding: 5px 8px; border-radius: 6px; background: #F1E4C6; color: #6B4E12">Sandbox · experimental</span>
+  </div>
+  <h1 style="margin: 6px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 400; font-size: 31px">Draft from ChatGPT</h1>
+  <p style="margin: 4px 0 0; font-size: 12.5px; color: #686D66">For Cycling endurance · received 14:05 · expires in 7 days</p>
+
+  <div style="margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #EDE9E0; font-size: 13px; line-height: 1.45; color: #3B403A">
+    <span style="display: block; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: #686D66; margin-bottom: 4px">You asked</span>
+    “Show how my heart-rate spread moves week by week, like a mountain range.”
+  </div>
+
+  <h2 style="margin: 18px 0 4px; font-size: 19px; font-weight: 600">Heart-rate ridges</h2>
+  <p style="margin: 0; font-size: 12.5px; color: #686D66; line-height: 1.4">No catalogue visual stacks distributions, so this draft brings its own drawing code. It runs sealed off and is drawn in the app’s colours and type.</p>
+
+  <div style="margin-top: 12px; background: #FAF8F3; border: 1.5px dashed #A9822F; border-radius: 12px; padding: 12px 12px 10px; position: relative">
+    <span style="position: absolute; top: 10px; right: 10px; font-size: 10px; letter-spacing: .05em; text-transform: uppercase; padding: 3px 6px; border-radius: 5px; background: #F1E4C6; color: #6B4E12">AI-made</span>
+    <span style="font-size: 12.5px; font-weight: 600">Heart-rate spread per week</span>
+    <svg viewBox="0 0 330 168" style="width: 100%; height: 168px; margin-top: 6px" role="img" aria-label="Ridgeline of weekly heart-rate distributions shifting slightly lower over eight weeks">
+      <g fill="#DCE3DC" stroke="#3D5A47" stroke-width="1.3">
+        <path d="M30 40 C70 40 90 12 120 14 S170 38 200 40 L300 40Z"/>
+        <path d="M30 56 C66 56 92 30 118 28 S168 54 204 56 L300 56Z"/>
+        <path d="M30 72 C64 72 88 44 112 46 S160 70 198 72 L300 72Z"/>
+        <path d="M30 88 C62 88 86 58 110 60 S150 86 190 88 L300 88Z"/>
+        <path d="M30 104 C60 104 82 70 106 72 S146 102 186 104 L300 104Z"/>
+        <path d="M30 120 C58 120 80 88 102 86 S142 118 182 120 L300 120Z"/>
+        <path d="M30 136 C56 136 76 100 98 102 S140 134 178 136 L300 136Z"/>
+        <path d="M30 152 C54 152 74 116 96 114 S136 150 174 152 L300 152Z" fill="#B7C3B9"/>
+      </g>
+      <g font-size="9" fill="#686D66"><text x="0" y="43">W43</text><text x="0" y="91">W46</text><text x="0" y="155">W50</text><text x="30" y="166">110</text><text x="130" y="166">140</text><text x="232" y="166">170 bpm</text></g>
+    </svg>
+  </div>
+
+  <div class="lab">Sandbox contract</div>
+  <div>
+    <div class="ln"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D5A47" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><span><b>Sealed off</b>No network, no storage, no access to other modules or the app.</span></div>
+    <div class="ln"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D5A47" stroke-width="1.6" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h7"/></svg><span><b>Gets only what you approve</b>8 weekly histograms, 20 bins each. No raw streams, no dates of sessions.</span></div>
+    <div class="ln"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D5A47" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2v12M2 8h12"/></svg><span><b>Styled by the app</b>Colours, fonts and spacing are passed in as tokens. Its own colours are replaced.</span></div>
+    <div class="ln"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D5A47" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span><b>Limits</b>64 KB of code, 150 ms to draw, no animation loops. Re-checked after each app update.</span></div>
+    <div class="ln"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D5A47" stroke-width="2" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg><span><b>Look check passed · 5 of 5</b>Contrast, palette, type, stays inside its box, readable at size L.</span></div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 8px; margin-top: auto">
+    <button type="button" style="height: 50px; border: 1px solid #CFCABE; border-radius: 10px; background: #F4F1EA; font-size: 14.5px; color: #1E221F">Discard</button>
+    <button type="button" style="height: 50px; border: 1px solid #CFCABE; border-radius: 10px; background: #F4F1EA; font-size: 14.5px; color: #1E221F">Code</button>
+    <a href="Main.dc.html" style="height: 50px; border-radius: 10px; background: #3D5A47; display: flex; align-items: center; justify-content: center; font-size: 14px; text-decoration: none; color: #FFFFFF; font-weight: 500">Add as experimental</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

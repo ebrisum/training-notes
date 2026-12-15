@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI draft, recipe tier</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D5A47}a:hover{color:#2A4033}
+button{font-family:inherit}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:7px 10px;font-size:13px}
+.kv span:nth-child(odd){color:#686D66}
+.ck{display:flex;gap:8px;font-size:12.5px;line-height:1.4;align-items:flex-start}
+.lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#686D66;margin:18px 0 8px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1160px; box-sizing: border-box; background: #F4F1EA; font-family: Inter, system-ui, sans-serif; color: #1E221F; padding: 18px 16px 20px; display: flex; flex-direction: column">
+  <div style="display: flex; justify-content: space-between; align-items: center; height: 44px">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 6px; font-size: 15px; text-decoration: none; color: #1E221F"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Library</a>
+    <span style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase; padding: 5px 8px; border-radius: 6px; background: #E3E8E1; color: #2A4033">Recipe · safe tier</span>
+  </div>
+  <h1 style="margin: 6px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 400; font-size: 31px">Draft from Claude</h1>
+  <p style="margin: 4px 0 0; font-size: 12.5px; color: #686D66">For Cycling endurance · received 11:32 · expires in 7 days</p>
+
+  <div style="margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #EDE9E0; font-size: 13px; line-height: 1.45; color: #3B403A">
+    <span style="display: block; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: #686D66; margin-bottom: 4px">You asked</span>
+    “Is my power going up at the same heart rate? Make me something for the dashboard.”
+  </div>
+
+  <h2 style="margin: 18px 0 10px; font-size: 19px; font-weight: 600">Power at 135–145 bpm</h2>
+  <div class="kv">
+    <span>Data</span><span>Power · second-by-second</span>
+    <span>Sessions</span><span>Indoor rides, 45 min or longer</span>
+    <span>Only when</span><span>Heart rate 135–145 bpm, ≥ 60 s</span>
+    <span>Measure</span><span>Time-weighted mean</span>
+    <span>Grouped</span><span>Per month · last 180 days</span>
+    <span>Shown as</span><span>Line · large (2 × 2)</span>
+  </div>
+
+  <div class="lab" style="display: flex; justify-content: space-between"><span>Preview with your data</span><span style="text-transform: none; letter-spacing: 0">calculated on this phone</span></div>
+  <div style="background: #FAF8F3; border: 1px solid #DDD8CC; border-radius: 12px; padding: 12px 12px 10px">
+    <svg viewBox="0 0 330 130" style="width: 100%; height: 130px" role="img" aria-label="Power rises from 196 W in July to 218 W in December, with a gap in September">
+      <line x1="28" y1="110" x2="330" y2="110" stroke="#CFCABE"/><line x1="28" y1="60" x2="330" y2="60" stroke="#E4DFD4"/><line x1="28" y1="10" x2="330" y2="10" stroke="#E4DFD4"/>
+      <text x="0" y="113" font-size="9" fill="#686D66">190</text><text x="0" y="63" font-size="9" fill="#686D66">210</text><text x="0" y="13" font-size="9" fill="#686D66">230</text>
+      <polyline points="40,95 96,75" fill="none" stroke="#3D5A47" stroke-width="2"/><polyline points="208,55 264,50 318,40" fill="none" stroke="#3D5A47" stroke-width="2"/>
+      <g fill="#3D5A47"><circle cx="40" cy="95" r="3"/><circle cx="96" cy="75" r="3"/><circle cx="208" cy="55" r="3"/><circle cx="264" cy="50" r="3"/><circle cx="318" cy="40" r="3"/></g>
+      <g font-size="9" fill="#686D66"><text x="32" y="126">Jul</text><text x="88" y="126">Aug</text><text x="142" y="126">Sep</text><text x="198" y="126">Oct</text><text x="254" y="126">Nov</text><text x="306" y="126">Dec</text></g>
+    </svg>
+    <p style="margin: 6px 0 0; font-size: 11.5px; color: #6B4E12; line-height: 1.4">September: no qualifying rides (gap, not zero). 9 of 12 rides had at least 60 s in range.</p>
+  </div>
+
+  <div class="lab">Checked before you see it</div>
+  <div style="display: flex; flex-direction: column; gap: 7px">
+    <div class="ck"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#3D5A47" stroke-width="2" style="flex: none; margin-top: 2px" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg>Recipe is valid and uses installed metrics only</div>
+    <div class="ck"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#3D5A47" stroke-width="2" style="flex: none; margin-top: 2px" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg>Line suits a time series; size L is allowed for it</div>
+    <div class="ck"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#3D5A47" stroke-width="2" style="flex: none; margin-top: 2px" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg>Fits below “Power vs heart rate”, nothing moves</div>
+    <div class="ck"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#686D66" stroke-width="1.6" style="flex: none; margin-top: 2px" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5v.01"/></svg>Claude saw your available metrics and units, not your training records</div>
+  </div>
+
+  <div style="margin-top: 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid #DDD8CC; background: #FAF8F3">
+    <div style="font-size: 13.5px; font-weight: 600">Claude asks for more</div>
+    <p style="margin: 4px 0 10px; font-size: 12.5px; line-height: 1.45; color: #3B403A">Monthly averages of power and heart rate (6 numbers each) to write a better caption. No second-by-second data.</p>
+    <div style="display: flex; gap: 6px">
+      <button type="button" style="flex: 1; height: 40px; border: 1px solid #CFCABE; border-radius: 9px; background: #F4F1EA; font-size: 13px; color: #1E221F">Not now</button>
+      <button type="button" style="flex: 1; height: 40px; border: 1px solid #3D5A47; border-radius: 9px; background: #FAF8F3; font-size: 13px; color: #2A4033; font-weight: 600">Allow once</button>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px; margin-top: auto">
+    <button type="button" style="height: 50px; border: 1px solid #CFCABE; border-radius: 10px; background: #F4F1EA; font-size: 14.5px; color: #1E221F">Discard</button>
+    <a href="Builder.dc.html" style="height: 50px; border: 1px solid #CFCABE; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14.5px; text-decoration: none; color: #1E221F">Edit</a>
+    <a href="Main.dc.html" style="height: 50px; border-radius: 10px; background: #3D5A47; display: flex; align-items: center; justify-content: center; font-size: 14.5px; text-decoration: none; color: #FFFFFF; font-weight: 500">Add to dashboard</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

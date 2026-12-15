@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Visual catalogue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D5A47}a:hover{color:#2A4033}
+.c{background:#FAF8F3;border:1px solid #DDD8CC;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.c svg{width:100%;height:116px;margin-bottom:8px}
+.cn{font-size:15px;font-weight:600}
+.cm{font-size:12.5px;color:#4A4F49;line-height:1.4}
+.sz{font-size:11px;letter-spacing:.04em;color:#2A4033;background:#E3E8E1;padding:3px 7px;border-radius:5px;align-self:flex-start;margin-top:4px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13.5px;border:1px solid #DDD8CC;border-radius:10px;background:#FAF8F3}
+.t th,.t td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #E4DFD4}
+.t thead th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#686D66;font-weight:500;background:#F0EDE5}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.sec{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#3D5A47;font-weight:600}
+.h2{font-family:'Source Serif 4',Georgia,serif;font-weight:400;font-size:28px;margin:6px 0 16px}
+.tf{font-size:13.5px;padding:8px 12px;border-radius:8px;background:#FAF8F3;border:1px solid #DDD8CC}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 2380px; box-sizing: border-box; background: #F4F1EA; font-family: Inter, system-ui, sans-serif; color: #1E221F; padding: 72px">
+  <div class="sec">System · 2 of 3</div>
+  <h1 style="margin: 10px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 400; font-size: 56px; line-height: 1.05">Visual catalogue</h1>
+  <p style="margin: 16px 0 0; font-size: 18px; line-height: 1.5; color: #3B403A; max-width: 900px">Twenty chart parts cover nearly everything a training dashboard needs. Each declares the data shape it accepts and the sizes it can fill, so the builder and the AI only ever offer combinations that work.</p>
+
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 48px">
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><text x="4" y="80" font-size="64" font-family="Inter" fill="#1E221F">52</text><text x="84" y="80" font-size="18" font-family="Inter" fill="#686D66">ms</text></svg><span class="cn">Stat</span><span class="cm">One value: latest, mean, sum, count, max</span><span class="sz">S · W</span></div>
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><text x="4" y="64" font-size="48" font-family="Inter" fill="#1E221F">30.9 h</text><text x="4" y="96" font-size="16" font-family="Inter" fill="#3D5A47">+2.4 h vs previous 28 days</text></svg><span class="cn">Stat + change</span><span class="cm">Value against an equal earlier window</span><span class="sz">S · W</span></div>
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><circle cx="56" cy="58" r="42" fill="none" stroke="#E3E8E1" stroke-width="12"/><path d="M56 16a42 42 0 1 1-40 55" fill="none" stroke="#3D5A47" stroke-width="12"/><text x="120" y="54" font-size="26" font-family="Inter" fill="#1E221F">7.5 h</text><text x="120" y="78" font-size="14" font-family="Inter" fill="#686D66">of 10 h this week</text></svg><span class="cn">Goal ring</span><span class="cm">Progress toward a target the user sets</span><span class="sz">S · W</span></div>
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><text x="0" y="30" font-size="13" font-family="Inter" fill="#686D66">Current</text><rect x="70" y="18" width="200" height="16" rx="3" fill="#3D5A47"/><text x="0" y="72" font-size="13" font-family="Inter" fill="#686D66">Previous</text><rect x="70" y="60" width="184" height="16" rx="3" fill="#8FA594"/></svg><span class="cn">Compare</span><span class="cm">Two to four values side by side</span><span class="sz">W · T</span></div>
+
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><line x1="0" y1="108" x2="288" y2="108" stroke="#CFCABE"/><polyline points="4,92 40,80 76,84 112,62 148,66 184,48 220,52 284,24" fill="none" stroke="#3D5A47" stroke-width="2.4"/><line x1="0" y1="40" x2="288" y2="40" stroke="#A9822F" stroke-dasharray="5 4"/></svg><span class="cn">Line</span><span class="cm">One or two metrics over time, optional goal line</span><span class="sz">W · L · XL</span></div>
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><line x1="0" y1="108" x2="288" y2="108" stroke="#CFCABE"/><g fill="#3D5A47"><rect x="6" y="56" width="26" height="52"/><rect x="42" y="44" width="26" height="64"/><rect x="78" y="62" width="26" height="46"/><rect x="114" y="30" width="26" height="78"/><rect x="150" y="38" width="26" height="70"/><rect x="186" y="20" width="26" height="88"/></g><rect x="222" y="72" width="26" height="36" fill="none" stroke="#3D5A47" stroke-dasharray="4 3"/></svg><span class="cn">Bars per period</span><span class="cm">Totals per day, week or month; partial period dashed</span><span class="sz">W · L · XL</span></div>
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><polyline points="4,80 24,60 44,88 64,52 84,74 104,44 124,70 144,40 164,62 184,36 204,58 224,30 244,50 284,28" fill="none" stroke="#B7C3B9" stroke-width="1.6"/><polyline points="4,76 64,68 124,58 184,48 244,42 284,36" fill="none" stroke="#3D5A47" stroke-width="2.6"/></svg><span class="cn">Rolling mean</span><span class="cm">Daily values with a 7- or 28-day mean on top</span><span class="sz">W · L · XL</span></div>
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><path d="M4 108 50 96 96 80 142 66 188 46 220 38V108Z" fill="#DCE3DC"/><polyline points="4,108 50,96 96,80 142,66 188,46 220,38" fill="none" stroke="#3D5A47" stroke-width="2.4"/><polyline points="4,108 284,20" fill="none" stroke="#A9822F" stroke-dasharray="5 4"/></svg><span class="cn">Cumulative vs plan</span><span class="cm">Running total against a planned line</span><span class="sz">W · L</span></div>
+
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><g><rect x="0" y="16" width="56" height="26" fill="#C9D3CA"/><rect x="56" y="16" width="100" height="26" fill="#8FA594"/><rect x="156" y="16" width="80" height="26" fill="#5C7764"/><rect x="236" y="16" width="52" height="26" fill="#2F4838"/><rect x="0" y="62" width="90" height="26" fill="#C9D3CA"/><rect x="90" y="62" width="110" height="26" fill="#8FA594"/><rect x="200" y="62" width="64" height="26" fill="#5C7764"/><rect x="264" y="62" width="24" height="26" fill="#2F4838"/></g></svg><span class="cn">Time in zones</span><span class="cm">Share of time per zone, per session or period</span><span class="sz">W · L</span></div>
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><line x1="0" y1="108" x2="288" y2="108" stroke="#CFCABE"/><g fill="#3D5A47"><rect x="10" y="88" width="28" height="20"/><rect x="42" y="64" width="28" height="44"/><rect x="74" y="30" width="28" height="78"/><rect x="106" y="14" width="28" height="94"/><rect x="138" y="36" width="28" height="72"/><rect x="170" y="62" width="28" height="46"/><rect x="202" y="84" width="28" height="24"/><rect x="234" y="98" width="28" height="10"/></g></svg><span class="cn">Histogram</span><span class="cm">How often each value occurs (e.g. cadence)</span><span class="sz">W · L</span></div>
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><line x1="20" y1="58" x2="268" y2="58" stroke="#686D66" stroke-width="1.5"/><line x1="20" y1="46" x2="20" y2="70" stroke="#686D66" stroke-width="1.5"/><line x1="268" y1="46" x2="268" y2="70" stroke="#686D66" stroke-width="1.5"/><rect x="88" y="36" width="112" height="44" fill="#DCE3DC" stroke="#3D5A47" stroke-width="1.5"/><line x1="140" y1="36" x2="140" y2="80" stroke="#3D5A47" stroke-width="3"/></svg><span class="cn">Range</span><span class="cm">Spread: min, middle half, median, max</span><span class="sz">S · W</span></div>
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><g fill="none" stroke-width="1.6"><circle cx="24" cy="96" r="5" stroke="#B7C3B9"/><circle cx="56" cy="80" r="5" stroke="#B7C3B9"/><circle cx="84" cy="88" r="5" stroke="#8FA594"/><circle cx="110" cy="66" r="5" stroke="#8FA594"/><circle cx="144" cy="58" r="5" stroke="#5C7764"/><circle cx="172" cy="62" r="5" stroke="#5C7764"/><circle cx="206" cy="38" r="5" stroke="#3D5A47"/><circle cx="236" cy="30" r="5" stroke="#2A4033"/><circle cx="262" cy="20" r="5" stroke="#2A4033"/></g><line x1="12" y1="102" x2="276" y2="16" stroke="#A9822F" stroke-dasharray="5 4"/></svg><span class="cn">Scatter + trend</span><span class="cm">Two metrics per session, coloured by time</span><span class="sz">L · XL</span></div>
+
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><g fill="#3D5A47"><rect x="0" y="4" width="34" height="30" rx="4"/><rect x="40" y="4" width="34" height="30" rx="4" opacity=".35"/><rect x="80" y="4" width="34" height="30" rx="4" opacity=".7"/><rect x="120" y="4" width="34" height="30" rx="4" opacity=".15"/><rect x="160" y="4" width="34" height="30" rx="4"/><rect x="200" y="4" width="34" height="30" rx="4" opacity=".5"/><rect x="240" y="4" width="34" height="30" rx="4" opacity=".15"/><rect x="0" y="42" width="34" height="30" rx="4" opacity=".5"/><rect x="40" y="42" width="34" height="30" rx="4"/><rect x="80" y="42" width="34" height="30" rx="4" opacity=".15"/><rect x="120" y="42" width="34" height="30" rx="4" opacity=".8"/><rect x="160" y="42" width="34" height="30" rx="4" opacity=".35"/><rect x="200" y="42" width="34" height="30" rx="4"/><rect x="240" y="42" width="34" height="30" rx="4" opacity=".6"/><rect x="0" y="80" width="34" height="30" rx="4" opacity=".15"/><rect x="40" y="80" width="34" height="30" rx="4" opacity=".6"/><rect x="80" y="80" width="34" height="30" rx="4"/></g></svg><span class="cn">Calendar heat</span><span class="cm">One value per day: load, hours, sleep</span><span class="sz">W · L · XL</span></div>
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><polyline points="0,80 60,80 60,40 120,40 120,80 140,80 140,40 200,40 200,80 220,80 220,40 288,40" fill="none" stroke="#3D5A47" stroke-width="2"/><polyline points="0,96 60,90 120,80 140,82 200,70 220,72 288,62" fill="none" stroke="#A9822F" stroke-width="1.8"/><circle cx="168" cy="20" r="9" fill="#F1E4C6"/><text x="164" y="25" font-size="12" font-family="Inter" fill="#6B4E12">1</text><line x1="168" y1="29" x2="168" y2="70" stroke="#A9822F" stroke-dasharray="3 3"/></svg><span class="cn">Session story</span><span class="cm">One session’s streams with numbered moments</span><span class="sz">W · L · XL</span></div>
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><line x1="0" y1="108" x2="288" y2="108" stroke="#CFCABE"/><path d="M4 12C30 40 60 58 100 70S200 86 284 92" fill="none" stroke="#3D5A47" stroke-width="2.4"/><path d="M4 22C30 48 60 64 100 76S200 92 284 98" fill="none" stroke="#8FA594" stroke-width="1.8" stroke-dasharray="5 4"/><g font-size="11" font-family="Inter" fill="#686D66"><text x="4" y="104">5 s</text><text x="96" y="104">5 min</text><text x="240" y="104">60 min</text></g></svg><span class="cn">Best efforts curve</span><span class="cm">Best power or pace for each duration, vs earlier</span><span class="sz">L · XL</span></div>
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><rect x="0" y="0" width="288" height="116" rx="8" fill="#EDE9E0"/><path d="M30 92C70 20 110 100 150 54S240 30 262 22" fill="none" stroke="#3D5A47" stroke-width="3"/><circle cx="30" cy="92" r="5" fill="#3D5A47"/><circle cx="262" cy="22" r="5" fill="none" stroke="#3D5A47" stroke-width="2"/></svg><span class="cn">Route map</span><span class="cm">GPS track, optionally coloured by a metric</span><span class="sz">W · L · GPS only</span></div>
+
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><g font-size="12" font-family="Inter"><text x="0" y="16" fill="#686D66">LAP</text><text x="110" y="16" fill="#686D66">TIME</text><text x="190" y="16" fill="#686D66">POWER</text><line x1="0" y1="26" x2="288" y2="26" stroke="#DDD8CC"/><text x="0" y="48" fill="#1E221F">Block 1</text><text x="110" y="48" fill="#1E221F">15:00</text><text x="190" y="48" fill="#1E221F">238 W</text><text x="0" y="76" fill="#1E221F">Block 2</text><text x="110" y="76" fill="#1E221F">15:00</text><text x="190" y="76" fill="#1E221F">240 W</text><text x="0" y="104" fill="#1E221F">Block 3</text><text x="110" y="104" fill="#1E221F">15:00</text><text x="190" y="104" fill="#1E221F">236 W</text></g></svg><span class="cn">Table</span><span class="cm">Laps, records, top sessions; 3 columns on phone</span><span class="sz">W · L · XL</span></div>
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><g font-size="13" font-family="Inter"><text x="0" y="20" fill="#686D66">Thu 3 Dec</text><text x="0" y="40" fill="#1E221F">Third block got hard at minute 10.</text><rect x="0" y="56" width="74" height="24" rx="12" fill="#E3E8E1"/><text x="12" y="72" fill="#2A4033">sweetspot</text><rect x="80" y="56" width="54" height="24" rx="12" fill="#E3E8E1"/><text x="92" y="72" fill="#2A4033">RPE 7</text><text x="0" y="104" fill="#686D66">Tag counts · 90 days</text></g></svg><span class="cn">Notes &amp; tags</span><span class="cm">Latest notes, tag counts, RPE next to load</span><span class="sz">W · L</span></div>
+    <div class="c"><svg viewBox="0 0 288 116" aria-hidden="true"><g fill="none" stroke="#3D5A47" stroke-width="1.8"><rect x="0" y="0" width="88" height="52" rx="6" stroke="#DDD8CC" stroke-width="1"/><polyline points="6,44 30,30 54,34 82,12"/><rect x="100" y="0" width="88" height="52" rx="6" stroke="#DDD8CC" stroke-width="1"/><polyline points="106,40 130,36 154,22 182,18"/><rect x="200" y="0" width="88" height="52" rx="6" stroke="#DDD8CC" stroke-width="1"/><polyline points="206,30 230,38 254,26 282,30"/></g><g font-size="11" font-family="Inter" fill="#686D66"><text x="4" y="70">Swim</text><text x="104" y="70">Bike</text><text x="204" y="70">Run</text></g></svg><span class="cn">Small multiples</span><span class="cm">Same chart repeated per sport or tag (max 6)</span><span class="sz">L · XL</span></div>
+    <div class="c" style="border: 1.5px dashed #A9822F; background: #FBF6EA"><svg viewBox="0 0 288 116" aria-hidden="true"><g fill="none" stroke="#A9822F" stroke-width="1.6" stroke-dasharray="5 4"><rect x="2" y="2" width="284" height="112" rx="8"/></g><text x="144" y="64" text-anchor="middle" font-size="14" font-family="Inter" fill="#6B4E12">Anything else</text></svg><span class="cn">Sandbox visual</span><span class="cm">AI-written drawing code, app-styled, approved data only</span><span class="sz" style="background: #F1E4C6; color: #6B4E12">L · XL · experimental</span></div>
+  </div>
+
+  <div style="margin-top: 64px">
+    <div class="sec">Data shape → visual</div>
+    <h2 class="h2">Only sensible combinations are offered</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width: 22%">Data shape</th><th scope="col" style="width: 26%">Example</th><th scope="col" style="width: 30%">Offered visuals</th><th scope="col" style="width: 22%">Not offered</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">One value</th><td>HRV 28-day mean</td><td>Stat, stat + change, goal ring</td><td>Line, scatter</td></tr>
+        <tr><th scope="row">Value per period</th><td>Hours per week</td><td>Bars, line, rolling mean, cumulative, calendar</td><td>Histogram, map</td></tr>
+        <tr><th scope="row">Spread of samples</th><td>Cadence during rides</td><td>Histogram, range, time in zones</td><td>Cumulative</td></tr>
+        <tr><th scope="row">Two metrics per session</th><td>Power vs heart rate</td><td>Scatter + trend, line (two series)</td><td>Goal ring, stat</td></tr>
+        <tr><th scope="row">One session’s streams</th><td>Sweetspot 3 × 15</td><td>Session story, lap table, time in zones</td><td>Calendar</td></tr>
+        <tr><th scope="row">Best per duration</th><td>Best 5 s to 60 min power</td><td>Best efforts curve, table</td><td>Bars</td></tr>
+        <tr><th scope="row">Track</th><td>Long ride on the dike</td><td>Route map</td><td>Everything else</td></tr>
+        <tr><th scope="row">Categories &amp; text</th><td>Tags, RPE, notes</td><td>Notes &amp; tags, calendar, colour-by</td><td>Line</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top: 48px">
+    <div class="sec">Calculations</div>
+    <h2 class="h2">Building blocks for any recipe</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <span class="tf">Sum</span><span class="tf">Mean</span><span class="tf">Time-weighted mean</span><span class="tf">Median</span><span class="tf">Min / max</span><span class="tf">Count</span><span class="tf">Percentile</span><span class="tf">Rolling 7 / 28 / 42 days</span><span class="tf">Change vs previous window</span><span class="tf">Ratio (A ÷ B, e.g. W/bpm)</span><span class="tf">Decoupling (1st vs 2nd half)</span><span class="tf">Time in range</span><span class="tf">Best effort over duration</span><span class="tf">Only when (condition on another metric)</span><span class="tf">Group by day / week / month / session / tag</span><span class="tf">Compare to goal or plan</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2380}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

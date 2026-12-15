@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit dashboard on tablet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D5A47}a:hover{color:#2A4033}
+button{font-family:inherit}
+.m{background:#FAF8F3;border:1px solid #DDD8CC;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.mt{font-size:12px;font-weight:600}.ms{font-size:10.5px;color:#686D66;margin-top:1px}
+.pal{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 8px;border-radius:8px;font-size:13px;color:#1E221F;border:0;background:transparent;width:100%;text-align:left}
+.ik{width:26px;height:26px;border-radius:6px;background:#E3E8E1;display:flex;align-items:center;justify-content:center;flex:none}
+.pk{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#686D66;margin:14px 8px 4px}
+.ir{display:grid;grid-template-columns:96px 1fr;gap:4px 8px;font-size:12.5px;padding:8px 0;border-top:1px solid #E4DFD4}
+.ir span:first-child{color:#686D66}
+</style>
+</helmet>
+<div style="width: 1194px; height: 834px; box-sizing: border-box; background: #F4F1EA; font-family: Inter, system-ui, sans-serif; color: #1E221F; display: flex; flex-direction: column">
+  <div style="height: 64px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 20px; border-bottom: 1px solid #DDD8CC">
+    <a href="#" style="font-size: 14px; text-decoration: none; color: #1E221F">‹ Journal</a>
+    <h1 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 400; font-size: 24px">Cycling endurance</h1>
+    <span style="font-size: 12px; padding: 5px 9px; border-radius: 999px; background: #E3E8E1; color: #2A4033">Cycling · last 90 days · all devices</span>
+    <span style="flex: 1"></span>
+    <span style="display: flex; background: #E9E5DC; border-radius: 8px; padding: 2px">
+      <button type="button" style="height: 34px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; font-size: 12.5px; color: #3B403A">Phone · 2 col</button>
+      <button type="button" style="height: 34px; padding: 0 12px; border: 0; border-radius: 6px; background: #FAF8F3; font-size: 12.5px; font-weight: 600; color: #1E221F">Tablet · 4 col</button>
+    </span>
+    <button type="button" style="height: 40px; padding: 0 12px; border: 0; background: transparent; font-size: 13px; color: #1E221F">Undo</button>
+    <button type="button" style="height: 40px; padding: 0 18px; border: 0; border-radius: 9px; background: #3D5A47; font-size: 13.5px; color: #fff; font-weight: 500">Done</button>
+  </div>
+
+  <div style="flex: 1; display: flex; min-height: 0">
+    <div style="width: 220px; flex: none; border-right: 1px solid #DDD8CC; padding: 12px 10px; box-sizing: border-box">
+      <div style="height: 36px; border: 1px solid #DDD8CC; border-radius: 8px; background: #FAF8F3; display: flex; align-items: center; padding: 0 10px; font-size: 12.5px; color: #686D66">Search visuals</div>
+      <div class="pk">Drag onto the grid</div>
+      <button type="button" class="pal"><span class="ik"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><text x="1" y="13" font-size="12" font-family="Inter" fill="#2A4033">42</text></svg></span>Numbers</button>
+      <button type="button" class="pal"><span class="ik"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#2A4033" stroke-width="1.6" aria-hidden="true"><polyline points="1,13 5,8 9,10 15,3"/></svg></span>Trends</button>
+      <button type="button" class="pal"><span class="ik"><svg width="14" height="14" viewBox="0 0 16 16" fill="#2A4033" aria-hidden="true"><rect x="1" y="5" width="4" height="6"/><rect x="6" y="5" width="6" height="6" opacity=".6"/><rect x="12" y="5" width="3" height="6" opacity=".3"/></svg></span>Zones &amp; distribution</button>
+      <button type="button" class="pal"><span class="ik"><svg width="14" height="14" viewBox="0 0 16 16" fill="#2A4033" aria-hidden="true"><circle cx="3" cy="12" r="1.6"/><circle cx="7" cy="8" r="1.6"/><circle cx="12" cy="4" r="1.6"/><circle cx="10" cy="9" r="1.6"/></svg></span>Relationships</button>
+      <button type="button" class="pal"><span class="ik"><svg width="14" height="14" viewBox="0 0 16 16" fill="#2A4033" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1" opacity=".4"/><rect x="1" y="9" width="6" height="6" rx="1" opacity=".6"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></span>Calendar &amp; sessions</button>
+      <button type="button" class="pal"><span class="ik"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#2A4033" stroke-width="1.6" aria-hidden="true"><path d="M2 13C5 3 9 13 14 3"/></svg></span>Route &amp; map</button>
+      <button type="button" class="pal"><span class="ik"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#2A4033" stroke-width="1.6" aria-hidden="true"><path d="M3 3h10M3 7h10M3 11h6"/></svg></span>Notes &amp; tags</button>
+      <div class="pk">Waiting for you</div>
+      <a href="AIDraft.dc.html" class="pal" style="text-decoration: none"><span class="ik" style="background: #F1E4C6"><svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="#7A5A16" stroke-width="1.6" aria-hidden="true"><path d="M9 2v3M9 13v3M2 9h3M13 9h3"/></svg></span>AI drafts<span style="margin-left: auto; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #F1E4C6; color: #6B4E12">2</span></a>
+      <a href="Builder.dc.html" class="pal" style="text-decoration: none"><span class="ik"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#2A4033" stroke-width="1.6" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></span>Build from a metric</a>
+    </div>
+
+    <div style="flex: 1; min-width: 0; padding: 14px 24px; box-sizing: border-box">
+      <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: #686D66; margin-bottom: 8px"><span>4 columns · rows of 84 px · 10 px gaps</span><span>The phone shows the same order in 2 columns</span></div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 84px; gap: 10px; grid-auto-flow: row dense">
+        <div class="m" style="grid-column: span 2; grid-row: span 2"><span class="mt">Weekly cycling volume</span><span class="ms">Hours per week · last 90 days</span>
+          <svg viewBox="0 0 300 100" preserveAspectRatio="none" style="width: 100%; flex: 1; margin-top: 8px" aria-hidden="true"><line x1="0" y1="99" x2="300" y2="99" stroke="#CFCABE" vector-effect="non-scaling-stroke"/><g fill="#3D5A47"><rect x="4" y="40" width="16" height="59"/><rect x="28" y="34" width="16" height="65"/><rect x="52" y="48" width="16" height="51"/><rect x="76" y="26" width="16" height="73"/><rect x="100" y="20" width="16" height="79"/><rect x="124" y="46" width="16" height="53"/><rect x="148" y="18" width="16" height="81"/><rect x="172" y="14" width="16" height="85"/><rect x="196" y="38" width="16" height="61"/><rect x="220" y="12" width="16" height="87"/><rect x="244" y="6" width="16" height="93"/><rect x="268" y="24" width="16" height="75"/></g></svg></div>
+        <div class="m"><span class="ms" style="text-transform: uppercase; letter-spacing: .05em">Sessions this week</span><span style="margin-top: auto; font-size: 26px; font-weight: 500">3 <span style="font-size: 11px; color: #686D66; font-weight: 400">Mon–Thu</span></span></div>
+        <div class="m"><span class="ms" style="text-transform: uppercase; letter-spacing: .05em">HRV · 28-day mean</span><span style="margin-top: auto; font-size: 26px; font-weight: 500">52 <span style="font-size: 11px; color: #686D66; font-weight: 400">ms</span></span></div>
+        <div class="m" style="grid-row: span 2"><span class="mt">Aerobic efficiency</span><span class="ms">Indoor rides ≥ 45 min</span><span style="font-size: 22px; font-weight: 500; margin-top: 8px">1.48 <span style="font-size: 11px; color: #686D66; font-weight: 400">W/bpm</span></span><svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width: 100%; flex: 1" aria-hidden="true"><polyline points="0,34 10,28 18,31 28,22 36,25 46,18 56,20 66,13 76,15 86,9 100,5" fill="none" stroke="#3D5A47" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></div>
+        <div class="m" style="grid-row: span 2"><span class="mt">Bike hours</span><span class="ms">Equal 28-day windows</span><span class="ms" style="margin-top: 10px">Current</span><span style="font-size: 22px; font-weight: 500">30.9 h</span><span class="ms" style="margin-top: 6px">Previous</span><span style="font-size: 22px; font-weight: 500; color: #4A4F49">28.5 h</span></div>
+        <div class="m" style="grid-column: span 2; grid-row: span 2; border: 2px solid #3D5A47; box-shadow: 0 0 0 4px rgba(61,90,71,.16)"><span class="mt">Power vs heart rate</span><span class="ms">Session averages · indoor rides ≥ 45 min · 22 sessions</span>
+          <svg viewBox="0 0 300 120" style="width: 100%; flex: 1; margin-top: 6px" aria-hidden="true"><line x1="20" y1="110" x2="300" y2="110" stroke="#CFCABE"/><g fill="none" stroke-width="1.4"><circle cx="40" cy="100" r="3.5" stroke="#B7C3B9"/><circle cx="58" cy="86" r="3.5" stroke="#B7C3B9"/><circle cx="70" cy="80" r="3.5" stroke="#B7C3B9"/><circle cx="92" cy="90" r="3.5" stroke="#8FA594"/><circle cx="104" cy="72" r="3.5" stroke="#8FA594"/><circle cx="120" cy="66" r="3.5" stroke="#8FA594"/><circle cx="150" cy="70" r="3.5" stroke="#5C7764"/><circle cx="166" cy="56" r="3.5" stroke="#5C7764"/><circle cx="200" cy="44" r="3.5" stroke="#3D5A47"/><circle cx="220" cy="36" r="3.5" stroke="#3D5A47"/><circle cx="236" cy="30" r="3.5" stroke="#2A4033"/><circle cx="252" cy="34" r="3.5" stroke="#2A4033"/><circle cx="270" cy="22" r="3.5" stroke="#2A4033"/></g><line x1="30" y1="104" x2="290" y2="22" stroke="#A9822F" stroke-dasharray="4 3"/></svg>
+</div>
+        <div style="grid-column: span 2; grid-row: span 2; border: 1.5px dashed #A9822F; background: #FBF6EA; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 10px"><span style="font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: #6B4E12">Draft placement · 2 × 2</span><span style="font-size: 13px; font-weight: 600">Power at 135–145 bpm</span><a href="AIDraft.dc.html" style="font-size: 12.5px">Review draft</a></div>
+        <div class="m" style="grid-column: span 2"><span class="mt">Time in power zones · this week</span><svg viewBox="0 0 300 16" preserveAspectRatio="none" style="width: 100%; height: 16px; margin-top: 10px" aria-hidden="true"><rect x="0" y="0" width="70" height="16" fill="#C9D3CA"/><rect x="70" y="0" width="110" height="16" fill="#8FA594"/><rect x="180" y="0" width="80" height="16" fill="#5C7764"/><rect x="260" y="0" width="40" height="16" fill="#2F4838"/></svg><span class="ms" style="margin-top: 6px">Z1 23% · Z2 37% · Z3 27% · Z4 13%</span></div>
+        <div style="grid-column: span 2; border: 1.5px dashed #BDB7A8; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 12.5px; color: #4A4F49">Drop here · 2 × 1 free</div>
+      </div>
+    </div>
+
+    <div style="width: 280px; flex: none; border-left: 1px solid #DDD8CC; padding: 14px 16px; box-sizing: border-box; display: flex; flex-direction: column">
+      <span style="font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #686D66">Selected</span>
+      <span style="font-size: 16px; font-weight: 600; margin-top: 2px">Power vs heart rate</span>
+      <span style="font-size: 12px; color: #686D66; margin-bottom: 10px">Scatter · recipe module</span>
+      <div class="ir"><span>X axis</span><span>Heart rate · session mean</span></div>
+      <div class="ir"><span>Y axis</span><span>Power · session mean</span></div>
+      <div class="ir"><span>Points</span><span>Indoor rides ≥ 45 min (22)</span></div>
+      <div class="ir"><span>Colour by</span><span>Month · light to dark</span></div>
+      <div class="ir"><span>Trend line</span><span>On · straight fit</span></div>
+      <div class="ir"><span>Axes</span><span>Start at data, not zero</span></div>
+      <div style="font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #686D66; margin: 12px 0 6px">Size</div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px">
+        <span style="height: 34px; border-radius: 7px; border: 1px dashed #D4CFC3; background: #EEEBE3; color: #8F928A; font-size: 12px; display: flex; align-items: center; justify-content: center">S</span>
+        <span style="height: 34px; border-radius: 7px; border: 1px dashed #D4CFC3; background: #EEEBE3; color: #8F928A; font-size: 12px; display: flex; align-items: center; justify-content: center">W</span>
+        <span style="height: 34px; border-radius: 7px; border: 1px solid #3D5A47; background: #3D5A47; color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">L</span>
+        <span style="height: 34px; border-radius: 7px; border: 1px solid #CFCABE; background: #FAF8F3; color: #1E221F; font-size: 12px; display: flex; align-items: center; justify-content: center">XL</span>
+      </div>
+      <p style="margin: 6px 0 0; font-size: 11.5px; color: #686D66; line-height: 1.4">Scatter needs at least 2 × 2. XL (4 × 2) exists on tablet only; the phone shows it as L.</p>
+      <div style="display: flex; gap: 6px; margin-top: auto">
+        <a href="Builder.dc.html" style="flex: 1; height: 40px; border: 1px solid #CFCABE; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12.5px; text-decoration: none; color: #1E221F">Edit recipe</a>
+        <button type="button" style="flex: 1; height: 40px; border: 1px solid #CFCABE; border-radius: 8px; background: transparent; font-size: 12.5px; color: #1E221F">Duplicate</button>
+        <button type="button" style="height: 40px; padding: 0 8px; border: 0; background: transparent; font-size: 12.5px; color: #9B3B2E">Remove</button>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1194,"height":834}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

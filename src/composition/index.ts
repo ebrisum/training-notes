@@ -42,6 +42,7 @@ import {
 } from "../domain/personalDashboards";
 import { FileRevisionStore } from "../infrastructure/FileRevisionStore";
 import { ExpoRecipeFiles } from "../infrastructure/ExpoRecipeFiles";
+import { ExpoDesignerFiles } from "../infrastructure/ExpoDesignerFiles";
 import { IncludedRecipeSource } from "../infrastructure/IncludedRecipeSource";
 import { developmentEntries } from "./developmentData";
 import { resolveStorageConfiguration } from "./runtimeOptions";
@@ -51,6 +52,8 @@ import { ExpoCalendarFiles } from "../infrastructure/ExpoCalendarFiles";
 import { GoogleCalendarAdapter } from "../infrastructure/GoogleCalendarAdapter";
 import { emptySessionStudio, parseSessionStudio, SessionStudioService } from "../application/SessionStudioService";
 import { ExpoLoopRouter } from "../infrastructure/ExpoLoopRouter";
+import { DesignerService } from "../application/DesignerService";
+import { migrateToDesigner, parseDesignerSnapshot } from "../domain/designer";
 
 /** Sole native composition root; native adapter loading is captured by startup/retry UI. */
 async function createRuntime() {
@@ -156,6 +159,22 @@ async function createRuntime() {
       ids,
       () => recipes.list(),
     );
+    const designerFiles = new FileRevisionStore(
+      new ExpoFileStore(`${path}/dashboard-designer`),
+      async () => migrateToDesigner(await personalDashboardFiles.load().catch(() => null), clock.now()),
+      parseDesignerSnapshot,
+    );
+    const designer = new DesignerService(
+      {
+        load: () => designerFiles.load(),
+        save: async (snapshot, revision) => {
+          requirePersonalMode();
+          await designerFiles.save(snapshot, revision);
+        },
+      },
+      repository,
+      clock,
+    );
     const training = new TrainingService(automation.getPlanStore(), clock, ids);
     const recipeFiles = new FileRevisionStore(
       new ExpoFileStore(`${path}/recipes`),
@@ -242,6 +261,8 @@ async function createRuntime() {
       thresholdRules,
       automation,
       personalDashboards,
+      designer,
+      designerFiles: new ExpoDesignerFiles(),
       recipes,
       recipeCollection: new RecipeCollectionService(
         new IncludedRecipeSource(),

@@ -17,6 +17,7 @@ import type {
 } from "../contracts";
 import type { MetricOutputPort, MetricPort } from "../contracts/metrics";
 import type { PersonalDashboardPort } from "../contracts/personalDashboards";
+import type { DesignerFilePort, DesignerPort } from "../contracts/designer";
 import type { AutomationPort } from "../contracts/automation";
 import type { RecipeFilePort, RecipePort } from "../contracts/recipeInstallation";
 import type { IncludedRecipePort } from "../contracts/recipeCollection";
@@ -41,6 +42,8 @@ export interface AppRuntime {
   readonly metrics: MetricPort;
   readonly outputs: MetricOutputPort;
   readonly personalDashboards: PersonalDashboardPort;
+  readonly designer: DesignerPort;
+  readonly designerFiles?: DesignerFilePort | undefined;
   readonly automation: AutomationPort;
   readonly recipes: RecipePort;
   readonly recipeCollection: IncludedRecipePort;

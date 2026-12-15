@@ -29,3 +29,17 @@ Read [the control-first specification](docs/source/CONTROL_FIRST_SPEC.md) as the
 Preserve original measurements and make their coverage visible. Let athletes choose their presentation, experiment with reproducible calculations and define reviewable rules. Make external data flows opt-in with clear destinations and field scope. Keep guidance and AI proposals under the athlete's control. Read [Calendar, session maps and Settings](docs/CALENDAR_MAPS_SETTINGS.md) before changing this area.
 
 Read [Session Studio](docs/SESSION_STUDIO.md) before changing recording setup, route recommendations or live/review fields. Route hints require a routing result before display as a generated street route. Preserve original recorded geometry and explicit gaps.
+
+## Dashboard designer
+
+Read [the implementation record](docs/DASHBOARD_DESIGNER.md) before changing this area.
+
+- Spec: docs/dashboard-designer/SPEC.md is the source of truth. Visual reference: docs/dashboard-designer/screens/*.dc.html (reference markup only, never ship it).
+- Users decide what a dashboard shows; the app decides how it looks. Never let a recipe, template or AI draft set colours, fonts, spacing or CSS.
+- A dashboard is an ordered list of modules with size keys (S, W, T, L, XL). Never store x/y coordinates.
+- All colours, type and spacing come from the theme built from docs/dashboard-designer/tokens.json. No hard-coded hex values in components.
+- Every module (manual, template, AI) goes through the same validator (SPEC §6) and renderer.
+- Gaps in data are null and drawn as gaps, never as zero.
+- AI/MCP can only create drafts. Nothing installs without the user tapping Add.
+- Calculations run on the device. MCP tools above permission level 0 must ask the user.
+- Every new calculation, visual or validation rule needs unit tests.

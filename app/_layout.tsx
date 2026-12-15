@@ -5,6 +5,8 @@ import { useFonts } from "expo-font";
 import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
 import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
 import { Lora_400Regular } from "@expo-google-fonts/lora/400Regular";
+import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
+import { SourceSerif4_400Regular } from "@expo-google-fonts/source-serif-4/400Regular";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppProvider } from "../src/presentation";
 import { FontProvider, useTheme } from "../src/design-system";
@@ -14,6 +16,8 @@ export default function RootLayout() {
     Inter_400Regular,
     Inter_500Medium,
     Lora_400Regular,
+    Inter_600SemiBold,
+    SourceSerif4_400Regular,
   });
   const theme = useTheme();
   return (
@@ -40,6 +44,14 @@ export default function RootLayout() {
             <Stack.Screen name="settings-detail" />
             <Stack.Screen name="session-map" />
             <Stack.Screen name="journal-files" />
+            <Stack.Screen name="designer" />
+            <Stack.Screen name="designer-add" />
+            <Stack.Screen name="designer-builder" />
+            <Stack.Screen name="designer-draft" />
+            <Stack.Screen name="designer-templates" />
+            <Stack.Screen name="designer-ai" />
+            <Stack.Screen name="designer-gallery" />
+            <Stack.Screen name="dashboards-classic" />
           </Stack>
         </AppProvider>
       </FontProvider>

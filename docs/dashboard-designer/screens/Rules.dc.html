@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rules and boundaries</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D5A47}a:hover{color:#2A4033}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13.5px;border:1px solid #DDD8CC;border-radius:10px;background:#FAF8F3}
+.t th,.t td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #E4DFD4}
+.t thead th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#686D66;font-weight:500;background:#F0EDE5}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.sec{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#3D5A47;font-weight:600}
+.h2{font-family:'Source Serif 4',Georgia,serif;font-weight:400;font-size:28px;margin:6px 0 14px}
+.li{font-size:14px;line-height:1.5;color:#2B302C;margin:0 0 8px}
+.st{background:#FAF8F3;border:1px solid #DDD8CC;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px;min-height:128px;box-sizing:border-box}
+.stn{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#686D66}
+.sw{display:flex;flex-direction:column;gap:6px;font-size:12px}
+.sw span:first-child{height:48px;border-radius:8px;border:1px solid #DDD8CC}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 2160px; box-sizing: border-box; background: #F4F1EA; font-family: Inter, system-ui, sans-serif; color: #1E221F; padding: 72px">
+  <div class="sec">System · 1 of 3</div>
+  <h1 style="margin: 10px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 400; font-size: 56px; line-height: 1.05">Rules &amp; boundaries</h1>
+  <p style="margin: 16px 0 0; font-size: 18px; line-height: 1.5; color: #3B403A; max-width: 860px">Users decide what a dashboard shows. The app decides how it looks. Every module follows these rules, whether it was built by hand, came from a template, or was drafted by an AI through MCP.</p>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; margin-top: 56px">
+    <div>
+      <div class="sec">01 · Grid</div>
+      <h2 class="h2">One ordered list, two grids</h2>
+      <p class="li">A dashboard is stored as an ordered list of modules, each with a size key. The phone packs it into 2 columns, the tablet into 4. There are no x/y coordinates, so nothing can overlap and every layout works on both.</p>
+      <table class="t" style="margin-top: 14px">
+        <thead><tr><th scope="col" style="width: 14%">Size</th><th scope="col" style="width: 18%">Phone</th><th scope="col" style="width: 18%">Tablet</th><th scope="col" style="width: 50%">Typical visuals</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="font-weight: 600">S</th><td>1 × 1</td><td>1 × 1</td><td>Stat, goal ring, range</td></tr>
+          <tr><th scope="row" style="font-weight: 600">W</th><td>2 × 1</td><td>2 × 1</td><td>Stat + change, zone bar, compare, sparkline</td></tr>
+          <tr><th scope="row" style="font-weight: 600">T</th><td>1 × 2</td><td>1 × 2</td><td>Compare, stat + trend</td></tr>
+          <tr><th scope="row" style="font-weight: 600">L</th><td>2 × 2</td><td>2 × 2</td><td>Line, bars, histogram, scatter, calendar, map, session story</td></tr>
+          <tr><th scope="row" style="font-weight: 600">XL</th><td>shown as L</td><td>4 × 2</td><td>Same as L, plus tables with more than 3 columns</td></tr>
+        </tbody>
+      </table>
+      <p class="li" style="margin-top: 14px">Row height 84 px, gaps 8 px (phone) and 10 px (tablet). At most 24 modules and 2 XL per dashboard. Empty cells become drop targets, never blank holes.</p>
+    </div>
+
+    <div>
+      <div class="sec">02 · Anatomy</div>
+      <h2 class="h2">Every module has the same frame</h2>
+      <div style="display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start">
+        <div style="background: #FAF8F3; border: 1px solid #DDD8CC; border-radius: 10px; padding: 12px; height: 200px; box-sizing: border-box; display: flex; flex-direction: column; position: relative">
+          <span style="font-size: 12.5px; font-weight: 600">① Aerobic efficiency</span>
+          <span style="font-size: 11px; color: #686D66">② Indoor rides ≥ 45 min · 90 days</span>
+          <span style="font-size: 24px; font-weight: 500; margin-top: 8px">③ 1.48 <span style="font-size: 12px; color: #686D66; font-weight: 400">W/bpm</span></span>
+          <svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width: 100%; flex: 1" aria-hidden="true"><polyline points="0,34 10,28 18,31 28,22 36,25 46,18 56,20 66,13 76,15 86,9 100,5" fill="none" stroke="#3D5A47" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+          <span style="font-size: 10.5px; color: #686D66">⑤ 14 of 16 rides · 2 without power</span>
+          <span style="position: absolute; top: 10px; right: 10px; font-size: 11px; color: #686D66">⑥</span>
+        </div>
+        <div>
+          <p class="li"><b>① Title</b> · one line, 32 characters max, user editable.</p>
+          <p class="li"><b>② Subtitle</b> · written by the app from the recipe (data · filter · period). Users can’t hide what is filtered.</p>
+          <p class="li"><b>③ Headline value</b> · optional, always with its unit.</p>
+          <p class="li"><b>④ Visual</b> · fills the rest; drawn by the app’s chart parts.</p>
+          <p class="li"><b>⑤ Caveat line</b> · appears on its own when data is partial or missing.</p>
+          <p class="li"><b>⑥ Badges</b> · Draft, AI-made, Experimental, Stale. Never removable.</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec">03 · Who controls what</div>
+      <h2 class="h2">Free inside, fixed outside</h2>
+      <table class="t">
+        <thead><tr><th scope="col" style="width: 50%">The user (or AI) chooses</th><th scope="col" style="width: 50%">The app always sets</th></tr></thead>
+        <tbody>
+          <tr><td>Which metric, filter, period and grouping</td><td>Fonts, sizes, weights and line heights</td></tr>
+          <tr><td>The visual, from the ones that suit the data</td><td>Card surface, border, radius, padding</td></tr>
+          <tr><td>Size, from the ones the visual allows</td><td>Colours: series come from the palette, in order</td></tr>
+          <tr><td>Title, goal lines, reference bands</td><td>Axis style, gridlines, number formatting</td></tr>
+          <tr><td>Colour by: none, month, zone or tag</td><td>Badges, caveats, empty and error states</td></tr>
+          <tr><td>Emphasis: normal or highlighted (max 2)</td><td>Motion: one 200 ms fade, nothing loops</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <div class="sec">04 · Tokens</div>
+      <h2 class="h2">Colour and type</h2>
+      <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px">
+        <div class="sw"><span style="background: #1E221F"></span><span>Ink #1E221F</span></div>
+        <div class="sw"><span style="background: #686D66"></span><span>Muted #686D66</span></div>
+        <div class="sw"><span style="background: #F4F1EA"></span><span>Ground #F4F1EA</span></div>
+        <div class="sw"><span style="background: #FAF8F3"></span><span>Surface #FAF8F3</span></div>
+        <div class="sw"><span style="background: #DDD8CC"></span><span>Line #DDD8CC</span></div>
+        <div class="sw"><span style="background: #3D5A47"></span><span>Series 1 #3D5A47</span></div>
+        <div class="sw"><span style="background: #8FA594"></span><span>Series 2 #8FA594</span></div>
+        <div class="sw"><span style="background: #A9822F"></span><span>Reference · AI #A9822F</span></div>
+        <div class="sw"><span style="background: #9B3B2E"></span><span>Error #9B3B2E</span></div>
+        <div class="sw" style="grid-column: span 3"><span style="background: linear-gradient(90deg, #E3E8E1 0 20%, #C9D3CA 20% 40%, #8FA594 40% 60%, #5C7764 60% 80%, #2F4838 80%)"></span><span>Sequential ramp · zones, heatmaps, colour-by</span></div>
+      </div>
+      <p class="li" style="margin-top: 16px">Max 3 series per module: series 1, series 2, then a reference line in amber. More than 3 becomes small multiples or a table. Serif only for screen titles; modules use Inter: title 12.5/600, value 30/500 at S, 24 at T, 40 at L.</p>
+    </div>
+  </div>
+
+  <div style="margin-top: 64px">
+    <div class="sec">05 · States</div>
+    <h2 class="h2">Every module knows six states</h2>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px">
+      <div class="st"><span class="stn">Loading</span><span style="height: 12px; width: 70%; border-radius: 4px; background: #E9E5DC"></span><span style="height: 30px; width: 45%; border-radius: 6px; background: #E9E5DC; margin-top: 8px"></span><span style="font-size: 12px; color: #686D66; margin-top: auto">Skeleton in the final size, never a spinner</span></div>
+      <div class="st"><span class="stn">No data yet</span><span style="font-size: 13.5px; font-weight: 600; margin-top: 6px">Record your first indoor ride</span><span style="font-size: 12px; color: #686D66; margin-top: auto">Says what would fill it</span></div>
+      <div class="st"><span class="stn">Gap in range</span><svg viewBox="0 0 100 30" style="width: 100%; height: 30px; margin-top: 6px" aria-hidden="true"><polyline points="0,24 30,18" fill="none" stroke="#3D5A47" stroke-width="2"/><polyline points="60,14 100,6" fill="none" stroke="#3D5A47" stroke-width="2"/></svg><span style="font-size: 12px; color: #686D66; margin-top: auto">Breaks the line. Never draws zero</span></div>
+      <div class="st"><span class="stn">Partial period</span><svg viewBox="0 0 100 30" style="width: 100%; height: 30px; margin-top: 6px" aria-hidden="true"><rect x="4" y="6" width="18" height="24" fill="#3D5A47"/><rect x="28" y="10" width="18" height="20" fill="#3D5A47"/><rect x="52" y="4" width="18" height="26" fill="#3D5A47"/><rect x="76" y="18" width="18" height="12" fill="none" stroke="#3D5A47" stroke-dasharray="3 2"/></svg><span style="font-size: 12px; color: #686D66; margin-top: auto">Dashed outline, excluded from averages</span></div>
+      <div class="st" style="border-style: dashed"><span class="stn">Device missing</span><span style="font-size: 13.5px; font-weight: 600; margin-top: 6px">Needs running power</span><a href="#" style="font-size: 12.5px">Connect a device</a><span style="font-size: 12px; color: #686D66; margin-top: auto">Keeps its place in the layout</span></div>
+      <div class="st" style="border-color: #D9B3AB"><span class="stn" style="color: #9B3B2E">Broken recipe</span><span style="font-size: 13px; font-weight: 600; margin-top: 6px">core_temp was removed</span><span style="font-size: 12.5px"><a href="#">Fix</a> · <a href="#" style="color: #9B3B2E">Remove</a></span><span style="font-size: 12px; color: #686D66; margin-top: auto">Never hidden quietly</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top: 64px">
+    <div class="sec">06 · Unknown data</div>
+    <h2 class="h2">What happens when a new sensor sends something we don’t know</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width: 24%">What arrives</th><th scope="col" style="width: 26%">How it is stored</th><th scope="col" style="width: 28%">Visuals it unlocks</th><th scope="col" style="width: 22%">What the user can add</th></tr></thead>
+      <tbody>
+        <tr><td><b>Standard Bluetooth profile</b><br><span style="color: #686D66">Heart rate, cycling power, speed &amp; cadence, running speed</span></td><td>Typed metric with unit and sample rate</td><td>Everything that fits its shape, zones once thresholds exist</td><td>Zone thresholds</td></tr>
+        <tr><td><b>Unknown number stream</b><br><span style="color: #686D66">Timestamped values, unit unknown</span></td><td>“Number series” with a raw name, e.g. core_temp</td><td>Stat, line, bars, histogram, range</td><td>A name and unit, which unlock unit-aware visuals</td></tr>
+        <tr><td><b>Categories or text</b><br><span style="color: #686D66">Modes, labels, manual tags, RPE</span></td><td>Category series or note field</td><td>Counts, calendar, tag table, colour-by</td><td>Order of categories (e.g. RPE 1–10)</td></tr>
+        <tr><td><b>Events</b><br><span style="color: #686D66">Laps, button presses, intervals</span></td><td>Markers on the session timeline</td><td>Session story, lap table</td><td>Labels for each event type</td></tr>
+        <tr><td><b>Anything else</b><br><span style="color: #686D66">Binary blobs, nested structures</span></td><td>Kept untouched in the raw file</td><td>None until mapped</td><td>A mapping, by hand or drafted by AI</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2160}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D5A47}a:hover{color:#2A4033}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 1160px; box-sizing: border-box; background: #F4F1EA; font-family: Inter, system-ui, sans-serif; color: #1E221F; display: flex; flex-direction: column; padding: 18px 16px 20px">
+  <div style="display: flex; justify-content: space-between; align-items: center; height: 44px">
+    <a href="#" style="display: flex; align-items: center; gap: 6px; font-size: 15px; text-decoration: none; color: #1E221F"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Journal</a>
+    <div style="display: flex; gap: 4px">
+      <button type="button" onClick="{{undo}}" style="height: 44px; padding: 0 10px; border: 0; background: transparent; font-size: 14px; color: #1E221F; display: flex; align-items: center; gap: 6px"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4 2 7l3 3"/><path d="M2 7h8a4 4 0 0 1 0 8H8"/></svg>Undo</button>
+    </div>
+  </div>
+  <h1 style="margin: 6px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 400; font-size: 31px; line-height: 1.15">Cycling endurance</h1>
+  <p style="margin: 4px 0 0; font-size: 13px; color: #686D66">Editing layout · tap to select, drag to move, corner to resize</p>
+
+  <div style="display: flex; gap: 6px; align-items: center; margin-top: 14px; flex-wrap: wrap">
+    <span style="font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #686D66; margin-right: 2px">Scope</span>
+    <span style="font-size: 12.5px; padding: 6px 10px; border-radius: 999px; background: #E3E8E1; color: #2A4033">Cycling</span>
+    <span style="font-size: 12.5px; padding: 6px 10px; border-radius: 999px; background: #E3E8E1; color: #2A4033">Last 90 days</span>
+    <span style="font-size: 12.5px; padding: 6px 10px; border-radius: 999px; background: #E3E8E1; color: #2A4033">All devices</span>
+    <a href="#" style="font-size: 12.5px; padding: 6px 4px">Edit</a>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 84px; grid-auto-flow: row dense; gap: 8px; margin-top: 14px">
+
+    <sc-if value="{{show.vol}}" hint-placeholder-val="{{ true }}">
+    <button type="button" onClick="{{selVol}}" style="{{volStyle}} position: relative; text-align: left; background: #FAF8F3; border-radius: 10px; padding: 11px 12px; display: flex; flex-direction: column; color: inherit; cursor: pointer">
+      <span style="font-size: 12.5px; font-weight: 600">Weekly cycling volume</span>
+      <span style="font-size: 11px; color: #686D66; margin-top: 2px">Hours per week · last 90 days · this week partial</span>
+      <svg viewBox="0 0 300 100" preserveAspectRatio="none" style="width: 100%; flex: 1; margin-top: 8px" aria-hidden="true">
+        <line x1="0" y1="99" x2="300" y2="99" stroke="#CFCABE" vector-effect="non-scaling-stroke"/>
+        <rect x="4" y="40" width="16" height="59" fill="#3D5A47"/><rect x="28" y="34" width="16" height="65" fill="#3D5A47"/><rect x="52" y="48" width="16" height="51" fill="#3D5A47"/><rect x="76" y="26" width="16" height="73" fill="#3D5A47"/><rect x="100" y="20" width="16" height="79" fill="#3D5A47"/><rect x="124" y="46" width="16" height="53" fill="#3D5A47"/><rect x="148" y="18" width="16" height="81" fill="#3D5A47"/><rect x="172" y="14" width="16" height="85" fill="#3D5A47"/><rect x="196" y="38" width="16" height="61" fill="#3D5A47"/><rect x="220" y="12" width="16" height="87" fill="#3D5A47"/><rect x="244" y="6" width="16" height="93" fill="#3D5A47"/><rect x="268" y="24" width="16" height="75" fill="#3D5A47"/>
+        <rect x="292" y="66" width="7" height="33" fill="none" stroke="#3D5A47" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </button>
+    </sc-if>
+
+    <sc-if value="{{show.ses}}" hint-placeholder-val="{{ true }}">
+    <button type="button" onClick="{{selSes}}" style="{{sesStyle}} position: relative; text-align: left; background: #FAF8F3; border-radius: 10px; padding: 11px 12px; display: flex; flex-direction: column; color: inherit; cursor: pointer">
+      <span style="font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: #686D66">Sessions this week</span>
+      <span style="display: flex; align-items: baseline; gap: 6px; margin-top: auto"><span style="font-size: 30px; font-weight: 500; line-height: 1">3</span><span style="font-size: 12px; color: #686D66">Mon–Thu</span></span>
+      <span style="position: absolute; right: 5px; bottom: 5px; width: 10px; height: 10px; border-right: 2px solid #3D5A47; border-bottom: 2px solid #3D5A47; border-radius: 0 0 3px 0"></span>
+    </button>
+    </sc-if>
+
+    <sc-if value="{{show.hrv}}" hint-placeholder-val="{{ true }}">
+    <button type="button" onClick="{{selHrv}}" style="{{hrvStyle}} position: relative; text-align: left; background: #FAF8F3; border-radius: 10px; padding: 11px 12px; display: flex; flex-direction: column; color: inherit; cursor: pointer">
+      <span style="font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: #686D66">HRV · 28-day mean</span>
+      <span style="display: flex; align-items: baseline; gap: 5px; margin-top: auto"><span style="font-size: 30px; font-weight: 500; line-height: 1">52</span><span style="font-size: 12px; color: #686D66">ms · 26 of 28 days</span></span>
+    </button>
+    </sc-if>
+
+    <sc-if value="{{show.ae}}" hint-placeholder-val="{{ true }}">
+    <button type="button" onClick="{{selAe}}" style="{{aeStyle}} position: relative; text-align: left; background: #FAF8F3; border-radius: 10px; padding: 11px 12px; display: flex; flex-direction: column; color: inherit; cursor: pointer">
+      <span style="font-size: 12.5px; font-weight: 600">Aerobic efficiency</span>
+      <span style="font-size: 11px; color: #686D66">Indoor rides ≥ 45 min</span>
+      <span style="font-size: 24px; font-weight: 500; margin-top: 8px">1.48 <span style="font-size: 12px; color: #686D66; font-weight: 400">W/bpm</span></span>
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width: 100%; flex: 1; min-height: 24px" aria-hidden="true"><polyline points="0,34 10,28 18,31 28,22 36,25 46,18 56,20 66,13 76,15 86,9 100,5" fill="none" stroke="#3D5A47" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+      <span style="font-size: 10.5px; color: #686D66; margin-top: 4px">14 of 16 rides · 2 without power</span>
+    </button>
+    </sc-if>
+
+    <sc-if value="{{show.hours}}" hint-placeholder-val="{{ true }}">
+    <button type="button" onClick="{{selHours}}" style="{{hoursStyle}} position: relative; text-align: left; background: #FAF8F3; border-radius: 10px; padding: 11px 12px; display: flex; flex-direction: column; color: inherit; cursor: pointer">
+      <span style="font-size: 12.5px; font-weight: 600">Bike hours</span>
+      <span style="font-size: 11px; color: #686D66">Equal 28-day windows</span>
+      <span style="font-size: 11px; color: #686D66; margin-top: 10px">Current</span>
+      <span style="font-size: 24px; font-weight: 500">30.9 h</span>
+      <span style="font-size: 11px; color: #686D66; margin-top: 6px">Previous</span>
+      <span style="font-size: 24px; font-weight: 500; color: #4A4F49">28.5 h</span>
+    </button>
+    </sc-if>
+
+    <a href="AIDraft.dc.html" style="grid-column: span 2; grid-row: span 1; border: 1.5px dashed #A9822F; background: #FBF6EA; border-radius: 10px; padding: 11px 12px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: #1E221F">
+      <span style="width: 34px; height: 34px; border-radius: 8px; background: #F1E4C6; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#7A5A16" stroke-width="1.5" aria-hidden="true"><path d="M9 2v3M9 13v3M2 9h3M13 9h3M4 4l2 2M12 12l2 2M14 4l-2 2M6 12l-2 2"/></svg></span>
+      <span style="display: flex; flex-direction: column; flex: 1; min-width: 0"><span style="font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: #7A5A16">Draft from Claude · not installed</span><span style="font-size: 13.5px; font-weight: 600; margin-top: 2px">Power at 135–145 bpm</span></span>
+      <span style="font-size: 13px; font-weight: 600; color: #3D5A47">Review</span>
+    </a>
+
+    <a href="AddModule.dc.html" style="grid-column: span 2; grid-row: span 1; border: 1.5px dashed #BDB7A8; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; color: #4A4F49; font-size: 13.5px">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Free space · 2 × 1 · add a module
+    </a>
+  </div>
+
+  <div style="margin-top: 16px; background: #FAF8F3; border: 1px solid #DDD8CC; border-radius: 14px; padding: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <span style="font-size: 14.5px; font-weight: 600">{{selName}}</span>
+      <span style="font-size: 12px; color: #686D66">{{selKind}}</span>
+    </div>
+    <div style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: #686D66; margin-top: 12px">Size</div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 6px">
+      <sc-for list="{{sizes}}" as="s" hint-placeholder-count="4">
+        <button type="button" onClick="{{s.pick}}" disabled="{{s.disabled}}" style="{{s.style}} height: 48px; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 13px; font-weight: 600">{{s.label}}<span style="font-size: 10.5px; font-weight: 400">{{s.dims}}</span></button>
+      </sc-for>
+    </div>
+    <p style="margin: 8px 0 0; font-size: 11.5px; color: #686D66">{{sizeHint}}</p>
+    <div style="display: flex; gap: 6px; margin-top: 12px">
+      <a href="Builder.dc.html" style="flex: 1; height: 44px; border: 1px solid #CFCABE; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 13px; text-decoration: none; color: #1E221F">Edit data</a>
+      <button type="button" style="flex: 1; height: 44px; border: 1px solid #CFCABE; border-radius: 9px; background: transparent; font-size: 13px; color: #1E221F">Duplicate</button>
+      <button type="button" aria-label="Move up" style="width: 44px; height: 44px; border: 1px solid #CFCABE; border-radius: 9px; background: transparent; color: #1E221F"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg></button>
+      <button type="button" aria-label="Move down" style="width: 44px; height: 44px; border: 1px solid #CFCABE; border-radius: 9px; background: transparent; color: #1E221F"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+      <button type="button" onClick="{{remove}}" style="height: 44px; padding: 0 10px; border: 0; background: transparent; font-size: 13px; color: #9B3B2E">Remove</button>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; margin-top: auto">
+    <button type="button" style="height: 50px; border: 1px solid #CFCABE; border-radius: 10px; background: #F4F1EA; font-size: 15px; color: #1E221F">Cancel</button>
+    <a href="AddModule.dc.html" style="height: 50px; border: 1px solid #CFCABE; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; text-decoration: none; color: #1E221F">Add module</a>
+    <button type="button" style="height: 50px; border: 0; border-radius: 10px; background: #3D5A47; font-size: 15px; color: #FFFFFF; font-weight: 500">Done</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1160}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 'ses', size: { vol: 'L', ses: 'S', hrv: 'S', ae: 'T', hours: 'T' }, hidden: {} }; }
+  renderVals() {
+    const S = this.state;
+    const meta = {
+      vol: { name: 'Weekly cycling volume', kind: 'Bar chart · 1 metric', allow: ['W', 'L'] },
+      ses: { name: 'Sessions this week', kind: 'Stat · count', allow: ['S', 'W'] },
+      hrv: { name: 'HRV · 28-day mean', kind: 'Stat · mean', allow: ['S', 'W'] },
+      ae: { name: 'Aerobic efficiency', kind: 'Stat + trend', allow: ['W', 'T', 'L'] },
+      hours: { name: 'Bike hours', kind: 'Compare · 2 windows', allow: ['W', 'T'] }
+    };
+    const span = { S: [1, 1], W: [2, 1], T: [1, 2], L: [2, 2] };
+    const style = (id) => {
+      const [c, r] = span[S.size[id]];
+      const on = S.sel === id;
+      return 'grid-column: span ' + c + '; grid-row: span ' + r + '; border: ' + (on ? '2px solid #3D5A47; box-shadow: 0 0 0 4px rgba(61,90,71,.16);' : '1px solid #DDD8CC;');
+    };
+    const sel = (id) => () => this.setState({ sel: id });
+    const m = meta[S.sel] || meta.ses;
+    const sizes = [['S', '1 × 1'], ['W', '2 × 1'], ['T', '1 × 2'], ['L', '2 × 2']].map(([k, d]) => {
+      const allowed = m.allow.includes(k);
+      const on = S.size[S.sel] === k;
+      return {
+        label: k, dims: d, disabled: !allowed,
+        style: on ? 'background:#3D5A47;color:#fff;border:1px solid #3D5A47;' : allowed ? 'background:#F4F1EA;color:#1E221F;border:1px solid #CFCABE;' : 'background:#EEEBE3;color:#8F928A;border:1px dashed #D4CFC3;',
+        pick: () => this.setState({ size: { ...S.size, [S.sel]: k } })
+      };
+    });
+    const show = {}; Object.keys(meta).forEach((k) => { show[k] = !S.hidden[k]; });
+    return {
+      show,
+      volStyle: style('vol'), sesStyle: style('ses'), hrvStyle: style('hrv'), aeStyle: style('ae'), hoursStyle: style('hours'),
+      selVol: sel('vol'), selSes: sel('ses'), selHrv: sel('hrv'), selAe: sel('ae'), selHours: sel('hours'),
+      selName: m.name, selKind: m.kind, sizes,
+      sizeHint: 'Allowed for this module: ' + m.allow.join(', ') + '. Sizes the visual can’t fill stay locked.',
+      remove: () => this.setState({ hidden: { ...S.hidden, [S.sel]: true } }),
+      undo: () => this.setState({ hidden: {} })
+    };
+  }
+}
+</script>
+</body>
+</html>

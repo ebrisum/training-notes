@@ -1,1 +1,1 @@
-export { DashboardCollectionScreen as default } from "../../src/features/dashboard";
+export { DesignerHomeScreen as default } from "../../src/features/designer";

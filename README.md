@@ -2,7 +2,7 @@
 
 A lightweight local-first endurance journal for iOS and Android, built with React Native, Expo Development Builds, Expo Router and strict TypeScript. The Modern Analog visual system follows the supplied design references.
 
-Training Notes opens on Journal. The bottom tabs are Journal, Dashboard, Calendar and Settings. The local app includes notes and completed sessions, GPX import, metrics, workout planning, personal dashboards, approval-based adjustments and portable recipes. Settings → Recipes offers included starter dashboards that can be reviewed and installed offline. [Validation](docs/VALIDATION.md) records tested capabilities and device checks. The desktop [MCP draft server](docs/WAVE5_MCP.md) validates and drafts the same recipes for review in the app.
+Training Notes opens on Journal. The bottom tabs are Journal, Dashboard, Calendar and Settings. The local app includes notes and completed sessions, GPX import, metrics, workout planning, personal dashboards, approval-based adjustments and portable recipes. Settings → Recipes offers included starter dashboards that can be reviewed and installed offline. [Validation](docs/VALIDATION.md) records tested capabilities and device checks. The desktop [MCP draft server](docs/WAVE5_MCP.md) validates and drafts the same recipes for review in the app. The Dashboard tab is the [dashboard designer](docs/DASHBOARD_DESIGNER.md): ordered module lists, templates, a manual builder and AI drafts that never install without a tap.
 
 Journal → New entry → Record a session opens the indoor and outdoor recorder in a native build. See [Offline recording and sensor setup](docs/RECORDING.md) for current GPS and Bluetooth capabilities.
 

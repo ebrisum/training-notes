@@ -1,0 +1,17 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-15T08:40:00Z"},"title":"Modular dashboard designer","launch":{"view":"canvas"},"pages":[],"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":390,"h":1160,"title":"1 · Edit dashboard (phone)","is_interactive":true,"radius":28},
+"AddModule.dc.html":{"x":470,"y":0,"w":390,"h":1160,"title":"2 · Add module: catalogue","radius":28},
+"Builder.dc.html":{"x":940,"y":0,"w":390,"h":1160,"title":"3 · Build a module by hand","is_interactive":true,"radius":28},
+"AIDraft.dc.html":{"x":1410,"y":0,"w":390,"h":1160,"title":"4 · AI draft: recipe tier","radius":28},
+"Sandbox.dc.html":{"x":1880,"y":0,"w":390,"h":1160,"title":"5 · AI draft: sandbox tier","radius":28},
+"Templates.dc.html":{"x":2350,"y":0,"w":390,"h":1160,"title":"6 · Templates & sharing","radius":28},
+"Tablet.dc.html":{"x":0,"y":1720,"w":1194,"h":834,"title":"7 · Edit dashboard (tablet, 4 columns)","radius":24},
+"Rules.dc.html":{"x":0,"y":2980,"w":1440,"h":2160,"title":"8 · Rules & boundaries"},
+"Catalogue.dc.html":{"x":1520,"y":2980,"w":1440,"h":2380,"title":"9 · Visual catalogue"},
+"MCP.dc.html":{"x":3040,"y":2980,"w":1440,"h":2380,"title":"10 · MCP contract & AI pipeline"}
+},"order":["Main.dc.html","AddModule.dc.html","Builder.dc.html","AIDraft.dc.html","Sandbox.dc.html","Templates.dc.html","Tablet.dc.html","Rules.dc.html","Catalogue.dc.html","MCP.dc.html"],
+"notes":{
+"t1":{"x":0,"y":-300,"text":"Phone: build, edit, review AI drafts","kind":"title1","maxW":2740},
+"t2":{"x":0,"y":1420,"text":"Tablet: the same dashboard on 4 columns","kind":"title1","maxW":1194},
+"t3":{"x":0,"y":2680,"text":"System: rules, visual catalogue, MCP contract","kind":"title1","maxW":4480}
+},"designSystems":[]}

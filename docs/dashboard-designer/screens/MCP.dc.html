@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MCP contract and AI pipeline</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D5A47}a:hover{color:#2A4033}
+.sec{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#3D5A47;font-weight:600}
+.h2{font-family:'Source Serif 4',Georgia,serif;font-weight:400;font-size:28px;margin:6px 0 16px}
+.step{background:#FAF8F3;border:1px solid #DDD8CC;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.num{width:28px;height:28px;border-radius:50%;background:#3D5A47;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.sn{font-size:16px;font-weight:600;margin-top:4px}
+.sd{font-size:13px;line-height:1.5;color:#3B403A}
+.who{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#686D66}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13.5px;border:1px solid #DDD8CC;border-radius:10px;background:#FAF8F3}
+.t th,.t td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #E4DFD4}
+.t thead th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#686D66;font-weight:500;background:#F0EDE5}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;line-height:1.6;white-space:pre;background:#1E221F;color:#E9E5DC;border-radius:12px;padding:20px;margin:0;overflow:hidden}
+.li{display:grid;grid-template-columns:18px 1fr;gap:8px;font-size:13.5px;line-height:1.5;padding:7px 0;border-top:1px solid #E4DFD4}
+.lv{background:#FAF8F3;border:1px solid #DDD8CC;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 2380px; box-sizing: border-box; background: #F4F1EA; font-family: Inter, system-ui, sans-serif; color: #1E221F; padding: 72px">
+  <div class="sec">System · 3 of 3</div>
+  <h1 style="margin: 10px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 400; font-size: 56px; line-height: 1.05">MCP contract &amp; AI pipeline</h1>
+  <p style="margin: 16px 0 0; font-size: 18px; line-height: 1.5; color: #3B403A; max-width: 920px">The AI never touches the dashboard directly. It reads what is possible, sends a draft, and the phone checks, calculates and shows it. Nothing is installed until the user taps Add.</p>
+
+  <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 48px">
+    <div class="step"><span class="num">1</span><span class="who">User · in Claude or ChatGPT</span><span class="sn">Ask</span><span class="sd">“Is my power going up at the same heart rate?”</span></div>
+    <div class="step"><span class="num">2</span><span class="who">AI → get_capabilities</span><span class="sn">Discover</span><span class="sd">Metrics, units, devices, visuals, sizes and calculations. No sessions, no values.</span></div>
+    <div class="step"><span class="num">3</span><span class="who">AI → propose_module</span><span class="sn">Draft</span><span class="sd">A recipe (safe tier) or drawing code (sandbox tier), plus where it should go.</span></div>
+    <div class="step"><span class="num">4</span><span class="who">Phone</span><span class="sn">Validate</span><span class="sd">Schema, metrics exist, visual fits the data, size allowed, look check. Errors go back to the AI to fix.</span></div>
+    <div class="step"><span class="num">5</span><span class="who">Phone</span><span class="sn">Preview</span><span class="sd">Calculated locally on real data. Shown in Library › Drafts waiting.</span></div>
+    <div class="step" style="border-color: #3D5A47"><span class="num">6</span><span class="who">User · in the app</span><span class="sn">Approve</span><span class="sd">Add, edit or discard. Every install is versioned and can be undone.</span></div>
+  </div>
+
+  <div style="margin-top: 64px">
+    <div class="sec">Tools the server exposes</div>
+    <h2 class="h2">Read freely, write only drafts</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width: 18%">Tool</th><th scope="col" style="width: 36%">What it does</th><th scope="col" style="width: 22%">Returns</th><th scope="col" style="width: 24%">Permission</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" style="font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12.5px">get_capabilities</th><td>Lists metrics with unit and type, device kinds, visuals with accepted shapes and sizes, calculations</td><td>Schema only</td><td>Always (level 0)</td></tr>
+        <tr><th scope="row" style="font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12.5px">list_dashboards</th><td>Names, module titles, sizes and order</td><td>Layout, no values</td><td>Always (level 0)</td></tr>
+        <tr><th scope="row" style="font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12.5px">describe_module</th><td>The recipe behind one module, so the AI can build on it</td><td>Recipe</td><td>Always (level 0)</td></tr>
+        <tr><th scope="row" style="font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12.5px">propose_module</th><td>Sends a new module as a draft, with a relative placement hint</td><td>Draft id + validation result</td><td>Always; lands as a draft</td></tr>
+        <tr><th scope="row" style="font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12.5px">propose_layout</th><td>Reorders, resizes or removes modules as one change set</td><td>Draft id + diff</td><td>Always; lands as a draft</td></tr>
+        <tr><th scope="row" style="font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12.5px">preview_stats</th><td>Small aggregates the phone calculates for a draft, e.g. 6 monthly means</td><td>A few numbers</td><td>Level 1 · asked each time</td></tr>
+        <tr><th scope="row" style="font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12.5px">query_sessions</th><td>Session summaries in a date range (duration, averages, tags)</td><td>Rows</td><td>Level 2 · time-boxed</td></tr>
+        <tr><th scope="row" style="font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12.5px">get_stream</th><td>Second-by-second data of one session</td><td>Stream</td><td>Level 2 · per session</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin-top: 64px">
+    <div>
+      <div class="sec">Safe tier · the recipe</div>
+      <h2 class="h2">A draft is data, not code</h2>
+<pre class="code">{
+  "schema": "module.recipe/1",
+  "title": "Power at 135–145 bpm",
+  "data": {
+    "metric": "power",
+    "sessions": { "sport": "cycling",
+                  "environment": "indoor",
+                  "minDuration": "PT45M" },
+    "where": { "metric": "heart_rate",
+               "between": [135, 145],
+               "minDwell": "PT60S" }
+  },
+  "measure": { "fn": "time_weighted_mean" },
+  "group":   { "by": "month", "range": "P180D" },
+  "visual":  { "type": "line", "size": "L" },
+  "empty":   "gap",
+  "placement": { "after": "power_vs_hr" }
+}</pre>
+    </div>
+    <div>
+      <div class="sec">Validation</div>
+      <h2 class="h2">Checked on the phone, in this order</h2>
+      <div>
+        <div class="li"><span style="color: #3D5A47; font-weight: 600">1</span><span>Schema version is known; unknown keys reject the draft instead of being ignored.</span></div>
+        <div class="li"><span style="color: #3D5A47; font-weight: 600">2</span><span>Every metric exists in get_capabilities, with a matching type.</span></div>
+        <div class="li"><span style="color: #3D5A47; font-weight: 600">3</span><span>The calculation is allowed for that metric (no mean of tags, no sum of heart rate).</span></div>
+        <div class="li"><span style="color: #3D5A47; font-weight: 600">4</span><span>The visual accepts the resulting data shape, and the size is one it allows.</span></div>
+        <div class="li"><span style="color: #3D5A47; font-weight: 600">5</span><span>At most 3 series; title 32 characters max.</span></div>
+        <div class="li"><span style="color: #3D5A47; font-weight: 600">6</span><span>No colour, font or CSS keys: the look is never the AI’s to set.</span></div>
+        <div class="li"><span style="color: #3D5A47; font-weight: 600">7</span><span>Placement is relative (“after”, “replace”), never coordinates; the user’s modules don’t move without a layout draft.</span></div>
+        <div class="li"><span style="color: #3D5A47; font-weight: 600">8</span><span>Max 3 drafts waiting per dashboard; drafts expire after 7 days; 3 fix attempts per draft.</span></div>
+        <div class="li"><span style="color: #3D5A47; font-weight: 600">9</span><span>Errors return as codes the AI can act on, e.g. VISUAL_SHAPE_MISMATCH: scatter needs 2 metrics.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top: 64px">
+    <div class="sec">Permission levels</div>
+    <h2 class="h2">The AI sees as little as possible</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+      <div class="lv" style="border-color: #3D5A47"><span class="who">Level 0 · default</span><span class="sn">Schema</span><span class="sd">Which metrics, units and visuals exist, and how dashboards are laid out. Enough for most drafts.</span></div>
+      <div class="lv"><span class="who">Level 1 · asked per request</span><span class="sn">Aggregates</span><span class="sd">A handful of numbers the phone calculates, for better titles and captions. “Allow once” or “Always for this AI”.</span></div>
+      <div class="lv"><span class="who">Level 2 · asked per session</span><span class="sn">Session data</span><span class="sd">Summaries or streams of named sessions, for one hour. For questions like “why did block 3 feel hard?”.</span></div>
+    </div>
+    <p style="margin: 14px 0 0; font-size: 13.5px; color: #3B403A">Every call is logged in Library › AI connection › Activity. Revoking an AI deletes its standing permissions, not its installed modules.</p>
+  </div>
+
+  <div style="margin-top: 64px">
+    <div class="sec" style="color: #7A5A16">Sandbox tier</div>
+    <h2 class="h2">When no catalogue visual fits</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px">
+      <div class="li"><span>·</span><span>Runs in an isolated web view: no network, no storage, no access to other modules.</span></div>
+      <div class="li"><span>·</span><span>Input is only the dataset the user approved, plus the app’s theme tokens.</span></div>
+      <div class="li"><span>·</span><span>Output is SVG or canvas inside the module box; text input and links are blocked.</span></div>
+      <div class="li"><span>·</span><span>64 KB of code, 150 ms to draw, no animation loops.</span></div>
+      <div class="li"><span>·</span><span>Look check: contrast 4.5:1, palette colours only, app fonts forced, stays in bounds.</span></div>
+      <div class="li"><span>·</span><span>Permanent “Experimental” badge; shared only when the user ticks it.</span></div>
+      <div class="li"><span>·</span><span>Re-checked after every app update; a failing module turns into the broken-recipe state.</span></div>
+      <div class="li"><span>·</span><span>If a catalogue visual later covers it, the app offers to swap to the safe tier.</span></div>
+      <div class="li"><span>·</span><span>Can be turned off for the whole app in Preferences.</span></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2380}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

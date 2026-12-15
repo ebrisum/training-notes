@@ -23,6 +23,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, tokens } from "./tokens";
 import type { Palette } from "./tokens";
 export { colors, tokens } from "./tokens";
+export { designerTokens, derivedColors, designerFonts, useDesignerTheme } from "./designerTokens";
+export type { DesignerPalette } from "./designerTokens";
+export const useFontsLoaded = () => useContext(FontsContext);
 const FontsContext = createContext(false);
 export const FontProvider = FontsContext.Provider;
 export function useTheme(): Palette {
