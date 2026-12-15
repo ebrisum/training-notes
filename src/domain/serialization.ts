@@ -9,6 +9,8 @@ import {
   utf8ByteLength,
 } from "./data";
 
+import { journalSport } from "./activityProfile";
+
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -156,7 +158,8 @@ export function validateEntry(value: unknown): asserts value is JournalEntry {
     if (Object.hasOwn(value, "studio")) {
       const studio = value.studio as SavedSessionSetup;
       validateSavedSessionSetup(studio);
-      if (studio.sport !== value.sport || (studio.route && record(value.source) && value.source.mode === "indoor"))
+      const expectedSport = studio.activity ? journalSport(studio.activity) : studio.sport;
+      if (expectedSport !== value.sport || (studio.route && record(value.source) && value.source.mode === "indoor"))
         throw new Error("Recorded setup does not match the entry");
     }
     const { source, endedAt, elapsedDurationSeconds } = value;

@@ -194,3 +194,17 @@ test("the journal sink saves the timeline and Undo archives the saved record", a
   assert.deepEqual(archived, [id]);
   await assert.rejects(sink.discard("record-missing", "z"));
 });
+
+test("recorded walks and swims save with their own sport (activity decides the journal sport)", async () => {
+  const saved = new Map<string, RecordedTrainingSession>();
+  const repository = { initialize: async () => undefined, list: async () => [], getById: async (id: string) => saved.get(id) ?? null,
+    save: async (entry: RecordedTrainingSession) => { validateEntry(entry); saved.set(entry.id, entry); } };
+  const sink = new RecordingJournalSink(repository as never, "UTC");
+  for (const activity of ["walk", "swim", "strength", "ride"]) {
+    const state = parseRecordingState({ id: activity, mode: "indoor", status: "finishing", startedAt: T0, activeSince: null, activeMs: 60_000,
+      segment: 0, points: [], laps: [], cutoff: T0 + 60_000, setup: { sport: activity === "ride" ? "bike" : "run", effort: "any", activity } });
+    const id = await sink.save(state);
+    assert.equal(saved.get(id)!.sport, ({ walk: "other", swim: "swim", strength: "strength", ride: "bike" } as Record<string, string>)[activity]);
+  }
+  assert.throws(() => validateEntry(recorded({ sport: "swim", studio: { sport: "run", effort: "any", activity: "walk" } as never })));
+});
