@@ -1,0 +1,44 @@
+name: Release APK
+
+# Push a tag like v0.3.0 → CI runs → the preview APK is built on EAS.
+# Needs the repository secret EXPO_TOKEN (expo.dev → Account settings → Access tokens).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  apk:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Tag matches app version
+        run: |
+          app=$(node -p "require('./app.json').expo.version")
+          if [ "v$app" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match app.json version $app. Bump expo.version and android.versionCode first."
+            exit 1
+          fi
+      - run: npm ci --no-audit --no-fund
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Build preview APK on EAS
+        run: |
+          eas build --platform android --profile preview --non-interactive --no-wait --json \
+            --message "$GITHUB_REF_NAME ($GITHUB_SHA)" > build.json
+          id=$(node -p "require('./build.json')[0].id")
+          echo "### APK build started" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://expo.dev/accounts/ebrisum/projects/training-notes/builds/$id" >> "$GITHUB_STEP_SUMMARY"
