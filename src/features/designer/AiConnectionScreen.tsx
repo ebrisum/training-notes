@@ -5,10 +5,12 @@ import type { DesignerSnapshot } from "../../contracts/designer";
 import { useDesignerTheme } from "../../design-system";
 import { aiContextFile, logActivity, parseDraftFile, proposeLayout, proposeModule, revokeClient, waitingDrafts } from "../../domain/designer";
 import { draftTitle } from "./DraftReviewScreen";
-import { Btn, DesignerScreen, Label, ScreenTitle, Sparkle, T, TopBar, useFont } from "./ui";
+import { Btn, DesignerScreen, Label, ScreenTitle, Sparkle, T, TopBar, useFont, SampleBanner } from "./ui";
 import { useDesigner } from "./useDesigner";
 
 const newId = () => `d_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+/** Keep the id the companion gave the draft, so the AI can refer to it later; fall back to a fresh one. */
+const uniqueId = (snapshot: DesignerSnapshot, wanted?: string) => (wanted && !snapshot.drafts.some((draft) => draft.id === wanted) ? wanted : newId());
 
 /** Library › AI connection: drafts waiting, permissions, activity, file exchange with the desktop MCP companion. */
 export function AiConnectionScreen() {
@@ -40,8 +42,8 @@ export function AiConnectionScreen() {
         draftId = draft.id;
         return logActivity({ ...s, drafts: s.drafts.map((d) => d.id === draft.id ? { ...d, pendingRequest: { tool: "preview_stats", reason: file.reason } } : d) }, { at, client: file.source, tool: "preview_stats", level: 1, outcome: "asked" });
       }
-      const result = file.kind === "layout" ? proposeLayout(s, file.dashboardId, file.ops, file.source, at, newId())
-        : proposeModule(s, file.input, data.capabilities, at, newId(), s.preferences.sandboxEnabled);
+      const result = file.kind === "layout" ? proposeLayout(s, file.dashboardId, file.ops, file.source, at, uniqueId(s, file.id))
+        : proposeModule(s, file.input, data.capabilities, at, uniqueId(s, file.id), s.preferences.sandboxEnabled);
       next = logActivity(result.snapshot, { at, client: file.kind === "layout" ? file.source : file.input.source, tool: file.kind === "layout" ? "propose_layout" : "propose_module", level: 0, outcome: result.validation.ok ? "draft" : "denied", detail: result.validation.ok ? "Landed as a draft" : `${result.validation.code}: ${result.validation.message}` });
       if (!result.validation.ok) { error = true; outcome = `Not accepted: ${result.validation.message} (${result.validation.code}). Your AI can fix and resend it.`; }
       else { outcome = "Draft received. Review it before it goes on a dashboard."; draftId = result.draftId; }
@@ -63,6 +65,7 @@ export function AiConnectionScreen() {
     <TopBar back="Back" onBack={() => router.back()} right={<T size={12} color={theme.muted}>Claude desktop · via MCP</T>} />
     <ScreenTitle>AI connection</ScreenTitle>
     <T size={13} color={theme.muted} style={{ marginTop: 4, lineHeight: 18 }}>Your AI reads your metric list and dashboard layouts, never your sessions. Everything it proposes waits here until you tap Add.</T>
+    {designer.sample ? <SampleBanner /> : null}
 
     {askFor ? <View style={[styles.box, { borderColor: theme.draftBorder, backgroundColor: theme.draftBg, borderStyle: "dashed", borderWidth: 1.5 }]}>
       <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}><Sparkle color={theme.draftIcon} /><T size={14} weight={600}>Ask your AI for {askFor.name}</T></View>
@@ -100,9 +103,13 @@ export function AiConnectionScreen() {
     </View>)}
 
     <Label style={styles.lab}>Preferences</Label>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 10 }}>
+      <View style={{ flex: 1 }}><T size={13.5}>Use sample data</T><T size={11.5} color={theme.muted}>Your AI sees the sample metric list and dashboards instead of yours. Handy for a first test.</T></View>
+      <Switch accessibilityLabel="Use sample data" value={designer.sample} disabled={designer.busy} trackColor={{ true: theme.accent, false: theme.line }} thumbColor={theme.surface} onValueChange={(on) => void designer.setMode(on ? "sample" : "personal")} />
+    </View>
     <View style={[styles.row, { borderColor: theme.divider }]}>
       <View style={{ flex: 1 }}><T size={13.5}>Experimental modules (sandbox)</T><T size={11.5} color={theme.muted}>AI drafts with their own drawing code, sealed off. Off by default.</T></View>
-      <Switch accessibilityLabel="Experimental modules" value={snapshot.preferences.sandboxEnabled} disabled={designer.readOnly || designer.busy} trackColor={{ true: theme.accent, false: theme.line }}
+      <Switch accessibilityLabel="Experimental modules" value={snapshot.preferences.sandboxEnabled} disabled={designer.readOnly || designer.busy} trackColor={{ true: theme.accent, false: theme.line }} thumbColor={theme.surface}
         onValueChange={(enabled) => void designer.mutate((s) => ({ ...s, preferences: { ...s.preferences, sandboxEnabled: enabled } }))} />
     </View>
 

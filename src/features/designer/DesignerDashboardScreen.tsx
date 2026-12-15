@@ -9,7 +9,7 @@ import {
   sizeDims, sportLabel, visualDef, visualKind, waitingDrafts, type FormFactor,
 } from "../../domain/designer";
 import { DashboardGrid } from "./DashboardGrid";
-import { Arrow, Btn, Chip, DesignerScreen, Label, Pill, ScreenTitle, Sparkle, T, TopBar, UndoIcon } from "./ui";
+import { Arrow, Btn, Chip, DesignerScreen, Label, Pill, ScreenTitle, Sparkle, T, TopBar, UndoIcon, SampleBanner } from "./ui";
 import { useDesigner } from "./useDesigner";
 
 const SPORTS = [undefined, "cycling", "running", "swimming"] as const;
@@ -117,6 +117,7 @@ export function DesignerDashboardScreen() {
         <Pressable accessibilityRole="link" onPress={() => router.back()}><T size={14}>‹ Dashboards</T></Pressable>
         <T display size={24} style={{ marginLeft: 16 }}>{dashboard.name}</T>
         <T size={12.5} color={theme.muted} style={{ marginLeft: 12 }}>{sportLabel(scope.sport)} · {rangeLabel(scope.range).toLowerCase()} · {scope.devices?.length ? scope.devices.join(", ") : "all devices"}</T>
+        {designer.sample ? <View style={{ marginLeft: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: theme.draftBadgeBg }}><T size={10.5} upper weight={600} color={theme.draftIcon}>Sample data</T></View> : null}
         <View style={{ flex: 1 }} />
         {editing ? <View style={[styles.formToggle, { backgroundColor: theme.segment }]}>
           {(["phone", "tablet"] as const).map((form) => <Pressable key={form} accessibilityRole="button" accessibilityState={{ selected: preview === form }} onPress={() => setPreview(form)} style={[styles.formItem, preview === form ? { backgroundColor: theme.surface } : null]}><T size={12.5} weight={preview === form ? 600 : 400}>{form === "phone" ? "Phone · 2 col" : "Tablet · 4 col"}</T></Pressable>)}
@@ -183,6 +184,7 @@ export function DesignerDashboardScreen() {
         </View>} />
     <ScreenTitle>{dashboard.name}</ScreenTitle>
     <T size={13} color={theme.muted} style={{ marginTop: 4 }}>{editing ? "Editing layout · tap to select, drag to move, corner to resize" : `${modules.length} modules · ${sportLabel(scope.sport)} · ${rangeLabel(scope.range).toLowerCase()}`}</T>
+    {designer.sample ? <SampleBanner /> : null}
     {editing ? <View style={styles.scope}>
       <T size={11} upper color={theme.muted} style={{ marginRight: 2 }}>Scope</T>
       <Chip label={sportLabel(scope.sport)} /><Chip label={rangeLabel(scope.range)} /><Chip label={scope.devices?.length ? scope.devices.join(", ") : "All devices"} />

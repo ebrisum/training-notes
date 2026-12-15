@@ -1,14 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import type { Capability, DesignerSnapshot, EngineSession, ModuleRef, Recipe, ValidationCode } from "../src/contracts/designer";
+import type { Capability, DesignerMode, DesignerSnapshot, EngineSession, ModuleRef, Recipe, ValidationCode } from "../src/contracts/designer";
 import type { PersonalDashboardCollection } from "../src/contracts/personalDashboards";
 import {
   aiContextFile, approveDraft, checkSandboxCode, deriveCapabilities, deriveShape, emptyDesignerSnapshot, grantAlways, importLayout, exportLayout,
   migrateToDesigner, packModules, parseDesignerSnapshot, parseDraftFile, permissionFor, proposeLayout, proposeModule, revokeClient, runModule,
-  SANDBOX_CSP, STARTER_TEMPLATES, templateFit, validateRecipe, insertModule, moveTo, resize, snapSize, canAdd,
+  SANDBOX_CSP, STARTER_TEMPLATES, templateFit, validateRecipe, insertModule, moveTo, resize, snapSize, canAdd, sampleSessions, sampleSnapshot, previewStats,
 } from "../src/domain/designer";
 import { designerTokens } from "../src/design-system/designerTokenValues";
+import { DesignerService } from "../src/application/DesignerService";
 
 const TODAY = "2026-12-15";
 const NOW = "2026-12-15T10:00:00.000Z";
@@ -214,4 +215,59 @@ test("migration: x/y personal dashboards become ordered modules with size keys",
   assert.equal(dashboard.pinnedInJournal, true);
   assert.ok(!JSON.stringify(dashboard).includes("\"x\":"));
   assert.deepEqual(parseDesignerSnapshot(JSON.parse(JSON.stringify(snapshot))).dashboards[0]!.modules.length, 3);
+});
+
+test("an AI module installed with a placement is not shown as broken, and keeps no placement", () => {
+  const base: DesignerSnapshot = { ...emptyDesignerSnapshot(), dashboards: [{ id: "d", name: "Bike", scope: { range: "P90D" }, modules: [mod("a", "W")], pinnedInJournal: false, version: 1, updatedAt: NOW }] };
+  const proposed = proposeModule(base, { dashboardId: "d", recipe: recipe({ placement: { after: "a" } }), source: "Claude" }, capabilities, NOW, "file-id-1", false);
+  assert.equal(proposed.draftId, "file-id-1", "the companion's draft id is kept");
+  const installed = approveDraft(proposed.snapshot, "file-id-1", NOW).dashboards[0]!.modules[1]!;
+  assert.equal(installed.recipe!.placement, undefined);
+  const state = runModule({ module: { ...installed, recipe: { ...installed.recipe!, placement: { after: "gone" } } }, scope: { range: "P180D" }, capabilities, sessions, today: TODAY });
+  assert.notEqual(state.kind, "broken", "placement is not re-checked on an installed module");
+});
+
+test("draft files keep the companion's id; the context file reports drafts and activity, never values", () => {
+  const file = parseDraftFile(JSON.stringify({ schema: "trainingnotes.draft/1", id: "abc-123", kind: "module", dashboardId: "d", recipe: recipe() }));
+  assert.equal(file.kind === "module" ? file.id : null, "abc-123");
+  assert.ok(!("id" in parseDraftFile(JSON.stringify({ schema: "trainingnotes.draft/1", id: "../evil", kind: "module", dashboardId: "d" }))), "unsafe ids are dropped");
+  const snapshot = sampleSnapshot(NOW);
+  const context = aiContextFile(snapshot, deriveCapabilities(sampleSessions(TODAY), snapshot.metricSettings), NOW);
+  assert.deepEqual(context.drafts, []);
+  assert.ok(Array.isArray(context.activity));
+  assert.ok(!JSON.stringify(context).includes("sample-2026"), "no session ids or values");
+});
+
+test("sample journal: deterministic, six months, a real September gap, power and heart-rate zones", () => {
+  const a = sampleSessions(TODAY);
+  assert.deepEqual(a, sampleSessions(TODAY));
+  assert.ok(a.length > 150);
+  assert.ok(!a.some((s) => s.localDate >= "2026-09-08" && s.localDate < "2026-09-22"), "two-week break");
+  assert.deepEqual(new Set(a.map((s) => s.sport)), new Set(["bike", "run", "swim", "strength"]));
+  const caps = deriveCapabilities(a, sampleSnapshot(NOW).metricSettings);
+  assert.ok(caps.find((c) => c.metric === "power")?.zones?.length);
+  assert.ok(caps.some((c) => c.type === "track"));
+  const module = mod("p", "L", recipe({ data: { metric: "power", sessions: { sport: "cycling", environment: "indoor" }, where: { metric: "heart_rate", between: [135, 145] } } }));
+  const values = previewStats(runModule({ module, scope: { range: "P180D" }, capabilities: caps, sessions: a, today: TODAY })).map((v) => v.value!);
+  assert.ok(values.length >= 5 && values.at(-1)! > values[0]!, "fitness improves over the sample");
+});
+
+test("designer service: sample mode reads and writes only the sample file and journal", async () => {
+  const memory = (initial: DesignerSnapshot) => {
+    let current = initial;
+    return { load: async () => current, save: async (next: DesignerSnapshot, expected: number) => { assert.equal(current.revision, expected); current = next; }, get: () => current };
+  };
+  const personal = memory(emptyDesignerSnapshot());
+  const sample = memory(sampleSnapshot(NOW));
+  let mode: DesignerMode = "personal";
+  const service = new DesignerService(personal, sample, { load: async () => mode, save: async (next) => { mode = next; } }, { list: async () => [] }, { now: () => NOW } as never, () => TODAY);
+  assert.equal((await service.sessions()).length, 0);
+  await service.setMode("sample");
+  assert.ok((await service.sessions()).length > 150);
+  const loaded = await service.load();
+  await service.save({ ...loaded, dashboards: [] });
+  assert.equal(sample.get().dashboards.length, 0);
+  assert.equal(personal.get().revision, 0, "the personal file is untouched");
+  await service.setMode("personal");
+  assert.equal((await service.load()).dashboards.length, 0);
 });

@@ -114,7 +114,9 @@ function Bars({ data, theme, size, axisFromZero = true }: PartProps) {
   }}</Plot>;
 }
 
-function Sparkline({ points, theme }: { points: readonly SeriesPoint[]; theme: DesignerPalette }) {
+function Sparkline({ points: all, theme }: { points: readonly SeriesPoint[]; theme: DesignerPalette }) {
+  // A sparkline has no room to mark a partial period, so it leaves the unfinished one out.
+  const points = all.filter((point) => !point.partial);
   return <Plot minHeight={24}>{({ width, height }) => {
     const [lo, hi] = extent(points.map((p) => p.value));
     const n = Math.max(1, points.length - 1);

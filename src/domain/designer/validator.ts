@@ -207,7 +207,7 @@ export function validateRecipe(input: unknown, context: ValidationContext): Vali
     if (!numeric(main) && main.type !== "track" && fn !== "count")
       fail("CALC_NOT_ALLOWED", "measure.fn", `${main.metric} holds ${main.type === "text" ? "text" : "categories"}; only count is allowed.`, { allowedCalculations: ["count"] });
     if (fn === "sum" && main.aggregation === "mean_only")
-      fail("CALC_NOT_ALLOWED", "measure.fn", `Summing ${main.metric} has no meaning; use mean, median, min or max.`, { allowedCalculations: ["mean", "time_weighted_mean", "median", "min", "max", "percentile"] });
+      fail("CALC_NOT_ALLOWED", "measure.fn", `Summing ${main.metric} has no meaning; use mean, median, min or max.`, { allowedCalculations: ["mean", "time_weighted_mean", "median", "min", "max", "percentile", "time_in_range", "distribution", ...(main.zones?.length ? ["time_in_zones"] : [])] });
     if (fn === "time_in_zones" && !main.zones?.length)
       fail("CALC_NOT_ALLOWED", "measure.fn", `${main.metric} has no zones yet. Set zone thresholds first.`);
     if (fn === "ratio" && !second) fail("CALC_NOT_ALLOWED", "measure.fn", "ratio needs data.metric2 (metric A ÷ metric B).");

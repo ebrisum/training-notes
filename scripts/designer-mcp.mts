@@ -9,7 +9,7 @@
  *
  *   node --import tsx scripts/designer-mcp.mts --folder "<synced folder>" [--source "Claude desktop"]
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { randomUUID } from "node:crypto";
@@ -40,6 +40,9 @@ interface Context {
   readonly calculations: unknown;
   readonly sizeRules: unknown;
   readonly rules: string;
+  readonly drafts?: readonly { id: string; dashboardId: string; title: string; fixAttempts: number; pendingRequest?: string }[];
+  readonly activity?: readonly { at: string; client: string; tool: string; outcome: string; detail?: string }[];
+  readonly outbox?: readonly { draftId: string; tool: string; at: string; values: readonly { label: string; value: number | null }[] }[];
   readonly dashboards: readonly { id: string; name: string; scope: unknown; modules: readonly { id: string; title: string; size: string; visual: string; recipe?: unknown }[] }[];
 }
 
@@ -56,8 +59,23 @@ function writeDraft(body: Record<string, unknown>): string {
   const id = randomUUID();
   const dir = join(folder!, "drafts");
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, `${id}.json`), JSON.stringify({ schema: "trainingnotes.draft/1", source, createdAt: new Date().toISOString(), ...body }, null, 2));
+  writeFileSync(join(dir, `${id}.json`), JSON.stringify({ schema: "trainingnotes.draft/1", id, source, createdAt: new Date().toISOString(), ...body }, null, 2));
   return id;
+}
+
+/** When this companion last asked the phone for numbers on a draft (pending or already imported). */
+function latestRequest(draftId: string): string | null {
+  let latest: string | null = null;
+  for (const dir of [join(folder!, "drafts"), join(folder!, "drafts", "imported")]) {
+    if (!existsSync(dir)) continue;
+    for (const name of readdirSync(dir).filter((file) => file.endsWith(".json"))) {
+      try {
+        const raw = JSON.parse(readFileSync(join(dir, name), "utf8")) as { kind?: string; draftId?: string; createdAt?: string };
+        if (raw.kind === "request" && raw.draftId === draftId && raw.createdAt && (!latest || raw.createdAt > latest)) latest = raw.createdAt;
+      } catch { /* not a draft file */ }
+    }
+  }
+  return latest;
 }
 
 const object = (properties: Record<string, unknown>, required: string[] = []) => ({ type: "object", properties, required, additionalProperties: false });
@@ -86,7 +104,12 @@ function call(name: string, input: Record<string, unknown>): Result {
   };
   switch (name) {
     case "get_capabilities": return ok({ capabilities: ctx.capabilities, visuals: ctx.visuals, calculations: ctx.calculations, sizeRules: ctx.sizeRules, rules: ctx.rules, exportedAt: ctx.exportedAt });
-    case "list_dashboards": return ok(ctx.dashboards.map(({ id, name: title, scope, modules }) => ({ id, name: title, scope, modules: modules.map(({ id: moduleId, title: moduleTitle, size, visual }) => ({ id: moduleId, title: moduleTitle, size, visual })) })));
+    case "list_dashboards": return ok({
+      dashboards: ctx.dashboards.map(({ id, name: title, scope, modules }) => ({ id, name: title, scope, modules: modules.map(({ id: moduleId, title: moduleTitle, size, visual }) => ({ id: moduleId, title: moduleTitle, size, visual })) })),
+      draftsWaiting: ctx.drafts ?? [],
+      recentActivity: ctx.activity ?? [],
+      note: `As of the phone's last export (${ctx.exportedAt}). Drafts you wrote since then are not in this list until the phone imports them.`,
+    });
     case "describe_module": {
       const module = dashboard(input.dashboardId).modules.find((item) => item.id === input.moduleId);
       return module ? ok(module) : fail({ ok: false, code: "PLACEMENT_INVALID", path: "moduleId", message: `No module ${String(input.moduleId)}.` });
@@ -105,8 +128,16 @@ function call(name: string, input: Record<string, unknown>): Result {
       if (!ops.length || unknown) return fail({ ok: false, code: "PLACEMENT_INVALID", path: "ops", message: "Every op needs an existing module id.", hint: { moduleIds: target.modules.map((module) => module.id) } });
       return ok({ ok: true, draftId: writeDraft({ kind: "layout", dashboardId: target.id, ops }), status: "draft" });
     }
-    case "preview_stats":
-      return ok({ ok: true, requestId: writeDraft({ kind: "request", tool: "preview_stats", draftId: String(input.draftId), reason: String(input.reason).slice(0, 300) }), status: "asked", message: "The phone will ask the user. If they allow it, the numbers appear in the next context file under outbox." });
+    case "preview_stats": {
+      const draftId = String(input.draftId ?? "");
+      if (!ctx.drafts?.some((draft) => draft.id === draftId) && !ctx.outbox?.some((entry) => entry.draftId === draftId))
+        return fail({ ok: false, code: "PLACEMENT_INVALID", path: "draftId", message: `No draft ${draftId} is waiting on the phone (as of ${ctx.exportedAt}).`, hint: { drafts: (ctx.drafts ?? []).map((draft) => draft.id) } });
+      const asked = latestRequest(draftId);
+      const answer = [...(ctx.outbox ?? [])].reverse().find((entry) => entry.draftId === draftId && entry.tool === "preview_stats");
+      if (answer && (!asked || answer.at >= asked)) return ok({ ok: true, status: "answered", answeredAt: answer.at, values: answer.values });
+      if (asked) return ok({ ok: true, status: "waiting", askedAt: asked, message: "Already asked; the user has not answered on the phone yet (or the phone has not shared a new context file)." });
+      return ok({ ok: true, requestId: writeDraft({ kind: "request", tool: "preview_stats", draftId, reason: String(input.reason ?? "").slice(0, 300) }), status: "asked", message: "The phone will ask the user. If they allow it, call preview_stats again after the phone shares a new context file." });
+    }
     default: return fail({ ok: false, code: "UNKNOWN_TOOL", message: `Unknown tool ${name}.` });
   }
 }

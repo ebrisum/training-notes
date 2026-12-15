@@ -147,3 +147,15 @@ export const styles = StyleSheet.create({
   calloutIcon: { width: 38, height: 38, borderRadius: 9, alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center" },
 });
+
+/** Always visible while the designer runs on the generated sample journal (synthetic data stays labelled). */
+export function SampleBanner({ onSwitchOff }: { onSwitchOff?: () => void }) {
+  const theme = useDesignerTheme();
+  return <View accessibilityRole="summary" accessibilityLabel="Sample data. Generated journal, kept apart from your own sessions." style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 9, backgroundColor: theme.draftBg, borderWidth: 1, borderColor: theme.draftBorder }}>
+    <View style={{ flex: 1 }}>
+      <T size={10.5} upper weight={600} color={theme.draftIcon}>Sample data</T>
+      <T size={12} color={theme.inkSoft}>Generated journal, kept apart from your own sessions and dashboards.</T>
+    </View>
+    {onSwitchOff ? <Pressable accessibilityRole="button" onPress={onSwitchOff} hitSlop={8}><T size={12.5} weight={600} color={theme.accent}>Use mine</T></Pressable> : null}
+  </View>;
+}

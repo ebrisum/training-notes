@@ -52,7 +52,8 @@
     "boundaries": "node scripts/check-boundaries.mjs",
     "lint": "eslint .",
     "check": "npm run typecheck && npm run lint && npm run boundaries && npm test",
-    "mcp:designer": "node --import tsx scripts/designer-mcp.mts"
+    "mcp:designer": "node --import tsx scripts/designer-mcp.mts",
+    "designer:sim": "node --import tsx scripts/designer-phone-sim.mts"
   },
   "private": true
 }

@@ -256,7 +256,12 @@ export type ModuleState =
   | { readonly kind: "device_missing"; readonly metric: string; readonly message: string; readonly subtitle: string }
   | { readonly kind: "broken"; readonly message: string; readonly subtitle: string };
 
+/** "sample": a labelled, generated journal kept in its own files, for trying the designer and the AI connection. */
+export type DesignerMode = "personal" | "sample";
+
 export interface DesignerPort {
+  mode(): Promise<DesignerMode>;
+  setMode(mode: DesignerMode): Promise<void>;
   load(): Promise<DesignerSnapshot>;
   capabilities(): Promise<readonly Capability[]>;
   sessions(): Promise<readonly EngineSession[]>;

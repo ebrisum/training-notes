@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "training-notes-designer": {
+      "command": "node",
+      "args": ["--import", "tsx", "scripts/designer-mcp.mts", "--folder", "designer-exchange", "--source", "Claude Code"]
+    }
+  }
+}

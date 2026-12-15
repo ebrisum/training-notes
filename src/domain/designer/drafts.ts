@@ -90,6 +90,11 @@ export function proposeLayout(snapshot: DesignerSnapshot, dashboardId: string, o
   return { snapshot: { ...snapshot, drafts: [...snapshot.drafts, draft] }, draftId: id, validation };
 }
 
+function withoutPlacement(recipe: NonNullable<ModuleRef["recipe"]>): NonNullable<ModuleRef["recipe"]> {
+  const { placement: _placement, ...rest } = recipe;
+  return rest;
+}
+
 /** The user tapped "Add to dashboard". The only path from draft to live. */
 export function approveDraft(snapshot: DesignerSnapshot, draftId: string, now: string): DesignerSnapshot {
   const draft = snapshot.drafts.find((item) => item.id === draftId);
@@ -98,7 +103,9 @@ export function approveDraft(snapshot: DesignerSnapshot, draftId: string, now: s
   if (!draft.validation.ok) throw new Error("This draft did not pass the checks.");
   const dashboard = snapshot.dashboards.find((item) => item.id === draft.dashboardId);
   if (!dashboard) throw new Error("The dashboard for this draft was removed.");
-  const modules = draft.kind === "layout" ? applyLayoutOps(dashboard.modules, draft.layoutDiff ?? []) : insertModule(dashboard.modules, { ...draft.module!, id: moduleId(draft.module!.id, dashboard.modules.map((m) => m.id)) }, draft.placement);
+  // The placement is used once, here; the installed recipe does not keep it.
+  const installed = draft.module?.recipe?.placement ? { ...draft.module, recipe: withoutPlacement(draft.module.recipe) } : draft.module;
+  const modules = draft.kind === "layout" ? applyLayoutOps(dashboard.modules, draft.layoutDiff ?? []) : insertModule(dashboard.modules, { ...installed!, id: moduleId(installed!.id, dashboard.modules.map((m) => m.id)) }, draft.placement);
   const next = { ...dashboard, modules, version: dashboard.version + 1, updatedAt: now };
   return {
     ...snapshot,
@@ -159,12 +166,18 @@ export function dashboardsPayload(snapshot: DesignerSnapshot) {
 
 /** The schema-only context file the phone shares with the desktop MCP companion. */
 export function aiContextFile(snapshot: DesignerSnapshot, capabilities: readonly Capability[], now: string) {
-  return { schema: "trainingnotes.ai-context/1", exportedAt: now, ...capabilitiesPayload(capabilities), dashboards: dashboardsPayload(snapshot), outbox: snapshot.outbox };
+  const drafts = waitingDrafts(snapshot, now).map((draft) => ({
+    id: draft.id, dashboardId: draft.dashboardId, kind: draft.kind, title: draft.module?.recipe?.title ?? draft.module?.sandbox?.title ?? "Layout change",
+    source: draft.source, expiresAt: draft.expiresAt, fixAttempts: draft.fixAttempts, ...(draft.pendingRequest ? { pendingRequest: draft.pendingRequest.tool } : {}),
+  }));
+  // What happened to earlier proposals on the phone (installed, discarded, refused with a code). No values.
+  const activity = snapshot.activity.slice(-20).map(({ at, client, tool, outcome, detail }) => ({ at, client, tool, outcome, ...(detail ? { detail } : {}) }));
+  return { schema: "trainingnotes.ai-context/1", exportedAt: now, ...capabilitiesPayload(capabilities), dashboards: dashboardsPayload(snapshot), drafts, activity, outbox: snapshot.outbox };
 }
 
 export type DraftFile =
-  | { readonly kind: "module"; readonly input: ProposeModuleInput }
-  | { readonly kind: "layout"; readonly dashboardId: string; readonly ops: readonly LayoutOp[]; readonly source: string }
+  | { readonly kind: "module"; readonly id?: string; readonly input: ProposeModuleInput }
+  | { readonly kind: "layout"; readonly id?: string; readonly dashboardId: string; readonly ops: readonly LayoutOp[]; readonly source: string }
   | { readonly kind: "request"; readonly draftId: string; readonly tool: "preview_stats"; readonly reason: string; readonly source: string };
 
 /** Draft files written by the desktop MCP companion into the synced drafts/ folder. */
@@ -174,9 +187,11 @@ export function parseDraftFile(text: string): DraftFile {
   if (!raw || typeof raw !== "object" || raw.schema !== "trainingnotes.draft/1") throw new Error("Unknown draft format. Expected trainingnotes.draft/1.");
   const source = typeof raw.source === "string" && raw.source.trim() ? raw.source.trim().slice(0, 40) : "your AI";
   const dashboardId = typeof raw.dashboardId === "string" ? raw.dashboardId : "";
+  // The companion names each draft so the AI can refer to it later (fixes, preview_stats).
+  const id = typeof raw.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(raw.id) ? raw.id : undefined;
   if (raw.kind === "layout") {
     if (!Array.isArray(raw.ops)) throw new Error("A layout draft needs ops.");
-    return { kind: "layout", dashboardId, ops: raw.ops as LayoutOp[], source };
+    return { kind: "layout", ...(id ? { id } : {}), dashboardId, ops: raw.ops as LayoutOp[], source };
   }
   if (raw.kind === "request") {
     if (raw.tool !== "preview_stats" || typeof raw.draftId !== "string") throw new Error("Unsupported request.");
@@ -184,6 +199,7 @@ export function parseDraftFile(text: string): DraftFile {
   }
   return {
     kind: "module",
+    ...(id ? { id } : {}),
     input: {
       dashboardId, source, recipe: raw.recipe, ...(raw.sandbox ? { sandbox: raw.sandbox as SandboxModule } : {}),
       ...(raw.placement ? { placement: raw.placement as Placement } : {}), ...(typeof raw.prompt === "string" ? { prompt: raw.prompt } : {}),

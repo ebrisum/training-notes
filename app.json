@@ -12,7 +12,7 @@
       "bundleIdentifier": "app.trainingnotes.foundation"
     },
     "android": {
-      "versionCode": 12,
+      "versionCode": 13,
       "package": "app.trainingnotes.foundation"
     },
     "plugins": [

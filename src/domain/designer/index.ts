@@ -8,3 +8,4 @@ export * from "./templates";
 export * from "./drafts";
 export * from "./sandbox";
 export * from "./snapshot";
+export * from "./sample";

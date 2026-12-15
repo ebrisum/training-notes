@@ -1,9 +1,9 @@
 import React from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, Switch, View } from "react-native";
 import { router } from "expo-router";
 import { useDesignerTheme } from "../../design-system";
 import { packModules, rangeLabel, sportLabel, waitingDrafts } from "../../domain/designer";
-import { Btn, DesignerScreen, Label, ScreenTitle, Sparkle, T } from "./ui";
+import { Btn, DesignerScreen, Label, SampleBanner, ScreenTitle, Sparkle, T } from "./ui";
 import { useDesigner } from "./useDesigner";
 
 /** Dashboard tab: your dashboards, drafts waiting, new dashboard from a template. */
@@ -13,9 +13,10 @@ export function DesignerHomeScreen() {
   const snapshot = designer.data?.snapshot;
   const drafts = snapshot ? waitingDrafts(snapshot, new Date().toISOString()) : [];
   return <DesignerScreen>
-    <View style={styles.top}><T size={13} color={theme.muted}>{designer.readOnly ? "Read-only development examples" : "Calculated on this phone"}</T></View>
+    <View style={styles.top}><T size={13} color={theme.muted}>{designer.sample ? "Sample data · calculated on this phone" : designer.readOnly ? "Read-only development examples" : "Calculated on this phone"}</T></View>
     <ScreenTitle>Dashboards</ScreenTitle>
     <T size={13} color={theme.muted} style={{ marginTop: 4 }}>You decide what each dashboard shows. The app decides how it looks.</T>
+    {designer.sample ? <SampleBanner onSwitchOff={() => void designer.setMode("personal")} /> : null}
     {designer.error ? <T size={12.5} color={theme.error} style={{ marginTop: 12 }}>{designer.error}</T> : null}
     {!snapshot ? <T color={theme.muted} style={{ marginTop: 24 }}>{designer.appStatus === "error" ? "Couldn’t open local storage." : "Opening…"}</T> : <>
       {drafts.length ? <Pressable accessibilityRole="button" onPress={() => router.push("/designer-ai")} style={[styles.drafts, { borderColor: theme.draftBorder, backgroundColor: theme.draftBg }]}>
@@ -49,6 +50,13 @@ export function DesignerHomeScreen() {
       ].map((row) => <Pressable key={row.path} accessibilityRole="button" onPress={() => router.push(row.path as never)} style={[styles.row, { borderColor: theme.divider }]}>
         <View style={{ flex: 1 }}><T size={13.5}>{row.label}</T><T size={11.5} color={theme.muted}>{row.detail}</T></View><T size={16} color={theme.muted}>›</T>
       </Pressable>)}
+      <View style={[styles.row, { borderColor: theme.divider }]}>
+        <View style={{ flex: 1, paddingRight: 12 }}>
+          <T size={13.5}>Try with sample data</T>
+          <T size={11.5} color={theme.muted}>Six months of generated rides, runs and swims, with their own dashboards. For trying layouts and your AI connection. Your journal is not touched.</T>
+        </View>
+        <Switch accessibilityLabel="Try with sample data" value={designer.sample} disabled={designer.busy} trackColor={{ true: theme.accent, false: theme.line }} thumbColor={theme.surface} onValueChange={(on) => void designer.setMode(on ? "sample" : "personal")} />
+      </View>
     </>}
   </DesignerScreen>;
 }

@@ -53,7 +53,8 @@ import { GoogleCalendarAdapter } from "../infrastructure/GoogleCalendarAdapter";
 import { emptySessionStudio, parseSessionStudio, SessionStudioService } from "../application/SessionStudioService";
 import { ExpoLoopRouter } from "../infrastructure/ExpoLoopRouter";
 import { DesignerService } from "../application/DesignerService";
-import { migrateToDesigner, parseDesignerSnapshot } from "../domain/designer";
+import { migrateToDesigner, parseDesignerSnapshot, sampleSnapshot } from "../domain/designer";
+import type { DesignerMode } from "../contracts/designer";
 
 /** Sole native composition root; native adapter loading is captured by startup/retry UI. */
 async function createRuntime() {
@@ -164,6 +165,21 @@ async function createRuntime() {
       async () => migrateToDesigner(await personalDashboardFiles.load().catch(() => null), clock.now()),
       parseDesignerSnapshot,
     );
+    // Sample mode: a generated, labelled journal with its own designer file (never the athlete's files).
+    const sampleDesignerFiles = new FileRevisionStore(
+      new ExpoFileStore(`${path}/dashboard-designer-sample`),
+      () => sampleSnapshot(clock.now()),
+      parseDesignerSnapshot,
+    );
+    const designerModeFiles = new FileRevisionStore(
+      new ExpoFileStore(`${path}/dashboard-designer-mode`),
+      () => ({ revision: 0, mode: "personal" as DesignerMode }),
+      (value: unknown) => {
+        const raw = value as { revision?: unknown; mode?: unknown } | null;
+        if (!raw || typeof raw.revision !== "number") throw new Error("Unsupported designer mode file.");
+        return { revision: raw.revision, mode: (raw.mode === "sample" ? "sample" : "personal") as DesignerMode };
+      },
+    );
     const designer = new DesignerService(
       {
         load: () => designerFiles.load(),
@@ -172,8 +188,20 @@ async function createRuntime() {
           await designerFiles.save(snapshot, revision);
         },
       },
+      { load: () => sampleDesignerFiles.load(), save: (snapshot, revision) => sampleDesignerFiles.save(snapshot, revision) },
+      {
+        load: async () => (await designerModeFiles.load()).mode,
+        save: async (mode) => {
+          const current = await designerModeFiles.load();
+          await designerModeFiles.save({ revision: current.revision + 1, mode }, current.revision);
+        },
+      },
       repository,
       clock,
+      () => {
+        try { return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+        catch { return new Date().toISOString().slice(0, 10); }
+      },
     );
     const training = new TrainingService(automation.getPlanStore(), clock, ids);
     const recipeFiles = new FileRevisionStore(

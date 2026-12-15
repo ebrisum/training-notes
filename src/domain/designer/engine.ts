@@ -159,7 +159,9 @@ function states(input: EngineInput): ModuleState | null {
   const recipe = module.recipe;
   if (!recipe) return { kind: "broken", message: "This module has no recipe.", subtitle: "" };
   const subtitle = autoSubtitle(recipe, scope, capabilities);
-  const result = validateRecipe(recipe, { capabilities });
+  // Placement only matters when a module is inserted; an installed module is checked without it.
+  const { placement: _placement, ...placed } = recipe;
+  const result = validateRecipe(placed, { capabilities });
   if (result.ok) return null;
   if (result.code === "METRIC_NOT_FOUND") {
     const metric = result.path === "data.metric2" ? recipe.data.metric2! : result.path === "data.where.metric" ? recipe.data.where!.metric : recipe.data.metric;

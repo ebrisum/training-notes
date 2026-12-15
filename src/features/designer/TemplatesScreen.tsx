@@ -83,7 +83,7 @@ export function TemplatesScreen() {
         <T size={14} weight={600}>{shareTarget.name} · {shareTarget.modules.length} modules</T>
         <T size={12.5} color={theme.inkSoft} style={{ marginTop: 4, marginBottom: 12, lineHeight: 18 }}>Sends the layout and the recipes. Never your sessions, notes or numbers. Sandbox modules go only if you tick them.</T>
         {sandboxCount ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36 }}>
-          <Switch accessibilityLabel={`Include ${sandboxCount} experimental module`} value={includeSandbox} onValueChange={setIncludeSandbox} trackColor={{ true: theme.accent, false: theme.line }} />
+          <Switch accessibilityLabel={`Include ${sandboxCount} experimental module`} value={includeSandbox} onValueChange={setIncludeSandbox} trackColor={{ true: theme.accent, false: theme.line }} thumbColor={theme.surface} />
           <T size={13}>Include {sandboxCount} experimental module{sandboxCount > 1 ? "s" : ""} (code)</T>
         </View> : null}
         <View style={{ flexDirection: "row", gap: 6, marginTop: 10 }}>
