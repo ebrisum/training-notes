@@ -14,6 +14,7 @@ import { RecipeCollectionService } from "../application/RecipeCollectionService"
 import { RecordingService } from "../application/RecordingService";
 import { RecordingJournalSink } from "../application/RecordingJournalSink";
 import { ExpoSportsSensors } from "../infrastructure/ExpoSportsSensors";
+import { FileSensorRegistry } from "../infrastructure/FileSensorRegistry";
 import { ExpoRecordingLocations, getRecordingDatabase, recordingStore } from "./recordingTask";
 import { SQLiteSensorTrace } from "../infrastructure/SQLiteSensorTrace";
 import { ExpoJournalFiles } from "../infrastructure/ExpoJournalFiles";
@@ -301,7 +302,7 @@ async function createRuntime() {
       calendarExchange,
       sessionMapSource,
       sessionStudio,
-      sensors: storage.synthetic ? undefined : new ExpoSportsSensors((packet) => sensorTrace?.capture(packet)),
+      sensors: storage.synthetic ? undefined : new ExpoSportsSensors((packet) => sensorTrace?.capture(packet), new FileSensorRegistry(new ExpoFileStore(`${path}/sensors`))),
       journalFiles: storage.synthetic ? undefined : new ExpoJournalFiles(repository, sensorFiles),
       synthetic: storage.synthetic,
       storageLabel: storage.synthetic
