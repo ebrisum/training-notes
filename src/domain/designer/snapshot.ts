@@ -3,6 +3,7 @@ import type { PersonalDashboardCollection } from "../../contracts/personalDashbo
 import type { DesignerDashboard, DesignerDevice, DesignerSnapshot, ModuleRef, Recipe, SizeKey } from "../../contracts/designer";
 import { dashboardReadingOrder } from "../dashboardLayout";
 import { DESIGNER_LIMITS, visualDef } from "./registry";
+import { parseAiAccess } from "../aiConnection";
 
 /** Current designer file schema. Older files are upgraded one step at a time (see MIGRATIONS). */
 export const DESIGNER_SCHEMA_VERSION = 2;
@@ -63,7 +64,7 @@ export function parseDesignerSnapshot(original: unknown): DesignerSnapshot {
     }
   }
   const stamp = (value: unknown) => (typeof value === "string" && value.length <= 40 ? value : null);
-  return { schemaVersion: DESIGNER_SCHEMA_VERSION, revision, savedAt: stamp(input.savedAt), appVersion: stamp(input.appVersion), dashboards, history, drafts, metricSettings, grants, activity, preferences: { sandboxEnabled: preferences.sandboxEnabled === true }, outbox: Array.isArray(input.outbox) ? input.outbox.slice(-50) : [] } as unknown as DesignerSnapshot;
+  return { schemaVersion: DESIGNER_SCHEMA_VERSION, revision, savedAt: stamp(input.savedAt), appVersion: stamp(input.appVersion), dashboards, history, drafts, metricSettings, grants, activity, preferences: { sandboxEnabled: preferences.sandboxEnabled === true, ...(preferences.aiAccess ? { aiAccess: parseAiAccess(preferences.aiAccess) } : {}) }, outbox: Array.isArray(input.outbox) ? input.outbox.slice(-50) : [] } as unknown as DesignerSnapshot;
 }
 
 const OLD_SIZE: Readonly<Record<DashboardWidgetSize, SizeKey>> = { small: "S", medium: "T", wide: "W", large: "L", extended: "L" };

@@ -13,7 +13,7 @@ export function LibraryScreen() {
   const matches = filterSettings(query);
   function open(item: SettingsItem) {
     if (item.id === 'dashboards') router.push('/dashboards');
-    else if (item.id === 'ai') router.push('/ai-guide');
+    else if (item.id === 'ai') router.push('/designer-ai' as never);
     else if (item.id === 'recording') router.push('/record-settings');
     else router.push({ pathname: '/settings-detail', params: { section: item.id } });
   }

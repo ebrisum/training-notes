@@ -102,3 +102,18 @@ Choices made while implementing SPEC.md where the spec left room. Each picks the
 - **Move** is a date picker (next 14 days) instead of drag-and-drop. Custom and imported sessions move in place, keeping the time of day. Plans from the training plan open Workouts on the new date, where they are rescheduled.
 - **Structure bar** in planned cards is the same generic warm-up / main / cool-down bar as Record set up, shaded by planned effort.
 - **"Add workout or note to this day"** offers: workout in your plan, calendar session, note in your Journal.
+
+## Step 8 — AI connection, connect page, MCP package
+
+- **Pairing transport skipped** (as asked). The phone shows a real 6-character code (3+3, 10 min, new on open and on expiry, alphabet without 0/O/1/I) and the connect page accepts it, but nothing is sent between them. The page says pairing isn't available yet; drafts still come back as JSON to paste or import.
+- **The older key-based pairing stays** below the code, for the file exchange with the desktop companion (`npm run mcp:designer`). Its `designer-pair` and `designer-sample-proposal` test IDs are unchanged.
+- **Test** in the status card is a local round trip: it signs a ping with the pairing key and checks it. There is no remote endpoint to ping yet.
+- **No clipboard module.** "Copy command", "Copy config" and "Send link" all open the share sheet (Share.share), which has Copy in it.
+- **Access settings** live in `preferences.aiAccess` in the designer snapshot. Defaults: totals Ask, sessions Ask, notes Never. They are stored and shown; the current server never reads totals, sessions or notes, so nothing else enforces them yet.
+- **Disconnect all** unpairs, clears standing grants and turns "Always" back to "Ask". Installed modules stay.
+- **Settings › AI connection** now opens this screen. The recipe guide stays reachable from Settings › AI & MCP guide and from Recipes.
+- **What is packaged** is `scripts/mcp.mts` (the recipe server, as asked), not `designer-mcp.mts`. The connect page's tool panel lists that server's three real tools instead of the reference's designer tools.
+- **Drafts on by default.** `scripts/mcp-entry.mts` adds `--allow-drafts`; `--schema-only` turns drafts off.
+- **Build.** `npm run mcp:build` uses esbuild to bundle one file, `packages/mcp/dist/index.mjs` with a shebang, which is the `bin` of `@training-notes/mcp` (placeholder name). The same file goes into `training-notes.mcpb` (manifest 0.2, `server/index.mjs`), written with a small store-only zip writer. A copy goes next to `web/connect/index.html`. Build output is git-ignored. Publishing to npm and hosting the page are not done.
+- **Cursor and VS Code** use their deeplink formats: `cursor://anysphere.cursor-deeplink/mcp/install` and `vscode:mcp/install`.
+- **Modal scrims** now use a `scrim` colour token instead of hard-coded rgba values.

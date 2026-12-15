@@ -223,7 +223,7 @@ function SessionData({ entry }: { entry: JournalEntry }) {
     </View> : null}
 
     <Modal visible={exportOpen} transparent animationType="fade" onRequestClose={() => setExportOpen(false)}>
-      <Pressable style={styles.scrim} onPress={() => setExportOpen(false)} accessibilityLabel="Close">
+      <Pressable style={[styles.scrim, { backgroundColor: theme.scrim }]} onPress={() => setExportOpen(false)} accessibilityLabel="Close">
         <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
           <SectionLabel>Export as</SectionLabel>
           {(Object.keys(EXPORT_FILES) as ExportFormat[]).map((format) => <ActionButton key={format} label={EXPORT_FILES[format].label} onPress={() => exportAs(format)} />)}
@@ -267,6 +267,6 @@ const styles = StyleSheet.create({
   cell: { flex: 1, fontFamily: tokens.font.mono, fontSize: 12.5, textAlign: "right" },
   timeCell: { flex: 1.3, textAlign: "left" },
   fileActions: { flexDirection: "row", gap: 8, marginTop: 12 },
-  scrim: { flex: 1, backgroundColor: "rgba(30,34,31,0.35)", justifyContent: "flex-end" },
+  scrim: { flex: 1, justifyContent: "flex-end" },
   sheet: { padding: 16, paddingBottom: 32, borderTopLeftRadius: 16, borderTopRightRadius: 16, gap: 8 },
 });

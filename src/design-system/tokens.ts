@@ -32,6 +32,8 @@ export const colors = {
     disabledText: core.disabledText,
     quiet: "#EDE9E0",
     series: core.series,
+    /** Modal backdrop: ink at 35%. */
+    scrim: "rgba(30,34,31,0.35)",
   },
   dark: {
     paper: "#20231F",
@@ -56,6 +58,7 @@ export const colors = {
     disabledText: "#7D8178",
     quiet: "#30342E",
     series: ["#91A68D", "#5F7563"],
+    scrim: "rgba(0,0,0,0.5)",
   },
 } as const;
 export const tokens = {

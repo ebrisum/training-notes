@@ -199,7 +199,7 @@ function SummaryRow({ id, index, count, onMove, onToggle }: { id: string; index:
 function MetricPicker({ title, current, choices, onPick, onRemove, onClose }: { title: string; current: string | undefined; choices: ReturnType<typeof liveMetricChoices>; onPick: (id: string) => void; onRemove: (() => void) | undefined; onClose: () => void }) {
   const theme = useTheme();
   return <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-    <View style={[styles.sheetBackdrop, { backgroundColor: "rgba(0,0,0,0.25)" }]}>
+    <View style={[styles.sheetBackdrop, { backgroundColor: theme.scrim }]}>
       <View style={[styles.sheet, { backgroundColor: theme.paper }]}>
         <View style={styles.sheetHead}><Text style={styles.sheetTitle}>{title}</Text><Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={onClose}><X accessible={false} size={20} color={theme.ink} /></Pressable></View>
         <ScrollView>
@@ -217,7 +217,7 @@ function MetricPicker({ title, current, choices, onPick, onRemove, onClose }: { 
 function Catalogue({ enabled, onPick, onClose }: { enabled: readonly string[]; onPick: (id: string) => void; onClose: () => void }) {
   const theme = useTheme();
   return <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-    <View style={[styles.sheetBackdrop, { backgroundColor: "rgba(0,0,0,0.25)" }]}>
+    <View style={[styles.sheetBackdrop, { backgroundColor: theme.scrim }]}>
       <View style={[styles.sheet, { backgroundColor: theme.paper }]}>
         <View style={styles.sheetHead}><Text style={styles.sheetTitle}>Add a metric or module</Text><Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={onClose}><X accessible={false} size={20} color={theme.ink} /></Pressable></View>
         <ScrollView>

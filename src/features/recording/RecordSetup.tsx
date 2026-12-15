@@ -169,7 +169,7 @@ export function RecordSetup({ studio, view, studioError, profiles, sensors, busy
     </View>
 
     {planPicker ? <Modal visible transparent animationType="slide" onRequestClose={() => setPlanPicker(false)}>
-      <View style={styles.backdrop}><View style={[styles.sheet, { backgroundColor: theme.paper }]}>
+      <View style={[styles.backdrop, { backgroundColor: theme.scrim }]}><View style={[styles.sheet, { backgroundColor: theme.paper }]}>
         <SectionLabel>Follow a plan</SectionLabel>
         <ScrollView>
           {(view?.agenda ?? []).slice(0, 20).map((item) => <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: item.id === plan?.id }} onPress={() => { setPlanId(item.id); setChosen(null); setPlanPicker(false); }} style={[styles.row, { borderTopWidth: 1, borderColor: theme.divider }]}>
@@ -210,6 +210,6 @@ const styles = StyleSheet.create({
   start: { height: 58, borderRadius: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
   startText: { fontSize: 16.5, fontFamily: tokens.font.medium },
   helper: { fontSize: 12, textAlign: "center" },
-  backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.25)" },
+  backdrop: { flex: 1, justifyContent: "flex-end" },
   sheet: { maxHeight: "70%", borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 16 },
 });

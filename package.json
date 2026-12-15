@@ -38,6 +38,7 @@
     "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^26.6.11",
     "@types/react": "~19.3.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
     "tsx": "^4.23.15",
@@ -54,7 +55,9 @@
     "lint": "eslint .",
     "check": "npm run typecheck && npm run lint && npm run boundaries && npm test",
     "mcp:designer": "node --import tsx scripts/designer-mcp.mts",
-    "designer:sim": "node --import tsx scripts/designer-phone-sim.mts"
+    "designer:sim": "node --import tsx scripts/designer-phone-sim.mts",
+    "mcp:build": "node --import tsx scripts/build-mcp.mts",
+    "mcp": "node --import tsx scripts/mcp-entry.mts"
   },
   "private": true
 }

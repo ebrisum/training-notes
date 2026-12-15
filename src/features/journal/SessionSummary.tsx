@@ -220,7 +220,7 @@ export function SessionSummary({ entry, justSaved }: { entry: JournalEntry; just
     </> : null}
 
     <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
-      <Pressable style={styles.scrim} onPress={() => setMenu(false)} accessibilityLabel="Close menu">
+      <Pressable style={[styles.scrim, { backgroundColor: theme.scrim }]} onPress={() => setMenu(false)} accessibilityLabel="Close menu">
         <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
           {editable ? <ListRow label="Rename" onPress={() => { setMenu(false); setRenameOpen(true); }} /> : null}
           {editable ? <ListRow label={entry.provenance === "manual" ? "Edit details or sport" : "Edit title, notes and tags"} onPress={() => { setMenu(false); setDetailsOpen(true); }} /> : null}
@@ -235,7 +235,7 @@ export function SessionSummary({ entry, justSaved }: { entry: JournalEntry; just
     <TextPrompt visible={tagOpen} title="Add a tag" initial={newTag} onCancel={() => { setTagOpen(false); setNewTag(""); }}
       onSubmit={(tag) => { setTagOpen(false); setNewTag(""); if (!entry.tags.includes(tag)) void edit({ tags: [...entry.tags, tag].slice(0, 20) }); }} />
     <Modal visible={rpeOpen} transparent animationType="fade" onRequestClose={() => setRpeOpen(false)}>
-      <Pressable style={styles.scrim} onPress={() => setRpeOpen(false)} accessibilityLabel="Close">
+      <Pressable style={[styles.scrim, { backgroundColor: theme.scrim }]} onPress={() => setRpeOpen(false)} accessibilityLabel="Close">
         <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
           <SectionLabel>How hard was it? (RPE 1–10)</SectionLabel>
           <View style={styles.chips}>{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <Chip key={n} label={String(n)} selected={rpe === n} onPress={() => { setRpeOpen(false); void edit({ tags: withRpe(entry.tags, n) }); }} />)}</View>
@@ -260,7 +260,7 @@ function TextPrompt({ visible, title, initial, onSubmit, onCancel }: { visible: 
   const [value, setValue] = useState(initial);
   const submit = () => { const trimmed = value.trim().slice(0, 80); if (trimmed) onSubmit(trimmed); };
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel} onShow={() => setValue(initial)}>
-    <View style={styles.scrim}>
+    <View style={[styles.scrim, { backgroundColor: theme.scrim }]}>
       <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
         <SectionLabel>{title}</SectionLabel>
         <TextInput value={value} onChangeText={setValue} autoFocus onSubmitEditing={submit} accessibilityLabel={title}
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   lapCell: { flex: 1, fontSize: 13, fontVariant: ["tabular-nums"] },
   lapHead: { fontSize: 10.5, letterSpacing: 0.5 },
   everything: { borderWidth: 1, borderRadius: 12, overflow: "hidden" },
-  scrim: { flex: 1, backgroundColor: "rgba(30,34,31,0.35)", justifyContent: "flex-end" },
+  scrim: { flex: 1, justifyContent: "flex-end" },
   sheet: { padding: 16, paddingBottom: 32, borderTopLeftRadius: 16, borderTopRightRadius: 16, gap: 8 },
   input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, minHeight: 44, fontSize: 15 },
   promptActions: { flexDirection: "row", justifyContent: "flex-end", gap: 8 },

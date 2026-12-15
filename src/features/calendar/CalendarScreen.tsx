@@ -153,7 +153,7 @@ function ReadyCalendar({ entries, synthetic, exchange }: { entries: readonly Jou
       {!synthetic && exchange ? <ActionButton label="Synchronize calendars" kind="ghost" onPress={() => router.push("/calendar-exchange")} /> : null}
 
       <Modal visible={!!moving} transparent animationType="fade" onRequestClose={() => setMoving(null)}>
-        <Pressable style={styles.scrim} onPress={() => setMoving(null)} accessibilityLabel="Close">
+        <Pressable style={[styles.scrim, { backgroundColor: theme.scrim }]} onPress={() => setMoving(null)} accessibilityLabel="Close">
           <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
             <SectionLabel>{moving?.source === "plan" ? "Move in your training plan" : `Move ${moving ? cleanPlanTitle(moving.title).title : ""} to`}</SectionLabel>
             <View style={styles.chips}>{moving ? nextDays(moving.date, 14).map((date) => <Chip key={date} label={shortDay(date)} onPress={() => move(moving, date)} />) : null}</View>
@@ -162,7 +162,7 @@ function ReadyCalendar({ entries, synthetic, exchange }: { entries: readonly Jou
         </Pressable>
       </Modal>
       <Modal visible={adding} transparent animationType="fade" onRequestClose={() => setAdding(false)}>
-        <Pressable style={styles.scrim} onPress={() => setAdding(false)} accessibilityLabel="Close">
+        <Pressable style={[styles.scrim, { backgroundColor: theme.scrim }]} onPress={() => setAdding(false)} accessibilityLabel="Close">
           <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
             <SectionLabel>{`Add to ${dayTitle(selected)}`}</SectionLabel>
             <ActionButton label="Workout in your plan" onPress={() => { setAdding(false); router.push({ pathname: "/training", params: { date: selected } }); }} />
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   cardMeta: { fontSize: 12.5, marginTop: 2 },
   cardActions: { flexDirection: "row", gap: 8, marginTop: 12, flexWrap: "wrap" },
   add: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 52, borderWidth: 1, borderStyle: "dashed", borderRadius: 12, marginTop: 12 },
-  scrim: { flex: 1, backgroundColor: "rgba(30,34,31,0.35)", justifyContent: "flex-end" },
+  scrim: { flex: 1, justifyContent: "flex-end" },
   sheet: { padding: 16, paddingBottom: 32, borderTopLeftRadius: 16, borderTopRightRadius: 16, gap: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
 });
