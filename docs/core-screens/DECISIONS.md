@@ -85,3 +85,20 @@ Choices made while implementing SPEC.md where the spec left room. Each picks the
 - **Selection** = drag across the stacked lanes. "Compare with …" compares to the range of the same length just before it.
 - **Second by second** is a virtualised list in a fixed-height box (fixed row height, so a 6-hour session is 21,600 rows without lag). It starts at the selection start; paused seconds are greyed.
 - The existing "Raw files & data" screen stays for Settings (journal JSON, removed entries). Session summary rows now open the new All recorded data screen.
+
+## Step 7 — Journal and Calendar
+
+- **Journal header.** "Note" opens the existing creation dialog (note, completed session or activity file); "Record" opens Record set up. Tapping a note opens its editor straight away (`/entry/[id]?edit=1`).
+- **Search** covers titles, notes, tags and sport names. Device names aren't searchable yet: they only live in the session files, not in the Journal index.
+- **Filter chips:** All, Sessions, Notes, plus the sport with the most sessions.
+- **Weeks** run Monday–Sunday: "This week · 14–20 Dec", "Last week · 7–13 Dec", then plain ranges. Totals count sessions, their active time and notes.
+- **Thumbnails** are drawn on the phone from saved data: the route outline from the saved GPX, otherwise a power (or heart-rate) line from the saved sensor packets. They are cached per entry revision and shown only for sessions.
+- **Empty recording** = a recorded session under 1 minute, or one with no GPS points and no sensor data. "Keep" adds a hidden tag `kept-empty` (shown as a normal row afterwards); "Discard" removes it (restorable under Removed entries).
+- **Plan mismatch** compares the planned activity with the recorded sport. The planned activity comes from the plan's sport, otherwise from words in its title (swim/run/ride/strength, also in Dutch). "Change to …" changes the recorded activity, and the journal sport follows. "Unlink" forgets the plan link. Both are new options of the existing edit command, for recorded sessions only.
+- **Matches plan** chip shows when there are no notes to excerpt (notes win the second line).
+- **Calendar pairing.** A recording that followed a plan fulfils that plan. Otherwise a session fulfils the first open plan that day with the same sport (or no sport set). Day markers: up to two; filled = done session, ring = planned and still open. Week line: "Week 51 · 2 of 6 done" (ISO weeks) and "2 h 42 of 7 h 30 planned this week".
+- **Planned length** comes from the calendar metadata, then a duration in the title, then the timed slot.
+- **Start** shows only for today's plans, because Record set up follows today's agenda. Other days have Move and Edit.
+- **Move** is a date picker (next 14 days) instead of drag-and-drop. Custom and imported sessions move in place, keeping the time of day. Plans from the training plan open Workouts on the new date, where they are rescheduled.
+- **Structure bar** in planned cards is the same generic warm-up / main / cool-down bar as Record set up, shaded by planned effort.
+- **"Add workout or note to this day"** offers: workout in your plan, calendar session, note in your Journal.

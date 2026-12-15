@@ -11,9 +11,10 @@ import { SessionSummary } from "./SessionSummary";
 
 /** Sessions open the session summary (SPEC §6); notes keep this simple reading view. */
 export function EntryScreen() {
-  const { id, saved } = useLocalSearchParams<{ id: string; saved?: string }>();
+  const { id, saved, edit } = useLocalSearchParams<{ id: string; saved?: string; edit?: string }>();
   const { state, reload, refresh } = useApp();
   const [editing, setEditing] = useState<JournalEntry | null>(null);
+  const [autoEdit, setAutoEdit] = useState(edit === "1");
   const [removing, setRemoving] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
   const removeInFlight = useRef(false);
@@ -62,6 +63,7 @@ export function EntryScreen() {
           <Text variant="small" muted>Stored on this phone.</Text>
         </>
       ) : <Status title="Entry unavailable" message="Return to the journal to choose another entry." />}
+      {autoEdit && !editing && entry && editable ? <NotesEditor entry={entry} commands={state.runtime.commands} onClose={() => setAutoEdit(false)} onSaved={refresh} /> : null}
       {editing && editable ? <NotesEditor entry={editing} commands={state.runtime.commands} onClose={() => setEditing(null)} onSaved={refresh} /> : null}
     </Screen>
   );

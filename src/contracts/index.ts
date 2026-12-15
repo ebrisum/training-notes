@@ -100,6 +100,10 @@ export interface JournalEditInput {
   readonly title: string;
   readonly notes: string;
   readonly tags: readonly string[];
+  /** Recorded sessions only: change the recorded activity (walk, swim, ride …); the journal sport follows. */
+  readonly activity?: string;
+  /** Recorded sessions only: forget the plan the recording followed. */
+  readonly unlinkPlan?: boolean;
   readonly manual?: {
     readonly sport: Sport;
     readonly durationSeconds: number;
